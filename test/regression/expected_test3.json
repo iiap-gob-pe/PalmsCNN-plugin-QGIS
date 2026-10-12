@@ -1,0 +1,29 @@
+{
+  "input": {
+    "file": "test3.tif",
+    "sha256": "ddfa98a88b0532c3cce5ec346d5012d805df5ce8edf34f6fdf262dba44a0eedc",
+    "width": 2568,
+    "height": 2493,
+    "crs": "EPSG:32718",
+    "pixel_size_m": 0.0447
+  },
+  "parameters": {
+    "WINDOW_RADIUS": 256,
+    "INTERNAL_WINDOW_RADIUS": 192,
+    "LOW_MEMORY": false
+  },
+  "expected": {
+    "NMAURITIA": 51,
+    "NEUTERPE": 0,
+    "NOENOCARPUS": 0,
+    "AMAURITIA_ha": 0.16685,
+    "coverage_pixels": {"0": 5565899, "1": 836125},
+    "individual_pixels": {"0": 5831322, "15": 570702}
+  },
+  "tolerance": {
+    "count": 1,
+    "area_relative": 0.01,
+    "pixels_relative": 0.001
+  },
+  "reference_run": "plugin 1.2.0, QGIS 3.44.14 LTR, Python 3.12.14, venv from requirements/lock-numpy2.txt with numpy 2.4.6, Windows 10 Pro, CPU; also reproduced with numpy 2.5.3"
+}

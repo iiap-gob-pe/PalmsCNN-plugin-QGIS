@@ -1,0 +1,60 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "PalmsCNN - Palm Tree Detection RPAs (Detección de Palmeras RPAs): QGIS plugin"
+version: 1.2.0
+date-released: 2026-10-12
+license: Apache-2.0
+repository-code: "https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS"
+url: "https://plugins.qgis.org/plugins/deteccion_de_palmeras/"
+keywords:
+  - QGIS plugin
+  - deep learning
+  - palm detection
+  - Mauritia flexuosa
+  - Euterpe precatoria
+  - Oenocarpus bataua
+  - drone imagery
+  - Amazon
+authors:
+  - family-names: Palacios
+    given-names: Susan
+  - family-names: Tagle Casapia
+    given-names: Ximena
+  - family-names: Falen
+    given-names: Lourdes
+  - family-names: Di Liberto
+    given-names: Silvana
+  - family-names: Torres
+    given-names: Stephano
+  - family-names: Minhuey
+    given-names: Anabella
+  - family-names: Fernandez
+    given-names: Ernesto
+  - family-names: Allcahuaman
+    given-names: Edwin
+  - family-names: Salazar
+    given-names: Jheremy
+  - family-names: Campos
+    given-names: Luis
+  - family-names: Adami
+    given-names: Nicola
+  - family-names: Signoroni
+    given-names: Alberto
+  - family-names: Baker
+    given-names: Tim
+  - family-names: Cardenas-Vigo
+    given-names: Rodolfo
+    email: rcardenasv@iiap.gob.pe
+references:
+  - type: article
+    title: "Effective integration of drone technology for mapping and managing palm species in the Peruvian Amazon"
+    authors:
+      - family-names: Tagle Casapia
+        given-names: Ximena
+      - family-names: Cardenas-Vigo
+        given-names: Rodolfo
+      - family-names: Marcos
+        given-names: Diego
+    journal: "Nature Communications"
+    year: 2025
+    doi: 10.1038/s41467-025-58358-5

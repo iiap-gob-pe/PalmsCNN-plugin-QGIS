@@ -40,6 +40,8 @@ EXCLUDED_DIRS = (
 # Ficheros que no se empaquetan (patrones fnmatch sobre la ruta relativa).
 EXCLUDED_FILES = (
     ".gitignore",
+    ".zenodo.json",
+    "CITATION.cff",
     "pb_tool.cfg",
     "pylintrc",
     "plugin_upload.py",

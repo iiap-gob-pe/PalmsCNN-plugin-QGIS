@@ -5,8 +5,8 @@
 [general]
 name=PalmsCNN - Palm Tree Detection RPAs
 qgisMinimumVersion=3.40
-description=This plug-in automatically detects 3 palm species in RGB imagery acquired with RPAs: aguaje (Mauritia flexuosa), huasai (Euterpe precatoria) and ungurahui (Oenocarpus bataua). For good results, the imagery must have a resolution of 4 cm/pixel or finer.
-version=1.1.0
+description=This plug-in automatically detects 3 palm species in RGB imagery acquired with RPAs: aguaje (Mauritia flexuosa), huasai (Euterpe precatoria) and ungurahui (Oenocarpus bataua). The orthomosaic must be in a projected CRS in metres (UTM) with a resolution of 1 to 5 cm/pixel; the models were trained at about 4 cm/pixel. Runs on CPU.
+version=1.2.0
 author=Susan Palacios, Rodolfo Cardenas, Stephano Torres, Ximena Tagle
 email=rcardenasv@iiap.gob.pe
 
@@ -20,7 +20,35 @@ repository=https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS
 # Recommended items:
 
 hasProcessingProvider=yes
-changelog=1.1.0
+changelog=1.2.0
+  - Crown counts in the summary report are now the number of crown polygons written,
+    so the report, the attribute table and the layers always agree. The run warns if
+    they differ from the count of the model.
+  - Polygonization uses 8-connectivity, the same the model uses to count crowns.
+    With GDAL's default 4-connectivity a crown whose pixels touched only diagonally
+    became two polygons.
+  - Fix polygons left without species, area or coordinates: attributes were written by
+    feature index, which skipped features after the background polygons were deleted.
+  - CLASE is now 1, 2 or 3 in the crown layer too (it held the raster codes 15/25/35),
+    and ID is a sequential crown number.
+  - The summary report has a TOTAL row.
+  - The input raster is checked before the models run: a missing CRS, a geographic CRS
+    or a CRS not in metres stops the run with a message, because areas and centroid
+    coordinates are computed in the units of the raster CRS. A non-UTM projected CRS
+    and a pixel size outside 1-5 cm produce a warning.
+  - The numeric outputs (counts and hectares per species) were returned under keys
+    that did not match their declaration and reached QGIS empty. Fixed.
+  - "Euterpe precautoria" corrected to "Euterpe precatoria" in layers and reports.
+  - CSV files are written as UTF-8 with BOM, so Excel reads ÁREA(m2) correctly.
+  - Output paths no longer break when a folder name contains a dot.
+  - Dependencies are installed from tested lock files (requirements/lock-numpy1.txt for
+    QGIS 3.40, lock-numpy2.txt for QGIS 3.44) when QGIS ships Python 3.12.
+  - Regression test of the whole pipeline (test/regression) against a reference
+    orthomosaic with expected outputs.
+  - Source headers carry the Apache License 2.0, the plugin license.
+  - The help states the limitations: reliable for Mauritia flexuosa; Oenocarpus bataua
+    and especially Euterpe precatoria are under-detected, so their counts are minimums.
+  1.1.0
   - New "Optimise memory use": the semantic segmentation now works out what it is going
     to cost before reserving anything, reports it, and if it does not fit in the budget
     processes the raster in horizontal strips freed one after another. A 6500 x 6500
@@ -50,7 +78,7 @@ changelog=1.1.0
     off the top and bottom of every aguaje crown at 4 cm/pixel while barely touching the
     sides. The two chained erosions are now a single explicit one per species.
   - Every message, label and button is now in English.
-  - The two rasters are written as individuos_detectados.tif and cobertura_detectada.tif,
+  - The two rasters are written as detected_individuals.tif and detected_coverage.tif,
     and both are added to the canvas. The semantic mask was already being produced but was
     never declared as an output, so QGIS never showed it.
   - The Processing dialog now shows real progress and streams the model output live as it

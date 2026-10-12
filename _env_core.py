@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import os, platform
+import os, platform, sys
 from qgis.core import QgsApplication
 from qgis.PyQt.QtCore import QObject, QProcess, pyqtSignal, QTimer, QProcessEnvironment
 import hashlib, urllib.request, urllib.parse, shutil, zipfile, socket, glob
@@ -428,11 +428,40 @@ class EnvCore:
             return (venv_version, qgis_version)
         return None
 
+    def lock_file(self):
+        """El lock con las versiones probadas para este QGIS, o None si no hay.
+
+        requirements/lock-numpy1.txt se probo con QGIS 3.40 y lock-numpy2.txt con
+        QGIS 3.44, ambos con Python 3.12: las ruedas fijadas solo existen para esa
+        version de Python. Fuera de ahi se vuelve a los rangos de siempre.
+        """
+        if sys.version_info[:2] != (3, 12):
+            return None
+        major = self._major(self.qgis_numpy_version())
+        path = os.path.join(os.path.dirname(__file__), "requirements",
+                            "lock-numpy{}.txt".format(major))
+        return path if os.path.exists(path) else None
+
     def _pip_install_commands(self, force=False):
-        """Los dos pasos de pip, con numpy fijado a lo que admite QGIS."""
+        """Los pasos de pip, con numpy fijado a lo que admite QGIS."""
         s = self.dll_snippet()
         req = self.numpy_requirement()
         extra = "'--force-reinstall'," if force else ""
+        lock = self.lock_file()
+        if lock:
+            # Un solo paso: el lock fija todo lo demas, numpy va aparte porque
+            # depende del QGIS concreto. Con lock se fija la version exacta de QGIS
+            # y no solo el major: es la combinacion que se probo.
+            qgis_numpy = self.qgis_numpy_version()
+            if qgis_numpy:
+                req = "numpy=={}".format(qgis_numpy)
+            return [
+                [self.venv_python, "-c",
+                 s + "; import runpy, sys; "
+                     "sys.argv=['pip','install','--only-binary=:all:'," + extra +
+                     "'" + req + "','-r'," + repr(lock) + "]; "
+                     "runpy.run_module('pip', run_name='__main__')"],
+            ]
         return [
             [self.venv_python, "-c",
              s + "; import runpy, sys; "

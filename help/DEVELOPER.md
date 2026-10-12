@@ -43,7 +43,7 @@ The plugin is organized into four layers:
 | **Processing** | QGIS Processing Framework provider and algorithm orchestrator |
 | **Core Algorithms** | ML inference (runs inside isolated venv) and QGIS-based vectorization |
 
-A key architectural decision is that ML inference runs in an **isolated Python subprocess** (venv) to avoid dependency conflicts between the plugin's libraries (NumPy 2, ONNX Runtime) and QGIS's embedded Python environment.
+A key architectural decision is that ML inference runs in an **isolated Python subprocess** (venv) to avoid dependency conflicts between the plugin's libraries (scikit-image, ONNX Runtime) and QGIS's embedded Python environment.
 
 ---
 
@@ -117,7 +117,7 @@ Main plugin class that handles:
 **Function:** `ensure_dependencies(iface) -> bool`
 - Returns `True` immediately if the venv already exists.
 - Otherwise, shows the `DependenciesDialog` modally.
-- The dialog displays a "Prepare environment" button that triggers `EnvCore.numpy2_stack_commands()` followed by `EnvCore.ensure_models()`.
+- The dialog displays a "Prepare environment" button that triggers `EnvCore.dependency_stack_commands()` followed by `EnvCore.ensure_models()`.
 - Installation logs are displayed in real-time via `QPlainTextEdit`.
 
 #### `_env_core.py`
@@ -132,7 +132,7 @@ Main plugin class that handles:
 |--------|-------------|
 | `venv_exists()` | Returns `True` if the venv Python executable exists |
 | `find_embedded_python()` | Locates the Python bundled with QGIS (e.g., `apps/Python39/python.exe`) |
-| `numpy2_stack_commands()` | Returns the list of commands to create venv and install packages |
+| `dependency_stack_commands()` | Returns the list of commands to create venv and install packages |
 | `bridge_osgeo_commands()` | Creates a `.pth` file in the venv so `from osgeo import gdal` works |
 | `build_env()` | Returns environment variables dict for subprocess execution |
 | `dll_snippet()` | Returns a Python snippet that calls `os.add_dll_directory()` for QGIS DLLs |
@@ -200,7 +200,7 @@ This is the main orchestrator. It defines the algorithm's inputs and outputs, an
 
 ### Core Algorithms (`palmeras_algo`)
 
-These modules run **inside the isolated venv** subprocess. They have access to NumPy 2, SciPy, scikit-image, ONNX Runtime, and GDAL (bridged from QGIS).
+These modules run **inside the isolated venv** subprocess. They have access to NumPy (same major as QGIS), SciPy, scikit-image, ONNX Runtime, and GDAL (bridged from QGIS).
 
 #### `palmeras_deteccion.py`
 
@@ -308,7 +308,7 @@ deteccion_de_palmeras.run()
     │   ├── venv exists? → return True
     │   └── venv missing? → show DependenciesDialog (modal)
     │       ├── "Prepare environment" button
-    │       │   ├── EnvCore.numpy2_stack_commands() → _SeqRunner
+    │       │   ├── EnvCore.dependency_stack_commands() → _SeqRunner
     │       │   └── EnvCore.ensure_models() → download + SHA-256 verify
     │       └── "Close" button → return ok_when_closed
     │
@@ -345,17 +345,16 @@ DeteccionDePalmerasAlgorithm.processAlgorithm()
 The plugin creates a Python virtual environment inside `<plugin_dir>/trained_models/` to isolate its ML dependencies from QGIS's Python.
 
 **Why isolation is needed:**
-- QGIS ships with its own Python and packages (e.g., NumPy 1.x).
-- The ONNX models require NumPy >= 2.0, which is incompatible with QGIS's bundled version.
-- Installing packages directly into QGIS's Python could break other plugins or QGIS itself.
+- QGIS ships with its own Python and packages; installing scikit-image or ONNX Runtime into it could break other plugins or QGIS itself.
+- GDAL is bridged from QGIS into the venv, and its compiled `_gdal_array` only loads with the NumPy major version QGIS ships (QGIS 3.40 LTR: NumPy 1.26; QGIS 3.44: NumPy 2). The installer therefore pins NumPy to that major (`EnvCore.numpy_requirement()`).
 
-**Venv creation steps** (from `EnvCore.numpy2_stack_commands()`):
+**Venv creation steps** (from `EnvCore.dependency_stack_commands()`):
 
 1. `python -m venv <trained_models_dir>` — Using QGIS's embedded Python.
 2. `python -m ensurepip --upgrade --default-pip` — Bootstrap pip.
 3. SSL verification check.
-4. `pip install numpy>=2,<3 scipy>=1.11 matplotlib>=3.8 networkx>=3.0 pillow>=10 imageio lazy_loader packaging` — Core numerical packages.
-5. `pip install scikit-image>=0.23.2 onnxruntime` — ML packages.
+4. With Python 3.12 (QGIS 3.40 and 3.44): `pip install --only-binary=:all: <numpy pin> -r requirements/lock-numpy<major>.txt` — the exact versions tested for that QGIS (`EnvCore.lock_file()`).
+5. Any other Python: `pip install <numpy pin> scipy>=1.11 matplotlib>=3.8 networkx>=3.0 pillow>=10 imageio lazy_loader packaging`, then `pip install <numpy pin> scikit-image>=0.23.2 onnxruntime` (version ranges, not tested combinations).
 6. Bridge GDAL from QGIS by creating an `osgeo_qgis.pth` file pointing to QGIS's site-packages.
 
 **Environment variables** set for subprocess execution (from `EnvCore.build_env()`):
@@ -416,16 +415,18 @@ Two ONNX models are downloaded on first run from GitHub Releases:
 
 ### Runtime dependencies (installed in venv)
 
-| Package | Version | Purpose |
-|---------|---------|---------|
-| `numpy` | >= 2.0, < 3 | Array operations |
-| `scipy` | >= 1.11 | `binary_erosion` morphological operations |
-| `scikit-image` | >= 0.23.2 | `morphology.label`, `remove_small_objects`, `remove_small_holes` |
-| `onnxruntime` | latest | ONNX model inference |
-| `matplotlib` | >= 3.8 | Dependency of scikit-image |
-| `networkx` | >= 3.0 | Dependency of scikit-image |
-| `pillow` | >= 10 | Image I/O |
-| `imageio` | latest | Image I/O |
+Tested versions are pinned in `requirements/lock-numpy1.txt` (QGIS 3.40.11 LTR, Python 3.12.11) and `requirements/lock-numpy2.txt` (QGIS 3.44.14 LTR, Python 3.12.14).
+
+| Package | QGIS 3.40 lock | QGIS 3.44 lock | Purpose |
+|---------|----------------|----------------|---------|
+| `numpy` | 1.26.4 (exact QGIS version) | 2.4.6 (exact QGIS version) | Array operations |
+| `scipy` | 1.17.1 | 1.18.1 | Morphological operations |
+| `scikit-image` | 0.26.0 | 0.26.0 | `morphology.label`, `remove_small_objects` |
+| `onnxruntime` | 1.30.0 | 1.30.0 | ONNX model inference (CPU) |
+| `matplotlib` | 3.11.1 | 3.11.1 | Dependency of scikit-image |
+| `networkx` | 3.6.1 | 3.6.1 | Dependency of scikit-image |
+| `pillow` | 12.3.0 | 12.3.0 | Image I/O |
+| `imageio` | 2.37.4 | 2.37.4 | Image I/O |
 
 ### QGIS-provided dependencies (bridged via .pth)
 
@@ -474,8 +475,21 @@ To add a new model version:
 ## Known Limitations
 
 - **No GPU support** — ONNX Runtime is configured with `CPUExecutionProvider` only. GPU acceleration would require installing `onnxruntime-gpu` and CUDA.
-- **Memory usage** — Large orthomosaics are processed entirely in memory. Very large images (> 10,000 x 10,000 pixels) may require significant RAM.
-- **Maximum resolution** — Input images should have a maximum resolution of 4 cm/pixel for optimal results (as stated in `metadata.txt`).
-- **Windows-centric venv** — The `find_embedded_python()` method looks for `python.exe` in a Windows-specific path structure. Linux/macOS support exists but is less tested.
+- **Memory usage** — By default the semantic segmentation holds the normalised raster in memory (about 1.3 GB for 6500 x 6500 px). "Optimise memory use" processes it in strips instead.
+- **Resolution** — Supported input resolution is 1-5 cm/pixel; the models were trained at about 4 cm/pixel. Outside that range the run warns.
+- **CRS** — Areas and centroid coordinates are computed in the units of the raster CRS, without reprojection. The algorithm rejects rasters with no CRS, a geographic CRS or a CRS not in metres.
+- **Pixel-based post-processing** — Minimum crown size and crown spacing are defined in metres and converted with the pixel size. The species erosion kernels (`EROSION`) and `CORE_EROSION_PX` are still in pixels and were tuned at about 4.5 cm/pixel.
+- **Species** — Validation recall is 0.65-0.89 for *Mauritia flexuosa*, 0.48-0.63 for *Oenocarpus bataua* and 0.11-0.21 for *Euterpe precatoria*. Counts of the last two are minimum values.
+- **Platforms** — Tested on Windows 11 with QGIS 3.40 and 3.44. The venv code has Linux/macOS paths, but they have not been validated.
 - **Single-threaded inference** — ONNX Runtime is set to `ORT_SEQUENTIAL` execution mode. Multi-threaded inference could improve performance.
-- **Missing `__init__.py`** — The `palmerasqgis_algo/` directory does not have an `__init__.py` file, but imports still work because files are imported by full module path from the algorithm.
+- **Missing `__init__.py`** — The `palmerasqgis_algo/` directory has no `__init__.py`; it is imported as a namespace package.
+
+## Regression test
+
+`test/regression/test_pipeline_regression.py` runs the Processing algorithm end to end on the reference orthomosaic `test3.tif` (2568 x 2493 px, 4.47 cm, EPSG:32718) and checks counts, areas, raster pixel totals and that the report matches the attribute table, against `test/regression/expected_test3.json`. It needs the venv and models installed and is skipped unless `PALMS_TEST_RASTER` points to the raster:
+
+```bat
+set PALMS_TEST_RASTER=C:\data\test3.tif
+cd <plugin_dir>
+"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat" -m unittest -v test.regression.test_pipeline_regression
+```

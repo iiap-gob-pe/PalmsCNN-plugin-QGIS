@@ -1,6 +1,7 @@
+# Dependencias del entorno aislado. Las versiones probadas estan en
+# requirements/lock-numpy1.txt (QGIS 3.40) y requirements/lock-numpy2.txt (QGIS 3.44);
+# el instalador (EnvCore.lock_file) usa el que corresponde cuando QGIS trae Python 3.12.
+# numpy no se fija aqui: el instalador lo ata al major que trae el GDAL de QGIS
+# (EnvCore.numpy_requirement), porque el puente osgeo carga ese binario dentro del venv.
 onnxruntime
 scikit-image
-# numpy no se fija aqui: el instalador lo ata al major que trae el GDAL de
-# QGIS (EnvCore.numpy_requirement), porque el puente osgeo carga ese binario
-# dentro del venv y el .pyd no cruza el salto numpy 1 -> 2.
-# Additional dependencies can be added with explicit version requirements
