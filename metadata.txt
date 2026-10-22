@@ -21,6 +21,15 @@ repository=https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS
 
 hasProcessingProvider=yes
 changelog=1.2.0
+  - Restore the image preprocessing of the semantic model to the one of the version
+    validated in 2025: each band divided by 255. Versions 1.0.1 to 1.1.0 applied a
+    percentile stretch with gamma instead, which the model had not been trained with.
+    With the same model and the same validation grids, recall of Oenocarpus bataua had
+    dropped from 0.51-0.65 to 0.29-0.46 and of Euterpe precatoria to 0.00-0.19; with the
+    restored preprocessing it is 0.43-0.63 and 0.07-0.29. Rasters with values above 255
+    are divided by their own maximum.
+  - The low-memory (strip) path now sets the NoData value of band 1 to 0 like the normal
+    path, instead of passing it to the model as a pixel value.
   - Crown counts in the summary report are now the number of crown polygons written,
     so the report, the attribute table and the layers always agree. The run warns if
     they differ from the count of the model.

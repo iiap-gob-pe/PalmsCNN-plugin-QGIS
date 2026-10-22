@@ -132,6 +132,30 @@ def band_percentiles(dataset, bands=3, nodata_value=0, block_rows=512):
     return resultado
 
 
+def unit_divisors(dataset, bands=3):
+    """Divisor de cada banda para llevar la imagen a [0, 1].
+
+    255 para imagenes de 8 bits, que es lo que hacia la version validada en 2025
+    (window / 255). La 1.0.1 la cambio por un realce por percentiles con gamma que
+    el modelo no habia visto: con el mismo modelo, el recall de O. bataua cayo de
+    0.51-0.65 a 0.29-0.46 en las tres parcelas de validacion. Un raster de 16 bits
+    con valores por encima de 255 se divide por su maximo real.
+    """
+    divisores = []
+    for b in range(min(bands, dataset.RasterCount)):
+        maximo = dataset.GetRasterBand(b + 1).ComputeRasterMinMax(False)[1]
+        divisores.append(255.0 if maximo <= 255 else float(maximo))
+    return divisores
+
+
+def scale_to_unit(image, divisors):
+    """Divide cada banda por su divisor. El nodata, ya puesto a 0, sigue en 0."""
+    out = image.astype(np.float32, copy=False)
+    for b in range(min(out.shape[2], len(divisors))):
+        out[..., b] /= divisors[b]
+    return out
+
+
 def normalize_with_percentiles(image, limits, nodata_value=0):
     """La misma normalización de normalize_image_improved, con percentiles dados.
 
@@ -314,7 +338,7 @@ def window_centers(size, window_radius, internal_window_radius):
 def segment_in_blocks(dataset, session, input_name, output_name, model_dtype,
                       window_radius, internal_window_radius, collist, rowlist,
                       batch_size, blend_seams, background_bias, limits,
-                      block_rows, bands=3, nodata_value=0):
+                      block_rows, bands=3, nodata_value=0, scaling='unit'):
     """Segmenta por franjas de filas, liberando cada una antes de leer la siguiente.
 
     Cada franja se lee con un margen de 2 x window_radius arriba y abajo. Ese margen
@@ -357,14 +381,23 @@ def segment_in_blocks(dataset, session, input_name, output_name, model_dtype,
               f"· {alto * width * bands * 4 / 1048576:.0f} MB de imagen")
 
         block = np.zeros((alto, width, bands), dtype=np.float32)
+        # El nodata de la banda 1 se pone a 0 en todas, como en la ruta normal
+        # (load_and_preprocess_tiff_improved). Antes esta ruta no lo hacia, y un
+        # nodata como 256 entraba al modelo como blanco.
+        nd_band1 = dataset.GetRasterBand(1).GetNoDataValue()
         for b in range(n_bandas):
             datos = dataset.GetRasterBand(b + 1).ReadAsArray(0, r0, width, alto)
             if datos is not None:
                 block[..., b] = datos
             del datos
+        if nd_band1 is not None:
+            block[block == nd_band1] = 0
         block[np.isnan(block)] = 0
         block[np.isinf(block)] = 0
-        block = normalize_with_percentiles(block, limits, nodata_value)
+        if scaling == 'unit':
+            block = scale_to_unit(block, limits)
+        else:
+            block = normalize_with_percentiles(block, limits, nodata_value)
 
         scores = None
         covered = None
@@ -423,7 +456,7 @@ def segment_in_blocks(dataset, session, input_name, output_name, model_dtype,
 
 
 # Semantic segmentation with ONNX
-def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path, window_radius, internal_window_radius, make_tif=True, scaling='normalize',
+def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path, window_radius, internal_window_radius, make_tif=True, scaling='unit',
                                      batch_size=0, blend_seams=True,
                                      background_bias=0.0, low_memory=False,
                                      memory_budget_mb=0.0):
@@ -495,17 +528,22 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
 
         if block_rows:
             dataset = gdal.Open(img_path)
-            print("Percentiles de cada banda leyendo por bloques...")
-            limits = band_percentiles(dataset, bands=3)
-            for b, (lo, hi) in enumerate(limits):
-                print(f"   banda {b + 1}: p1 {lo:.2f} · p99 {hi:.2f}")
+            if scaling == 'unit':
+                limits = unit_divisors(dataset, bands=3)
+                print(f"Escalado a [0, 1]: divisor por banda {limits}")
+            else:
+                print("Percentiles de cada banda leyendo por bloques...")
+                limits = band_percentiles(dataset, bands=3)
+                for b, (lo, hi) in enumerate(limits):
+                    print(f"   banda {b + 1}: p1 {lo:.2f} · p99 {hi:.2f}")
             collist = p_cols
             rowlist = p_rows
             print(f"Número de ventanas: {len(rowlist)} filas x {len(collist)} columnas")
             output_mask, window_count = segment_in_blocks(
                 dataset, session, input_name, output_name, model_dtype,
                 window_radius, internal_window_radius, collist, rowlist,
-                batch_size, blend_seams, background_bias, limits, block_rows)
+                batch_size, blend_seams, background_bias, limits, block_rows,
+                scaling=scaling)
             print(f"Total de ventanas procesadas: {window_count}")
 
             print("Aplicando postprocesamiento...")
@@ -532,7 +570,11 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
         print(f"Tamaño de la imagen TIFF: {height}x{width}")
 
         # Aplicar preprocesamiento según el tipo de escalado
-        if scaling == 'mean_std':
+        if scaling == 'unit':
+            divisores = unit_divisors(dataset, bands=3)
+            print(f"Escalado a [0, 1]: divisor por banda {divisores}")
+            img = scale_to_unit(img, divisores)
+        elif scaling == 'mean_std':
             img = scale_image_mean_std(img)
         elif scaling == 'normalize':
             img = normalize_image_improved(img)
@@ -587,7 +629,8 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
                 window_count += len(chunk_rows)
 
                 # Verificar rango de datos antes de predicción
-                if np.abs(batch.min() - (-1.0)) > 0.1 or np.abs(batch.max() - 1.0) > 0.1:
+                lo_esperado = 0.0 if scaling == 'unit' else -1.0
+                if batch.min() < lo_esperado - 0.1 or batch.max() > 1.1:
                     print(f"ADVERTENCIA: Rango de ventana inusual - Min: {batch.min():.3f}, Max: {batch.max():.3f}")
 
                 pred = session.run([output_name], {input_name: batch})[0]

@@ -253,7 +253,7 @@ def apply_palmeras(INPUT_RASTER, OUTPUT_RASTER,
         window_radius=window_radius,
         internal_window_radius=internal_window_radius,
         make_tif=True,
-        scaling='normalize',  # Usar normalización mejorada
+        scaling='unit',  # window / 255, el preprocesamiento de la version validada
         batch_size=batch_size,
         blend_seams=blend_seams,
         low_memory=low_memory,

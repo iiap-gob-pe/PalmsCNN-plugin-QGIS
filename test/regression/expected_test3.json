@@ -13,17 +13,25 @@
     "LOW_MEMORY": false
   },
   "expected": {
-    "NMAURITIA": 51,
+    "NMAURITIA": 55,
     "NEUTERPE": 0,
     "NOENOCARPUS": 0,
-    "AMAURITIA_ha": 0.16685,
-    "coverage_pixels": {"0": 5565899, "1": 836125},
-    "individual_pixels": {"0": 5831322, "15": 570702}
+    "AMAURITIA_ha": 0.19789,
+    "coverage_pixels": {
+      "0": 5406940,
+      "1": 991650,
+      "2": 3326,
+      "3": 108
+    },
+    "individual_pixels": {
+      "0": 5718730,
+      "15": 683294
+    }
   },
   "tolerance": {
     "count": 1,
     "area_relative": 0.01,
     "pixels_relative": 0.001
   },
-  "reference_run": "plugin 1.2.0, QGIS 3.44.14 LTR, Python 3.12.14, venv from requirements/lock-numpy2.txt with numpy 2.4.6, Windows 10 Pro, CPU; also reproduced with numpy 2.5.3"
+  "reference_run": "plugin 1.2.0 (semantic input scaled /255), QGIS 3.44.14 LTR, Python 3.12.14, numpy 2.5.3, onnxruntime 1.30.0, Windows 10 Pro, CPU"
 }

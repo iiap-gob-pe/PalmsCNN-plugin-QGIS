@@ -109,16 +109,17 @@ Summary report (`_report.csv`): `ESPECIE`, `CANTIDAD DE INDIVIDUOS` (number of c
 
 ## ⚠️ Limitations
 
-Validation on three orthomosaics (Madre de Dios, Loreto, Ucayali) gave:
+Point-based validation of v1.2.0 on three orthomosaics (Madre de Dios, Loreto, Ucayali; about 1 900 points per site) gave:
 
 | Species | Precision | Recall |
 |---|---|---|
-| *Mauritia flexuosa* | 0.95–1.00 | 0.65–0.89 |
-| *Oenocarpus bataua* | 0.82–1.00 | 0.48–0.63 |
-| *Euterpe precatoria* | 0.83–1.00 | 0.11–0.21 |
+| *Mauritia flexuosa* | 0.98–1.00 | 0.82–0.89 |
+| *Oenocarpus bataua* | 0.95–0.97 | 0.43–0.63 |
+| *Euterpe precatoria* | 0.75–1.00 | 0.07–0.29 |
 
 - *Mauritia flexuosa* detection is suitable for operational counts.
 - *Oenocarpus bataua* and especially *Euterpe precatoria* are under-detected: what is detected is usually correct, but many crowns are missed. Treat those counts as **minimum values** and calibrate them with field data before using them in an inventory.
+- Versions 1.0.1 to 1.1.0 preprocessed the imagery differently from the validated version and detected fewer *O. bataua* and *E. precatoria*; use v1.2.0 or later.
 - The post-processing was tuned at about 4.5 cm/pixel. Results at other resolutions within the supported range are less tested.
 
 ---
@@ -147,7 +148,7 @@ Developer documentation: [help/DEVELOPER.md](help/DEVELOPER.md).
 
 1. Download the reference orthomosaic `test3.tif` (2568 x 2493 px, 4.47 cm/pixel, EPSG:32718, 1.3 ha) from the archived release (see *Reproducibility*). Its SHA-256 is `ddfa98a88b0532c3cce5ec346d5012d805df5ce8edf34f6fdf262dba44a0eedc`.
 2. Run the algorithm on it with the default parameters.
-3. A correct installation reports **51 *Mauritia flexuosa*** crowns, 0 *Euterpe precatoria*, 0 *Oenocarpus bataua*, and 0.17 ha of *Mauritia* cover, and `detected_individuals_attributes.csv` has 51 rows. The full expected outputs are in [`test/regression/expected_test3.json`](test/regression/expected_test3.json).
+3. A correct installation reports **55 *Mauritia flexuosa*** crowns, 0 *Euterpe precatoria*, 0 *Oenocarpus bataua*, and 0.20 ha of *Mauritia* cover, and `detected_individuals_attributes.csv` has 55 rows. The full expected outputs are in [`test/regression/expected_test3.json`](test/regression/expected_test3.json).
 
 The same check runs automatically as a regression test: see *Regression test* in [help/DEVELOPER.md](help/DEVELOPER.md).
 

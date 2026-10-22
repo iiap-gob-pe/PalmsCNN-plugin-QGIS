@@ -214,7 +214,7 @@ Orchestrates the full ML pipeline:
 
 **Helper functions:**
 - `diagnostic_image_analysis(img_path)` — Reads raster metadata and per-band statistics (min, max, mean, std, nodata count).
-- `improved_preprocessing(image_data, ...)` — Percentile-based normalization with gamma adjustment (0.8). Scales to [-1, 1].
+- `improved_preprocessing(image_data, ...)` — Legacy percentile-based normalization with gamma adjustment (0.8), scaled to [-1, 1]. Not used by the plugin.
 - `postprocess_mask(mask, min_region_size=30)` — Removes small objects and holes per class using `skimage.morphology`.
 
 #### `apply_model.py`
@@ -223,7 +223,7 @@ Orchestrates the full ML pipeline:
 
 Runs the DeepLabv3 semantic segmentation model:
 1. Loads image with `load_and_preprocess_tiff_improved()`.
-2. Normalizes using either `scale_image_mean_std()` (mean/std) or `normalize_image_improved()` (percentile-based, default).
+2. Scales each band to [0, 1] with `scale_to_unit()` (divided by 255, or by the band maximum above 8 bits; default `scaling='unit'`). `scale_image_mean_std()` and the percentile-based `normalize_image_improved()` remain available but are not used.
 3. Creates a sliding window grid: `window_radius=256`, `internal_window_radius=192` (75%).
 4. For each column, batches all row windows and runs ONNX inference.
 5. Takes `argmax` of model output to get class predictions.
@@ -385,7 +385,7 @@ Two ONNX models are downloaded on first run from GitHub Releases:
 ### Semantic Segmentation
 
 1. **Load image** — Read RGB GeoTIFF with GDAL. Handle nodata values.
-2. **Normalize** — Percentile-based normalization (1st-99th percentile), gamma correction (0.8), scale to [-1, 1].
+2. **Scale** — Each band divided by 255 (the preprocessing of the version validated in 2025). Versions 1.0.1-1.1.0 used a percentile stretch with gamma 0.8 to [-1, 1], which lowered the recall of *O. bataua* and *E. precatoria* with the same model.
 3. **Sliding window inference** — 512x512 windows with 75% internal radius (384x384 output per window). Windows are batched per column.
 4. **Argmax** — Convert 4-class softmax output to class indices (0=background, 1=Mauritia, 2=Euterpe, 3=Oenocarpus).
 5. **Post-processing** — Remove small objects (< 20 pixels) and small holes per class.
@@ -479,7 +479,7 @@ To add a new model version:
 - **Resolution** — Supported input resolution is 1-5 cm/pixel; the models were trained at about 4 cm/pixel. Outside that range the run warns.
 - **CRS** — Areas and centroid coordinates are computed in the units of the raster CRS, without reprojection. The algorithm rejects rasters with no CRS, a geographic CRS or a CRS not in metres.
 - **Pixel-based post-processing** — Minimum crown size and crown spacing are defined in metres and converted with the pixel size. The species erosion kernels (`EROSION`) and `CORE_EROSION_PX` are still in pixels and were tuned at about 4.5 cm/pixel.
-- **Species** — Validation recall is 0.65-0.89 for *Mauritia flexuosa*, 0.48-0.63 for *Oenocarpus bataua* and 0.11-0.21 for *Euterpe precatoria*. Counts of the last two are minimum values.
+- **Species** — Point-based validation recall of v1.2.0 is 0.82-0.89 for *Mauritia flexuosa*, 0.43-0.63 for *Oenocarpus bataua* and 0.07-0.29 for *Euterpe precatoria*. Counts of the last two are minimum values.
 - **Platforms** — Tested on Windows 11 with QGIS 3.40 and 3.44. The venv code has Linux/macOS paths, but they have not been validated.
 - **Single-threaded inference** — ONNX Runtime is set to `ORT_SEQUENTIAL` execution mode. Multi-threaded inference could improve performance.
 - **Missing `__init__.py`** — The `palmerasqgis_algo/` directory has no `__init__.py`; it is imported as a namespace package.

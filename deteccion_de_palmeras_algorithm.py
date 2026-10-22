@@ -836,7 +836,7 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             'LIMITATIONS\n\n'
             'Detection is reliable for Mauritia flexuosa. Oenocarpus bataua is '
             'detected with high precision but about half of its crowns are missed, and '
-            'most Euterpe precatoria crowns are missed (recall 0.11-0.21 in validation): '
+            'most Euterpe precatoria crowns are missed (recall 0.07-0.29 in validation): '
             'treat those two counts as minimum values and calibrate them with field data '
             'before using them in an inventory.\n\n'
             'Input: RGB orthomosaic in a projected CRS in metres (UTM), 1-5 cm/pixel. '
