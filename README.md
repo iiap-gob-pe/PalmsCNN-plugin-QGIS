@@ -72,7 +72,7 @@ PalmsCNN runs two **Convolutional Neural Networks (CNNs)** exported to the **ONN
 - **Input raster** — RGB orthomosaic (`.tif`, 3 bands) acquired with an RPA.
   - **CRS:** projected, in metres: the UTM zone of the flight. A raster with no CRS, a geographic CRS (degrees) or a CRS not in metres stops the run with a message; reproject it first with *Raster > Projections > Warp*. The plugin does not reproject.
   - **Resolution:** 1 to 5 cm/pixel. The models were trained at about 4 cm/pixel; outside that range the run warns.
-  - **NoData:** pixels equal to the NoData value of band 1, or 0 in all bands, are excluded.
+  - **NoData:** pixels equal to the NoData value of band 1, and pixels whose first band is 0, are left unclassified.
 - **Output folder** — every output is written there with fixed names, so a run is always complete.
 - **Window radius / internal window radius** (advanced) — size of the sliding windows, in pixels. Defaults: 256 / 192 (512 px windows, 384 px kept, 128 px overlap). Predictions of overlapping windows are combined by score, so no seams appear between windows. The outer 64 px of the raster fall outside every window core and stay empty.
 - **Optimise memory use** (advanced) — processes the raster in strips for large orthomosaics. Same result.
