@@ -2,7 +2,7 @@
   "title": "PalmsCNN - Palm Tree Detection RPAs (Detección de Palmeras RPAs): QGIS plugin",
   "upload_type": "software",
   "description": "QGIS Processing plugin that detects and delineates three Amazonian palm species (Mauritia flexuosa, Euterpe precatoria, Oenocarpus bataua) in RGB drone orthomosaics with two CNNs exported to ONNX. Co-developed with OSINFOR and SERNANP (Peru). The ONNX models are published in release v1.0 of the repository and verified by SHA-256.",
-  "license": "Apache-2.0",
+  "license": "GPL-2.0-or-later",
   "keywords": ["QGIS plugin", "deep learning", "palm detection", "Mauritia flexuosa", "Euterpe precatoria", "Oenocarpus bataua", "drone imagery", "Amazon"],
   "creators": [
     {"name": "Palacios, Susan"},

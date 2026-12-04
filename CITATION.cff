@@ -3,7 +3,7 @@ message: "If you use this software, please cite it as below."
 title: "PalmsCNN - Palm Tree Detection RPAs (Detección de Palmeras RPAs): QGIS plugin"
 version: 1.2.0
 date-released: 2026-10-12
-license: Apache-2.0
+license: GPL-2.0-or-later
 repository-code: "https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS"
 url: "https://plugins.qgis.org/plugins/deteccion_de_palmeras/"
 keywords:
