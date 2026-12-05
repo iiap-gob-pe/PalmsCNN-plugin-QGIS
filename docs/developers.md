@@ -58,7 +58,7 @@ PalmsCNN-plugin-QGIS/
 ├── _env_core.py                         # Venv manager + model downloader
 ├── palmeras_dependency.py               # Dependencies dialog (modal)
 ├── metadata.txt                         # QGIS plugin metadata
-├── requirements.txt                     # Python dependencies
+├── requirements.txt                     # Names of the dependencies; the tested versions are in requirements/
 ├── logo.png                             # Plugin icon
 ├── palmeras_algo/                       # Core ML modules (run inside venv)
 │   ├── __init__.py
@@ -133,7 +133,7 @@ Main plugin class that handles:
 | Method | Description |
 |--------|-------------|
 | `venv_exists()` | Returns `True` if the venv Python executable exists |
-| `find_embedded_python()` | Locates the Python bundled with QGIS (e.g., `apps/Python39/python.exe`) |
+| `find_embedded_python()` | Locates the Python QGIS runs with: the bundled one on Windows (e.g., `apps/Python312/python.exe`), the system one on Linux |
 | `dependency_stack_commands()` | Returns the list of commands to create venv and install packages |
 | `bridge_osgeo_commands()` | Creates a `.pth` file in the venv so `from osgeo import gdal` works |
 | `build_env()` | Returns environment variables dict for subprocess execution |
