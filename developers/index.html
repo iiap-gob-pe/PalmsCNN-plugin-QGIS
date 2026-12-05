@@ -1,0 +1,2412 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="User manual of the PalmsCNN QGIS plugin, which detects Amazonian palms in RPA orthomosaics.">
+      
+      
+      
+        <link rel="canonical" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/developers/">
+      
+      
+        <link rel="prev" href="../reproducibility/">
+      
+      
+        <link rel="next" href="../about/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../images/logo.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Developers - PalmsCNN - Palm Tree Detection RPAs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#palmscnn-developer-documentation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="PalmsCNN - Palm Tree Detection RPAs" class="md-header__button md-logo" aria-label="PalmsCNN - Palm Tree Detection RPAs" data-md-component="logo">
+      
+  <img src="../images/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PalmsCNN - Palm Tree Detection RPAs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Developers
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    iiap-gob-pe/PalmsCNN-plugin-QGIS
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="PalmsCNN - Palm Tree Detection RPAs" class="md-nav__button md-logo" aria-label="PalmsCNN - Palm Tree Detection RPAs" data-md-component="logo">
+      
+  <img src="../images/logo.png" alt="logo">
+
+    </a>
+    PalmsCNN - Palm Tree Detection RPAs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    iiap-gob-pe/PalmsCNN-plugin-QGIS
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input, parameters and outputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accuracy and limitations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproducibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tests and reproducibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developers
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#table-of-contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Table of Contents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plugin-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plugin Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#directory-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Directory Structure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#module-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module Reference
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Module Reference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#gui-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GUI Layer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="GUI Layer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#__init__py" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __init__.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deteccion_de_palmeraspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        deteccion_de_palmeras.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gui-helpers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GUI Helpers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="GUI Helpers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#palmeras_dependencypy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        palmeras_dependency.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_env_corepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _env_core.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#processing-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Processing Layer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Processing Layer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#deteccion_de_palmeras_providerpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        deteccion_de_palmeras_provider.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deteccion_de_palmeras_algorithmpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        deteccion_de_palmeras_algorithm.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#core-algorithms-palmeras_algo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Algorithms (palmeras_algo)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Core Algorithms (palmeras_algo)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#palmeras_deteccionpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        palmeras_deteccion.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#apply_modelpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        apply_model.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#apply_model_dwtpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        apply_model_dwt.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qgis-post-processing-palmerasqgis_algo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QGIS Post-processing (palmerasqgis_algo)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QGIS Post-processing (palmerasqgis_algo)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#palmeras_qgis_countpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        palmeras_qgis_count.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#palmeras_qgis_claspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        palmeras_qgis_clas.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execution-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Execution Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#isolated-virtual-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Isolated Virtual Environment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trained-models-onnx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trained Models (ONNX)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#processing-pipeline-details" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Processing Pipeline Details
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Processing Pipeline Details">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#semantic-segmentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Semantic Segmentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#instance-segmentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instance Segmentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-processing-and-vectorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Post-processing and Vectorization
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dependencies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dependencies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#runtime-dependencies-installed-in-venv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime dependencies (installed in venv)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qgis-provided-dependencies-bridged-via-pth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QGIS-provided dependencies (bridged via .pth)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#class-and-species-encoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class and Species Encoding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-or-updating-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding or Updating Models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#known-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Known Limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citation and licence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#table-of-contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Table of Contents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plugin-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plugin Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#directory-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Directory Structure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#module-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module Reference
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Module Reference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#gui-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GUI Layer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="GUI Layer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#__init__py" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        __init__.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deteccion_de_palmeraspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        deteccion_de_palmeras.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gui-helpers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GUI Helpers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="GUI Helpers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#palmeras_dependencypy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        palmeras_dependency.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_env_corepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _env_core.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#processing-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Processing Layer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Processing Layer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#deteccion_de_palmeras_providerpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        deteccion_de_palmeras_provider.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deteccion_de_palmeras_algorithmpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        deteccion_de_palmeras_algorithm.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#core-algorithms-palmeras_algo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Algorithms (palmeras_algo)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Core Algorithms (palmeras_algo)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#palmeras_deteccionpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        palmeras_deteccion.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#apply_modelpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        apply_model.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#apply_model_dwtpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        apply_model_dwt.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qgis-post-processing-palmerasqgis_algo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QGIS Post-processing (palmerasqgis_algo)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="QGIS Post-processing (palmerasqgis_algo)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#palmeras_qgis_countpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        palmeras_qgis_count.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#palmeras_qgis_claspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        palmeras_qgis_clas.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execution-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Execution Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#isolated-virtual-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Isolated Virtual Environment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trained-models-onnx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trained Models (ONNX)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#processing-pipeline-details" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Processing Pipeline Details
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Processing Pipeline Details">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#semantic-segmentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Semantic Segmentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#instance-segmentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instance Segmentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-processing-and-vectorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Post-processing and Vectorization
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dependencies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dependencies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#runtime-dependencies-installed-in-venv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime dependencies (installed in venv)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qgis-provided-dependencies-bridged-via-pth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        QGIS-provided dependencies (bridged via .pth)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#class-and-species-encoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Class and Species Encoding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-or-updating-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding or Updating Models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#known-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Known Limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="palmscnn-developer-documentation">PalmsCNN Developer Documentation<a class="headerlink" href="#palmscnn-developer-documentation" title="Permanent link">&para;</a></h1>
+<p>This document describes the internal architecture, module responsibilities, data flow, and conventions of the PalmsCNN QGIS plugin. It is intended for developers who want to understand, maintain, or extend the codebase.</p>
+<hr />
+<h2 id="table-of-contents">Table of Contents<a class="headerlink" href="#table-of-contents" title="Permanent link">&para;</a></h2>
+<ol>
+<li><a href="#plugin-architecture">Plugin Architecture</a></li>
+<li><a href="#directory-structure">Directory Structure</a></li>
+<li><a href="#module-reference">Module Reference</a></li>
+<li><a href="#gui-layer">GUI Layer</a></li>
+<li><a href="#gui-helpers">GUI Helpers</a></li>
+<li><a href="#processing-layer">Processing Layer</a></li>
+<li><a href="#core-algorithms-palmeras_algo">Core Algorithms (palmeras_algo)</a></li>
+<li><a href="#qgis-post-processing-palmerasqgis_algo">QGIS Post-processing (palmerasqgis_algo)</a></li>
+<li><a href="#execution-flow">Execution Flow</a></li>
+<li><a href="#isolated-virtual-environment">Isolated Virtual Environment</a></li>
+<li><a href="#trained-models-onnx">Trained Models (ONNX)</a></li>
+<li><a href="#processing-pipeline-details">Processing Pipeline Details</a></li>
+<li><a href="#semantic-segmentation">Semantic Segmentation</a></li>
+<li><a href="#instance-segmentation">Instance Segmentation</a></li>
+<li><a href="#post-processing-and-vectorization">Post-processing and Vectorization</a></li>
+<li><a href="#dependencies">Dependencies</a></li>
+<li><a href="#class-and-species-encoding">Class and Species Encoding</a></li>
+<li><a href="#adding-or-updating-models">Adding or Updating Models</a></li>
+<li><a href="#known-limitations">Known Limitations</a></li>
+</ol>
+<hr />
+<h2 id="plugin-architecture">Plugin Architecture<a class="headerlink" href="#plugin-architecture" title="Permanent link">&para;</a></h2>
+<p align="center">
+  <img src="images/architecture.svg" alt="PalmsCNN Plugin Architecture" width="850"/>
+</p>
+
+<p>The plugin is organized into four layers:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GUI</strong></td>
+<td>QGIS integration: toolbar, menu, plugin lifecycle</td>
+</tr>
+<tr>
+<td><strong>GUI Helpers</strong></td>
+<td>Dependency dialog, virtual environment manager, model downloader</td>
+</tr>
+<tr>
+<td><strong>Processing</strong></td>
+<td>QGIS Processing Framework provider and algorithm orchestrator</td>
+</tr>
+<tr>
+<td><strong>Core Algorithms</strong></td>
+<td>ML inference (runs inside isolated venv) and QGIS-based vectorization</td>
+</tr>
+</tbody>
+</table>
+<p>A key architectural decision is that ML inference runs in an <strong>isolated Python subprocess</strong> (venv) to avoid dependency conflicts between the plugin's libraries (scikit-image, ONNX Runtime) and QGIS's embedded Python environment.</p>
+<hr />
+<h2 id="directory-structure">Directory Structure<a class="headerlink" href="#directory-structure" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>PalmsCNN-plugin-QGIS/
+├── __init__.py                          # Plugin entry point (classFactory)
+├── deteccion_de_palmeras.py             # Main plugin class (UI, toolbar, menu)
+├── deteccion_de_palmeras_provider.py    # QGIS Processing provider
+├── deteccion_de_palmeras_algorithm.py   # Processing algorithm orchestrator
+├── _env_core.py                         # Venv manager + model downloader
+├── palmeras_dependency.py               # Dependencies dialog (modal)
+├── metadata.txt                         # QGIS plugin metadata
+├── requirements.txt                     # Python dependencies
+├── logo.png                             # Plugin icon
+├── palmeras_algo/                       # Core ML modules (run inside venv)
+│   ├── __init__.py
+│   ├── palmeras_deteccion.py            # ML orchestrator + image diagnostics
+│   ├── apply_model.py                   # Semantic segmentation (DeepLabv3)
+│   └── apply_model_dwt.py              # Instance segmentation (DWT)
+├── palmerasqgis_algo/                   # QGIS post-processing modules
+│   ├── palmeras_qgis_count.py           # Polygonize + centroids + attributes CSV
+│   └── palmeras_qgis_clas.py            # Classification areas + summary report
+├── trained_models/                      # Venv location + ONNX model files
+│   └── model_manifest.txt
+├── help/                                # Short help shipped inside the plugin
+│   └── index_en.html, index_es.html
+├── docs/                                # This manual (MkDocs), published on GitHub Pages
+│   ├── *.md                             # One file per page; developers.md is this file
+│   └── images/                          # Screenshots and figures drawn from example/
+├── mkdocs.yml                           # Navigation and theme of the manual
+├── example/                             # Example orthomosaics with their outputs
+├── test/                                # Tests: inference, output generation, regression
+└── scripts/                             # Packaging, headless run, figures of the manual
+</code></pre></div>
+<hr />
+<h2 id="module-reference">Module Reference<a class="headerlink" href="#module-reference" title="Permanent link">&para;</a></h2>
+<h3 id="gui-layer">GUI Layer<a class="headerlink" href="#gui-layer" title="Permanent link">&para;</a></h3>
+<h4 id="__init__py"><code>__init__.py</code><a class="headerlink" href="#__init__py" title="Permanent link">&para;</a></h4>
+<p>QGIS calls <code>classFactory(iface)</code> when loading the plugin. This function instantiates and returns a <code>DeteccionDePalmerasPlugin</code> object.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">classFactory</span><span class="p">(</span><span class="n">iface</span><span class="p">):</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.deteccion_de_palmeras</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeteccionDePalmerasPlugin</span>
+    <span class="k">return</span> <span class="n">DeteccionDePalmerasPlugin</span><span class="p">(</span><span class="n">iface</span><span class="p">)</span>
+</code></pre></div>
+<h4 id="deteccion_de_palmeraspy"><code>deteccion_de_palmeras.py</code><a class="headerlink" href="#deteccion_de_palmeraspy" title="Permanent link">&para;</a></h4>
+<p><strong>Class:</strong> <code>DeteccionDePalmerasPlugin</code></p>
+<p>Main plugin class that handles:
+- <code>initGui()</code> — Registers the Processing provider, creates toolbar button and menu entry.
+- <code>run()</code> — Called when the user clicks the toolbar button. First calls <code>ensure_dependencies()</code> to verify the venv exists, then opens the Processing algorithm dialog via <code>processing.execAlgorithmDialog("Palmeras:Detección de Palmeras")</code>.
+- <code>unload()</code> — Removes the provider, toolbar icon, and menu entry.</p>
+<p><strong>Key behavior:</strong> The <code>run()</code> method gates execution behind dependency verification. If the venv does not exist, a modal dialog is shown and the algorithm dialog is not opened until the environment is ready.</p>
+<hr />
+<h3 id="gui-helpers">GUI Helpers<a class="headerlink" href="#gui-helpers" title="Permanent link">&para;</a></h3>
+<h4 id="palmeras_dependencypy"><code>palmeras_dependency.py</code><a class="headerlink" href="#palmeras_dependencypy" title="Permanent link">&para;</a></h4>
+<p><strong>Class:</strong> <code>DependenciesDialog(QDialog)</code> — Modal dialog shown when the venv is missing.</p>
+<p><strong>Function:</strong> <code>ensure_dependencies(iface) -&gt; bool</code>
+- Returns <code>True</code> immediately if the venv already exists.
+- Otherwise, shows the <code>DependenciesDialog</code> modally.
+- The dialog displays a "Prepare environment" button that triggers <code>EnvCore.dependency_stack_commands()</code> followed by <code>EnvCore.ensure_models()</code>.
+- Installation logs are displayed in real-time via <code>QPlainTextEdit</code>.</p>
+<h4 id="_env_corepy"><code>_env_core.py</code><a class="headerlink" href="#_env_corepy" title="Permanent link">&para;</a></h4>
+<p><strong>Class:</strong> <code>EnvCore</code> — Manages the isolated virtual environment and model downloads.</p>
+<p><strong>Class:</strong> <code>_SeqRunner(QObject)</code> — Runs a list of shell commands sequentially using <code>QProcess</code>, emitting log signals after each line of output.</p>
+<p><strong>Key <code>EnvCore</code> methods:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>venv_exists()</code></td>
+<td>Returns <code>True</code> if the venv Python executable exists</td>
+</tr>
+<tr>
+<td><code>find_embedded_python()</code></td>
+<td>Locates the Python bundled with QGIS (e.g., <code>apps/Python39/python.exe</code>)</td>
+</tr>
+<tr>
+<td><code>dependency_stack_commands()</code></td>
+<td>Returns the list of commands to create venv and install packages</td>
+</tr>
+<tr>
+<td><code>bridge_osgeo_commands()</code></td>
+<td>Creates a <code>.pth</code> file in the venv so <code>from osgeo import gdal</code> works</td>
+</tr>
+<tr>
+<td><code>build_env()</code></td>
+<td>Returns environment variables dict for subprocess execution</td>
+</tr>
+<tr>
+<td><code>dll_snippet()</code></td>
+<td>Returns a Python snippet that calls <code>os.add_dll_directory()</code> for QGIS DLLs</td>
+</tr>
+<tr>
+<td><code>ensure_models(log_cb)</code></td>
+<td>Downloads and SHA-256 verifies ONNX model files</td>
+</tr>
+<tr>
+<td><code>make_seq_runner(parent, log_slot)</code></td>
+<td>Creates a <code>_SeqRunner</code> connected to a log widget</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Venv location:</strong> <code>&lt;plugin_dir&gt;/trained_models/</code> — The venv is created inside the <code>trained_models/</code> directory, not in the QGIS profile directory.</p>
+<hr />
+<h3 id="processing-layer">Processing Layer<a class="headerlink" href="#processing-layer" title="Permanent link">&para;</a></h3>
+<h4 id="deteccion_de_palmeras_providerpy"><code>deteccion_de_palmeras_provider.py</code><a class="headerlink" href="#deteccion_de_palmeras_providerpy" title="Permanent link">&para;</a></h4>
+<p><strong>Class:</strong> <code>DeteccionDePalmerasProvider(QgsProcessingProvider)</code></p>
+<p>Registers the plugin's algorithm(s) with the QGIS Processing framework.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id()</code></td>
+<td><code>'Palmeras'</code></td>
+</tr>
+<tr>
+<td><code>name()</code></td>
+<td><code>'Palmeras'</code></td>
+</tr>
+<tr>
+<td><code>loadAlgorithms()</code></td>
+<td>Adds <code>DeteccionDePalmerasAlgorithm</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="deteccion_de_palmeras_algorithmpy"><code>deteccion_de_palmeras_algorithm.py</code><a class="headerlink" href="#deteccion_de_palmeras_algorithmpy" title="Permanent link">&para;</a></h4>
+<p><strong>Class:</strong> <code>DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm)</code></p>
+<p>This is the main orchestrator. It defines the algorithm's inputs and outputs, and coordinates the entire detection pipeline.</p>
+<p><strong>Inputs (parameters):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INPUT_RASTER</code></td>
+<td><code>QgsProcessingParameterRasterLayer</code></td>
+<td>RGB orthomosaic (.tif)</td>
+</tr>
+<tr>
+<td><code>OUTPUT_RASTER</code></td>
+<td><code>QgsProcessingParameterRasterDestination</code></td>
+<td>Output classified raster</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Outputs:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OUTPUT_VECTOR</code></td>
+<td><code>QgsProcessingOutputVectorLayer</code></td>
+<td>Polygon shapefile of palm crowns</td>
+</tr>
+<tr>
+<td><code>OUTPUT_CENTROIDES</code></td>
+<td><code>QgsProcessingOutputVectorLayer</code></td>
+<td>Centroid points</td>
+</tr>
+<tr>
+<td><code>ATRIBUTOS_CSV</code></td>
+<td><code>QgsProcessingOutputFile</code></td>
+<td>Attributes table CSV</td>
+</tr>
+<tr>
+<td><code>REPORTE_CSV</code></td>
+<td><code>QgsProcessingOutputFile</code></td>
+<td>Summary report CSV</td>
+</tr>
+<tr>
+<td><code>NMAURITIA</code></td>
+<td><code>QgsProcessingOutputNumber</code></td>
+<td>Count of Mauritia flexuosa</td>
+</tr>
+<tr>
+<td><code>NEUTERPE</code></td>
+<td><code>QgsProcessingOutputNumber</code></td>
+<td>Count of Euterpe precatoria</td>
+</tr>
+<tr>
+<td><code>NOENOCARPUS</code></td>
+<td><code>QgsProcessingOutputNumber</code></td>
+<td>Count of Oenocarpus bataua</td>
+</tr>
+<tr>
+<td><code>AMAURITIA</code></td>
+<td><code>QgsProcessingOutputNumber</code></td>
+<td>Area of Mauritia (ha)</td>
+</tr>
+<tr>
+<td><code>AEUTERPE</code></td>
+<td><code>QgsProcessingOutputNumber</code></td>
+<td>Area of Euterpe (ha)</td>
+</tr>
+<tr>
+<td><code>AOENOCARPUS</code></td>
+<td><code>QgsProcessingOutputNumber</code></td>
+<td>Area of Oenocarpus (ha)</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>processAlgorithm()</code> workflow:</strong></p>
+<ol>
+<li>Validates that the venv exists (raises <code>RuntimeError</code> if not).</li>
+<li>Creates a temporary Python script that imports <code>palmeras_deteccion</code> and calls <code>apply_palmeras()</code>.</li>
+<li>Spawns a <code>QProcess</code> using the venv Python interpreter with environment variables from <code>EnvCore.build_env()</code>.</li>
+<li>Parses JSON output from stdout (last line): <code>{"out": [raster_path, clas_path], "counts": [mau, eut, oeno]}</code>.</li>
+<li>Calls <code>palmeras_qgis_count.apply_toolsqgis()</code> for polygon/centroid/CSV generation.</li>
+<li>Calls <code>palmeras_qgis_clas.apply_toolsqgis()</code> for area calculation and summary report.</li>
+<li>Logs results to the Processing feedback panel.</li>
+<li>Returns all outputs in a dictionary.</li>
+</ol>
+<hr />
+<h3 id="core-algorithms-palmeras_algo">Core Algorithms (<code>palmeras_algo</code>)<a class="headerlink" href="#core-algorithms-palmeras_algo" title="Permanent link">&para;</a></h3>
+<p>These modules run <strong>inside the isolated venv</strong> subprocess. They have access to NumPy (same major as QGIS), SciPy, scikit-image, ONNX Runtime, and GDAL (bridged from QGIS).</p>
+<h4 id="palmeras_deteccionpy"><code>palmeras_deteccion.py</code><a class="headerlink" href="#palmeras_deteccionpy" title="Permanent link">&para;</a></h4>
+<p><strong>Main function:</strong> <code>apply_palmeras(INPUT_RASTER, OUTPUT_RASTER) -&gt; (out_raster, out_raster_clas, mau, eut, oeno)</code></p>
+<p>Orchestrates the full ML pipeline:
+1. Runs <code>diagnostic_image_analysis()</code> on the input.
+2. Calls <code>apply_model.apply_semantic_segmentation_onnx()</code> with DeepLabv3.
+3. Calls <code>apply_model_dwt.apply_instance_onnx()</code> with the DWT model.
+4. Renames output files and returns paths + counts.</p>
+<p><strong>Helper functions:</strong>
+- <code>diagnostic_image_analysis(img_path)</code> — Reads raster metadata and per-band statistics (min, max, mean, std, nodata count).
+- <code>improved_preprocessing(image_data, ...)</code> — Legacy percentile-based normalization with gamma adjustment (0.8), scaled to [-1, 1]. Not used by the plugin.
+- <code>postprocess_mask(mask, min_region_size=30)</code> — Removes small objects and holes per class using <code>skimage.morphology</code>.</p>
+<h4 id="apply_modelpy"><code>apply_model.py</code><a class="headerlink" href="#apply_modelpy" title="Permanent link">&para;</a></h4>
+<p><strong>Main function:</strong> <code>apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path, window_radius, internal_window_radius, make_tif, scaling) -&gt; name_saved</code></p>
+<p>Runs the DeepLabv3 semantic segmentation model:
+1. Loads image with <code>load_and_preprocess_tiff_improved()</code>.
+2. Scales each band to [0, 1] with <code>scale_to_unit()</code> (divided by 255, or by the band maximum above 8 bits; default <code>scaling='unit'</code>). <code>scale_image_mean_std()</code> and the percentile-based <code>normalize_image_improved()</code> remain available but are not used.
+3. Creates a sliding window grid: <code>window_radius=256</code>, <code>internal_window_radius=192</code> (75%).
+4. For each column, batches all row windows and runs ONNX inference.
+5. Takes <code>argmax</code> of model output to get class predictions.
+6. Applies <code>postprocess_segmentation_mask()</code> to remove noise.
+7. Saves georeferenced output with <code>save_tiff_mask()</code>.</p>
+<p><strong>Sliding window parameters:</strong>
+- Full window: 512x512 pixels (radius 256)
+- Internal (output) window: 384x384 pixels (radius 192)
+- Overlap: 128 pixels on each side</p>
+<p><strong>Output pixel values:</strong> <code>0</code> = background, <code>1</code> = Mauritia, <code>2</code> = Euterpe, <code>3</code> = Oenocarpus.</p>
+<h4 id="apply_model_dwtpy"><code>apply_model_dwt.py</code><a class="headerlink" href="#apply_model_dwtpy" title="Permanent link">&para;</a></h4>
+<p><strong>Main function:</strong> <code>apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path2, window_radius, internal_window_radius, make_tif, make_png) -&gt; (name_saved_final, mau, eut, oeno)</code></p>
+<p>Runs the DWT instance segmentation model:
+1. Loads the original RGB image and the semantic segmentation mask.
+2. Converts semantic classes to internal codes (<code>CLASS_TO_SS</code>: mauritia=-128, euterpe=-96, oenocarpus=-64).
+3. Creates 4-channel input: RGB masked by segmentation + semantic mask channel.
+4. Runs ONNX inference per window (not batched).
+5. Applies <code>watershed_cut()</code> for instance separation using morphological erosion.
+6. Calls <code>process_instances_raster()</code> to label and count individual palms.
+7. Saves with <code>save_tiff_mask_final()</code>.</p>
+<p><strong>Sliding window parameters:</strong>
+- Full window: 700x700 pixels (radius 350)
+- Internal window: 525x525 pixels (75%)</p>
+<p><strong>Output pixel values (Cityscapes encoding):</strong> <code>15</code> = Mauritia, <code>25</code> = Euterpe, <code>35</code> = Oenocarpus.</p>
+<p><strong>Key constants:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Mauritia</th>
+<th>Euterpe</th>
+<th>Oenocarpus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CLASS_TO_SS</code></td>
+<td>-128</td>
+<td>-96</td>
+<td>-64</td>
+</tr>
+<tr>
+<td><code>CLASS_TO_CITYSCAPES</code></td>
+<td>15</td>
+<td>25</td>
+<td>35</td>
+</tr>
+<tr>
+<td><code>THRESHOLD</code></td>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>MIN_SIZE</code></td>
+<td>500</td>
+<td>400</td>
+<td>200</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="qgis-post-processing-palmerasqgis_algo">QGIS Post-processing (<code>palmerasqgis_algo</code>)<a class="headerlink" href="#qgis-post-processing-palmerasqgis_algo" title="Permanent link">&para;</a></h3>
+<p>These modules run in the main QGIS Python environment (not in the venv). They use QGIS Processing algorithms and core API.</p>
+<h4 id="palmeras_qgis_countpy"><code>palmeras_qgis_count.py</code><a class="headerlink" href="#palmeras_qgis_countpy" title="Permanent link">&para;</a></h4>
+<p><strong>Function:</strong> <code>apply_toolsqgis(OUTPUT_RASTER, name_mask_clas, mau, eut, oeno) -&gt; (c1, c2, c3, OUTPUT_VEC, OUTPUT_CEN, ATRIBUTOS_CSV)</code></p>
+<p>Processes the <strong>instance segmentation raster</strong> (pixel values 15/25/35):
+1. Runs <code>gdal:polygonize</code> to convert raster to vector polygons.
+2. Runs <code>qgis:repairshapefile</code> to fix geometries.
+3. Deletes features with <code>ID == 0</code> (background).
+4. Adds attribute fields: <code>CLASE</code> (int), <code>ESPECIE</code> (string), <code>AREA(m2)</code> (double), <code>UTM(ESTE)</code> (double), <code>UTM(NORTE)</code> (double).
+5. Iterates features, assigns species name based on ID value, computes area and centroid coordinates.
+6. Exports attributes to CSV.
+7. Generates centroid layer using <code>native:centroids</code>.</p>
+<h4 id="palmeras_qgis_claspy"><code>palmeras_qgis_clas.py</code><a class="headerlink" href="#palmeras_qgis_claspy" title="Permanent link">&para;</a></h4>
+<p><strong>Function:</strong> <code>apply_toolsqgis(OUTPUT_RASTER, name_mask_clas, mau, eut, oeno) -&gt; (ca1, ca2, ca3, REPORTE_CSV)</code></p>
+<p>Processes the <strong>classification raster</strong> (pixel values 1/2/3):
+1. Runs <code>gdal:polygonize</code> and <code>qgis:repairshapefile</code>.
+2. Deletes background features.
+3. Calculates total area per species (in hectares).
+4. Writes summary report CSV with columns: <code>ESPECIE</code>, <code>CANTIDAD DE INDIVIDUOS</code>, <code>AREA TOTAL(ha)</code>.</p>
+<hr />
+<h2 id="execution-flow">Execution Flow<a class="headerlink" href="#execution-flow" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>User clicks "Deteccion de Palmeras" button
+    │
+    ▼
+deteccion_de_palmeras.run()
+    │
+    ├── palmeras_dependency.ensure_dependencies()
+    │   ├── venv exists? → return True
+    │   └── venv missing? → show DependenciesDialog (modal)
+    │       ├── "Prepare environment" button
+    │       │   ├── EnvCore.dependency_stack_commands() → _SeqRunner
+    │       │   └── EnvCore.ensure_models() → download + SHA-256 verify
+    │       └── "Close" button → return ok_when_closed
+    │
+    ▼
+processing.execAlgorithmDialog("Palmeras:Detección de Palmeras")
+    │
+    ▼
+DeteccionDePalmerasAlgorithm.processAlgorithm()
+    │
+    ├── [1] Create temp Python script
+    ├── [2] Spawn QProcess with venv Python
+    │       │
+    │       ▼ (inside isolated venv subprocess)
+    │       palmeras_deteccion.apply_palmeras()
+    │       ├── diagnostic_image_analysis()
+    │       ├── apply_model.apply_semantic_segmentation_onnx()
+    │       │   └── DeepLabv3 ONNX → segmentation mask (classes 1/2/3)
+    │       ├── apply_model_dwt.apply_instance_onnx()
+    │       │   └── DWT ONNX → instance raster (classes 15/25/35) + counts
+    │       └── return JSON via stdout
+    │
+    ├── [3] Parse JSON output
+    ├── [4] palmeras_qgis_count.apply_toolsqgis()
+    │       └── polygonize → attributes → centroids → CSV
+    ├── [5] palmeras_qgis_clas.apply_toolsqgis()
+    │       └── polygonize → area calc → summary CSV
+    └── [6] Return results dict
+</code></pre></div>
+<hr />
+<h2 id="isolated-virtual-environment">Isolated Virtual Environment<a class="headerlink" href="#isolated-virtual-environment" title="Permanent link">&para;</a></h2>
+<p>The plugin creates a Python virtual environment inside <code>&lt;plugin_dir&gt;/trained_models/</code> to isolate its ML dependencies from QGIS's Python.</p>
+<p><strong>Why isolation is needed:</strong>
+- QGIS ships with its own Python and packages; installing scikit-image or ONNX Runtime into it could break other plugins or QGIS itself.
+- GDAL is bridged from QGIS into the venv, and its compiled <code>_gdal_array</code> only loads with the NumPy major version QGIS ships (QGIS 3.40 LTR: NumPy 1.26; QGIS 3.44: NumPy 2). The installer therefore pins NumPy to that major (<code>EnvCore.numpy_requirement()</code>).</p>
+<p><strong>Venv creation steps</strong> (from <code>EnvCore.dependency_stack_commands()</code>):</p>
+<ol>
+<li><code>python -m venv &lt;trained_models_dir&gt;</code> — Using QGIS's embedded Python.</li>
+<li><code>python -m ensurepip --upgrade --default-pip</code> — Bootstrap pip.</li>
+<li>SSL verification check.</li>
+<li>With Python 3.12 (QGIS 3.40 and 3.44): <code>pip install --only-binary=:all: &lt;numpy pin&gt; -r requirements/lock-numpy&lt;major&gt;.txt</code> — the exact versions tested for that QGIS (<code>EnvCore.lock_file()</code>).</li>
+<li>Any other Python: <code>pip install &lt;numpy pin&gt; scipy&gt;=1.11 matplotlib&gt;=3.8 networkx&gt;=3.0 pillow&gt;=10 imageio lazy_loader packaging</code>, then <code>pip install &lt;numpy pin&gt; scikit-image&gt;=0.23.2 onnxruntime</code> (version ranges, not tested combinations).</li>
+<li>Bridge GDAL from QGIS by creating an <code>osgeo_qgis.pth</code> file pointing to QGIS's site-packages.</li>
+</ol>
+<p><strong>Environment variables</strong> set for subprocess execution (from <code>EnvCore.build_env()</code>):
+- <code>PATH</code> prepended with QGIS bin, DLLs, and Qt5 directories.
+- <code>PYTHONHOME</code> removed (would break venv).
+- <code>PYTHONNOUSERSITE=1</code> (prevent user site-packages interference).
+- <code>SSL_CERT_FILE</code> / <code>PIP_CERT</code> set if available.</p>
+<hr />
+<h2 id="trained-models-onnx">Trained Models (ONNX)<a class="headerlink" href="#trained-models-onnx" title="Permanent link">&para;</a></h2>
+<p>Two ONNX models are downloaded on first run from GitHub Releases:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Filename</th>
+<th>Architecture</th>
+<th>Task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Semantic Segmentation</td>
+<td><code>model_deeplabv3_segmentation_v1.onnx</code></td>
+<td>DeepLabv3</td>
+<td>Pixel-level species classification</td>
+</tr>
+<tr>
+<td>Instance Segmentation</td>
+<td><code>model_dwt_instance_segmenetation_v1.onnx</code></td>
+<td>DWT-based</td>
+<td>Individual palm crown detection</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Integrity verification:</strong> Each model is verified with SHA-256 checksums defined in <code>_env_core.py</code>. If verification fails, the model is re-downloaded.</p>
+<p><strong>Download source:</strong> <code>https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/releases/download/v1.0/</code></p>
+<hr />
+<h2 id="processing-pipeline-details">Processing Pipeline Details<a class="headerlink" href="#processing-pipeline-details" title="Permanent link">&para;</a></h2>
+<h3 id="semantic-segmentation">Semantic Segmentation<a class="headerlink" href="#semantic-segmentation" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Load image</strong> — Read RGB GeoTIFF with GDAL. Handle nodata values.</li>
+<li><strong>Scale</strong> — Each band divided by 255 (the preprocessing of the version validated in 2025). Versions 1.0.1-1.1.0 used a percentile stretch with gamma 0.8 to [-1, 1], which lowered the recall of <em>O. bataua</em> and <em>E. precatoria</em> with the same model.</li>
+<li><strong>Sliding window inference</strong> — 512x512 windows with 75% internal radius (384x384 output per window). Windows are batched per column.</li>
+<li><strong>Argmax</strong> — Convert 4-class softmax output to class indices (0=background, 1=Mauritia, 2=Euterpe, 3=Oenocarpus).</li>
+<li><strong>Post-processing</strong> — Remove small objects (&lt; 20 pixels) and small holes per class.</li>
+<li><strong>Save</strong> — Georeferenced GeoTIFF with class labels.</li>
+</ol>
+<h3 id="instance-segmentation">Instance Segmentation<a class="headerlink" href="#instance-segmentation" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Load inputs</strong> — Original RGB image + semantic segmentation mask from previous step.</li>
+<li><strong>Prepare model input</strong> — 4-channel tensor: RGB masked by segmentation + semantic class channel.</li>
+<li><strong>Sliding window inference</strong> — 700x700 windows, processed individually (not batched).</li>
+<li><strong>Watershed cut</strong> — Morphological erosion with class-specific structuring elements, then connected component labeling.</li>
+<li><strong>Instance processing</strong> — Remove small objects (class-specific MIN_SIZE), label unique instances, count per species.</li>
+<li><strong>Save</strong> — Georeferenced GeoTIFF with Cityscapes class encoding (15/25/35).</li>
+</ol>
+<h3 id="post-processing-and-vectorization">Post-processing and Vectorization<a class="headerlink" href="#post-processing-and-vectorization" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Polygonize</strong> — <code>gdal:polygonize</code> converts raster classes to vector polygons.</li>
+<li><strong>Repair</strong> — <code>qgis:repairshapefile</code> fixes invalid geometries.</li>
+<li><strong>Clean</strong> — Remove background polygons (ID=0).</li>
+<li><strong>Enrich</strong> — Add fields: species name, crown area (m2), UTM centroid coordinates.</li>
+<li><strong>Export</strong> — Attributes CSV and summary report CSV.</li>
+<li><strong>Centroids</strong> — <code>native:centroids</code> generates point layer.</li>
+</ol>
+<hr />
+<h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
+<h3 id="runtime-dependencies-installed-in-venv">Runtime dependencies (installed in venv)<a class="headerlink" href="#runtime-dependencies-installed-in-venv" title="Permanent link">&para;</a></h3>
+<p>Tested versions are pinned in <code>requirements/lock-numpy1.txt</code> (QGIS 3.40.11 LTR, Python 3.12.11) and <code>requirements/lock-numpy2.txt</code> (QGIS 3.44.14 LTR, Python 3.12.14).</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>QGIS 3.40 lock</th>
+<th>QGIS 3.44 lock</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>numpy</code></td>
+<td>1.26.4 (exact QGIS version)</td>
+<td>2.4.6 (exact QGIS version)</td>
+<td>Array operations</td>
+</tr>
+<tr>
+<td><code>scipy</code></td>
+<td>1.17.1</td>
+<td>1.18.1</td>
+<td>Morphological operations</td>
+</tr>
+<tr>
+<td><code>scikit-image</code></td>
+<td>0.26.0</td>
+<td>0.26.0</td>
+<td><code>morphology.label</code>, <code>remove_small_objects</code></td>
+</tr>
+<tr>
+<td><code>onnxruntime</code></td>
+<td>1.30.0</td>
+<td>1.30.0</td>
+<td>ONNX model inference (CPU)</td>
+</tr>
+<tr>
+<td><code>matplotlib</code></td>
+<td>3.11.1</td>
+<td>3.11.1</td>
+<td>Dependency of scikit-image</td>
+</tr>
+<tr>
+<td><code>networkx</code></td>
+<td>3.6.1</td>
+<td>3.6.1</td>
+<td>Dependency of scikit-image</td>
+</tr>
+<tr>
+<td><code>pillow</code></td>
+<td>12.3.0</td>
+<td>12.3.0</td>
+<td>Image I/O</td>
+</tr>
+<tr>
+<td><code>imageio</code></td>
+<td>2.37.4</td>
+<td>2.37.4</td>
+<td>Image I/O</td>
+</tr>
+</tbody>
+</table>
+<h3 id="qgis-provided-dependencies-bridged-via-pth">QGIS-provided dependencies (bridged via .pth)<a class="headerlink" href="#qgis-provided-dependencies-bridged-via-pth" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>osgeo</code> (GDAL/OGR)</td>
+<td>Raster/vector I/O, georeferencing</td>
+</tr>
+<tr>
+<td><code>PyQt5</code></td>
+<td>GUI framework, QProcess</td>
+</tr>
+<tr>
+<td>QGIS Processing</td>
+<td><code>gdal:polygonize</code>, <code>qgis:repairshapefile</code>, <code>native:centroids</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="class-and-species-encoding">Class and Species Encoding<a class="headerlink" href="#class-and-species-encoding" title="Permanent link">&para;</a></h2>
+<p>The plugin uses different encoding schemes at different stages:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Background</th>
+<th>Mauritia flexuosa</th>
+<th>Euterpe precatoria</th>
+<th>Oenocarpus bataua</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Semantic segmentation output</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>DWT internal (<code>CLASS_TO_SS</code>)</td>
+<td>—</td>
+<td>-128</td>
+<td>-96</td>
+<td>-64</td>
+</tr>
+<tr>
+<td>Instance raster (<code>CLASS_TO_CITYSCAPES</code>)</td>
+<td>0</td>
+<td>15</td>
+<td>25</td>
+<td>35</td>
+</tr>
+<tr>
+<td><code>palmeras_qgis_clas.py</code> vectorization</td>
+<td>removed</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>palmeras_qgis_count.py</code> vectorization</td>
+<td>removed</td>
+<td>15</td>
+<td>25</td>
+<td>35</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="adding-or-updating-models">Adding or Updating Models<a class="headerlink" href="#adding-or-updating-models" title="Permanent link">&para;</a></h2>
+<p>To add a new model version:</p>
+<ol>
+<li>Export the trained model to ONNX format.</li>
+<li>Compute the SHA-256 checksum: <code>python -c "import hashlib; print(hashlib.sha256(open('model.onnx','rb').read()).hexdigest())"</code>.</li>
+<li>Upload the <code>.onnx</code> file to a GitHub Release.</li>
+<li>Update the <code>models</code> dictionary in <code>_env_core.py</code> → <code>ensure_models()</code>:
+   <div class="highlight"><pre><span></span><code><span class="s2">"model_key"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"filename"</span><span class="p">:</span> <span class="s2">"model_name.onnx"</span><span class="p">,</span>
+    <span class="s2">"url"</span><span class="p">:</span> <span class="s2">"https://github.com/.../releases/download/vX.Y/model_name.onnx"</span><span class="p">,</span>
+    <span class="s2">"sha256"</span><span class="p">:</span> <span class="s2">"&lt;computed_hash&gt;"</span><span class="p">,</span>
+    <span class="s2">"compressed"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># True if uploading as .zip</span>
+<span class="p">}</span>
+</code></pre></div></li>
+<li>Update model path references in <code>palmeras_deteccion.py</code> if filenames changed.</li>
+</ol>
+<hr />
+<h2 id="known-limitations">Known Limitations<a class="headerlink" href="#known-limitations" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>No GPU support</strong> — ONNX Runtime is configured with <code>CPUExecutionProvider</code> only. GPU acceleration would require installing <code>onnxruntime-gpu</code> and CUDA.</li>
+<li><strong>Memory usage</strong> — By default the semantic segmentation holds the normalised raster in memory (about 1.3 GB for 6500 x 6500 px). "Optimise memory use" processes it in strips instead.</li>
+<li><strong>Resolution</strong> — Supported input resolution is 1-5 cm/pixel; the models were trained at about 4 cm/pixel. Outside that range the run warns.</li>
+<li><strong>CRS</strong> — Areas and centroid coordinates are computed in the units of the raster CRS, without reprojection. The algorithm rejects rasters with no CRS, a geographic CRS or a CRS not in metres.</li>
+<li><strong>Pixel-based post-processing</strong> — Minimum crown size and crown spacing are defined in metres and converted with the pixel size. The species erosion kernels (<code>EROSION</code>) and <code>CORE_EROSION_PX</code> are still in pixels and were tuned at about 4.5 cm/pixel.</li>
+<li><strong>Species</strong> — Point-based validation recall of v1.2.0 is 0.82-0.89 for <em>Mauritia flexuosa</em>, 0.43-0.63 for <em>Oenocarpus bataua</em> and 0.07-0.29 for <em>Euterpe precatoria</em>. Counts of the last two are minimum values.</li>
+<li><strong>Platforms</strong> — Tested on Windows 11 with QGIS 3.40 and 3.44. The venv code has Linux/macOS paths, but they have not been validated.</li>
+<li><strong>Single-threaded inference</strong> — ONNX Runtime is set to <code>ORT_SEQUENTIAL</code> execution mode. Multi-threaded inference could improve performance.</li>
+<li><strong>Missing <code>__init__.py</code></strong> — The <code>palmerasqgis_algo/</code> directory has no <code>__init__.py</code>; it is imported as a namespace package.</li>
+</ul>
+<h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
+<p>The tests cover the two halves of the workflow and the whole of it:</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>What it checks</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>test/test_inference.py</code> → <code>test/inference_cases.py</code></td>
+<td>Core inference (<code>palmeras_algo</code>): scaling of the image, sliding window, blending, low-memory strips, NoData rule, crown separation, counts, and the two rasters written to disk.</td>
+<td>The isolated environment. No models, no imagery.</td>
+</tr>
+<tr>
+<td><code>test/test_output_generation.py</code></td>
+<td>Output generation (<code>palmerasqgis_algo</code>): polygons, centroids, attribute table, summary report, areas and coordinates; and the checks on the CRS, bands and pixel size of the input raster.</td>
+<td>QGIS only.</td>
+</tr>
+<tr>
+<td><code>test/test_init.py</code></td>
+<td>The mandatory fields of <code>metadata.txt</code> and the <code>LICENSE</code> file.</td>
+<td>QGIS only.</td>
+</tr>
+<tr>
+<td><code>test/regression/test_pipeline_regression.py</code></td>
+<td>The whole Processing algorithm on real orthomosaics, against stored expected outputs.</td>
+<td>The isolated environment and the models. Uses <code>example/loreto</code>; also <code>test3.tif</code> when available.</td>
+</tr>
+</tbody>
+</table>
+<p>Run them all from the plugin folder with the Python of QGIS:</p>
+<div class="highlight"><pre><span></span><code><span class="k">cd</span> <span class="p">&lt;</span>plugin_dir&gt;
+<span class="s2">"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat"</span> -m unittest discover -s test -t . -v
+</code></pre></div>
+<p><strong>Inference.</strong> The models run in the isolated environment, so <code>test_inference.py</code> starts the Python of that environment, with the variables <code>EnvCore</code> prepares, and runs <code>inference_cases.py</code> in it, the way the algorithm runs the models. The rasters are synthetic and built at run time (<code>test/synthetic.py</code>): UTM orthomosaics at 4 cm/pixel with crowns of known position, size and species. Most cases replace the two ONNX sessions by stand-ins with the same inputs and outputs, so the expected rasters and counts are known exactly and the tests need neither the 160 MB of models nor imagery. Three more cases load the published ONNX models, check their inputs and outputs and make a full run; they are skipped when the models are not installed. The test is skipped when the environment does not exist.</p>
+<p><strong>Environment of the tests.</strong> The environment and the models are looked for in <code>trained_models/</code> of the plugin folder. <code>PALMS_ENV_DIR</code> points <code>EnvCore</code>, and so the algorithm, the tests and <code>scripts/run_headless.py</code>, to an environment created elsewhere, for example by an installed copy of the plugin; <code>PALMS_MODELS_DIR</code> does the same for the models and defaults to <code>PALMS_ENV_DIR</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">set</span> <span class="nv">PALMS_ENV_DIR</span><span class="p">=&lt;</span>installed_plugin_dir<span class="p">&gt;</span>\trained_models
+</code></pre></div>
+<p><strong>Output generation.</strong> <code>test_output_generation.py</code> builds the two rasters the models would write, with known crowns, and runs the same functions the algorithm calls. It includes a crown whose two halves touch only at a corner, which must be one polygon, one row and one centroid.</p>
+<p><strong>Regression on real imagery.</strong> <code>test/regression/test_pipeline_regression.py</code> runs the Processing algorithm end to end and checks counts, areas, raster pixel totals and that the report matches the attribute table. It has two cases, both skipped without the environment and the models:</p>
+<ul>
+<li><code>ExampleRegressionTest</code> uses <code>example/loreto/orthomosaic.tif</code>, which is in the repository, against <code>expected_example_loreto.json</code> (22, 2 and 6 crowns). The crop is a JPEG-compressed GeoTIFF, so the tolerances allow for the small differences between GDAL builds.</li>
+<li><code>ReferenceRegressionTest</code> uses the reference orthomosaic <code>test3.tif</code> (2568 x 2493 px, 4.47 cm, EPSG:32718), against <code>expected_test3.json</code> (55 <em>Mauritia flexuosa</em>). The raster is distributed with the archived release, and the case is skipped unless <code>PALMS_TEST_RASTER</code> points to it.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="k">set</span> <span class="nv">PALMS_TEST_RASTER</span><span class="p">=</span>C:\data\test3.tif
+<span class="k">cd</span> <span class="p">&lt;</span>plugin_dir&gt;
+<span class="s2">"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat"</span> -m unittest -v test.regression.test_pipeline_regression
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; 2025-2026 Instituto de Investigaciones de la Amazonía Peruana (IIAP). GPL v2 or later.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "content.code.copy", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
