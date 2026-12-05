@@ -59,12 +59,22 @@ def polygonize(raster_path, output_vec, code_to_class):
     counts = {1: 0, 2: 0, 3: 0}
     areas = {1: 0.0, 2: 0.0, 3: 0.0}
     cambios = {}
+    reparadas = {}
     # Se recorre con getFeatures(): antes era getFeature(i) para i en 0..n-1, y tras
     # borrar los poligonos de fondo los ids ya no son consecutivos, de modo que parte
     # de las copas se quedaba sin especie, area ni coordenadas.
     for numero, feat in enumerate(vlayer.getFeatures(), start=1):
         clase = code_to_class[feat['ID']]
         geom = feat.geometry()
+        if not geom.isGeosValid():
+            # Con conectividad 8, una copa cuyas dos mitades solo se tocan en una
+            # esquina sale como un anillo que pasa dos veces por ese vertice: una
+            # geometria invalida, y native:centroids aborta al encontrarla. makeValid
+            # la deja como un multipoligono de dos partes, que sigue siendo UNA copa.
+            valida = geom.makeValid()
+            if not valida.isEmpty() and valida.type() == geom.type():
+                geom = valida
+                reparadas[feat.id()] = valida
         area = geom.area()
         centro = geom.centroid().asPoint()
         counts[clase] += 1
@@ -77,6 +87,8 @@ def polygonize(raster_path, output_vec, code_to_class):
                               idx['UTM(NORTE)']: centro.y()}
     if cambios and caps & QgsVectorDataProvider.Capability.ChangeAttributeValues:
         provider.changeAttributeValues(cambios)
+    if reparadas and caps & QgsVectorDataProvider.Capability.ChangeGeometries:
+        provider.changeGeometryValues(reparadas)
 
     del vlayer
     return vec, counts, areas

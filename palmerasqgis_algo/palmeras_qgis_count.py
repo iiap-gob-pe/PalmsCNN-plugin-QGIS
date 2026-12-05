@@ -27,9 +27,11 @@ def apply_toolsqgis(OUTPUT_RASTER, name_mask_clas, mau, eut, oeno):
         for f in vlayer.getFeatures():
             writer.writerow([f[name] for name in FIELD_NAMES])
 
+    # Un centroide por copa, no por parte: una copa reparada por polygonize puede ser
+    # un multipoligono, y con ALL_PARTS saldrian dos puntos para una sola copa.
     processing.run("native:centroids",
                    {'INPUT': vlayer,
-                    'ALL_PARTS': True,
+                    'ALL_PARTS': False,
                     'OUTPUT': OUTPUT_CEN})
     del vlayer
 
