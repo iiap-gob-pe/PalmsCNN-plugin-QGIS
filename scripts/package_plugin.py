@@ -32,6 +32,7 @@ EXCLUDED_DIRS = (
     "scripts",
     "test",
     "validacion",   # imagen de prueba, etiquetas a mano y salidas crudas
+    "example",      # ortomosaicos de ejemplo con sus salidas: van en el repositorio
     "help/build",
     "help/dist",
     "__pycache__",
@@ -42,12 +43,11 @@ EXCLUDED_FILES = (
     ".gitignore",
     ".zenodo.json",
     "CITATION.cff",
-    "pb_tool.cfg",
+
     "pylintrc",
     "plugin_upload.py",
     "listar_archivos.py",
-    "help/make.bat",
-    "help/Makefile",
+
     "help/DEVELOPER.md",
     "*.pyc",
     "*.pyo",

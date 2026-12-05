@@ -154,6 +154,14 @@ The same check runs automatically as a regression test. The repository tests als
 
 ---
 
+## 🖼️ Examples
+
+The [`example/`](example/) folder holds three small crops of the validation orthomosaics (Loreto, Madre de Dios, Ucayali) with every output the plugin writes for them: the two rasters, the vector layers and the tables. They can be used to try the plugin without your own imagery.
+
+![Example: orthomosaic, coverage and individual crowns](example/loreto/preview.jpg)
+
+---
+
 ## 🔁 Reproducibility
 
 - **Version:** the release reviewed for publication is tagged in this repository and archived with a DOI (see *How to Cite*).

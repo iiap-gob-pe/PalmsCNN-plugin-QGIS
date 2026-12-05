@@ -26,6 +26,7 @@ Thumbs.db
 *.onnx
 *.tif
 *.tiff
+!example/**/*.tif
 *.jp2
 *.pt
 *.h5
