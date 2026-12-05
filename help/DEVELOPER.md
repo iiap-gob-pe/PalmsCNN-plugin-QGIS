@@ -71,12 +71,13 @@ PalmsCNN-plugin-QGIS/
 ├── trained_models/                      # Venv location + ONNX model files
 │   └── model_manifest.txt
 ├── help/                                # Documentation
+│   ├── index_en.html, index_es.html     # Short user help shipped with the plugin
+│   ├── ManualdeUsuarioV5_ONNX.pdf       # User manual
 │   ├── DEVELOPER.md                     # This file
 │   └── images/
-│       └── architecture.svg
+├── example/                             # Example orthomosaics with their outputs
 ├── test/                                # Tests: inference, output generation, regression
-├── i18n/                                # Internationalization
-└── scripts/                             # Utility scripts
+└── scripts/                             # Packaging and sync scripts
 ```
 
 ---

@@ -2,52 +2,79 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>PalmsCNN: Palm Tree Detection - Help</title>
+  <title>PalmsCNN: Palm Tree Detection RPAs - Help</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 2em; color: #333; }
+    body { font-family: Arial, sans-serif; margin: 2em; color: #333; max-width: 60em; }
     h1 { color: #006400; }
     h2 { color: #228B22; }
     img { max-width: 100%; border-radius: 8px; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; }
   </style>
 </head>
 <body>
-  <h1>PalmsCNN: Palm Tree Detection</h1>
-  <p><strong>Version:</strong> 1.3.0 | <strong>Institution:</strong> Instituto de Investigaciones de la Amazonía Peruana (IIAP)</p>
+  <h1>PalmsCNN: Palm Tree Detection RPAs</h1>
+  <p><strong>Institution:</strong> Instituto de Investigaciones de la Amazonía Peruana (IIAP).
+     <a href="index_es.html">Versión en español</a></p>
 
-  <h2>Introduction</h2>
-  <p><b>PalmsCNN</b> is a QGIS plugin designed to automatically detect three Amazonian palm species —aguaje (<i>Mauritia flexuosa</i>), huasaí (<i>Euterpe precatoria</i>), and ungurahui (<i>Oenocarpus bataua</i>)— in high-resolution RGB drone imagery.
-  The system uses a convolutional neural network (CNN) model to identify and map palm trees across Amazonian landscapes.</p>
+  <h2>What it does</h2>
+  <p><b>PalmsCNN</b> detects and delineates three Amazonian palm species in RGB orthomosaics acquired with remotely piloted aircraft (RPAs): aguaje (<i>Mauritia flexuosa</i>), huasaí (<i>Euterpe precatoria</i>) and ungurahui (<i>Oenocarpus bataua</i>). Two convolutional neural networks in ONNX format run on the CPU: one maps the cover of each species and the other separates the individual crowns.</p>
 
   <img src="images/ui_main.png" alt="Plugin main interface">
 
-  <h2>Installation and Dependencies</h2>
+  <h2>First use</h2>
   <ol>
-    <li>When you run the plugin for the first time, it will automatically create a virtual environment (<code>venv</code>) containing all required libraries: <code>numpy</code>, <code>scikit-image</code>, and <code>onnxruntime</code>.</li>
-    <li>This process requires Internet access only during the first setup.</li>
-    <li>Once the environment is ready, it will be stored locally and reused in future sessions.</li>
+    <li>The first time, the <b>PalmsCNN plugin dependencies</b> dialog opens. Click <b>Prepare environment</b>.</li>
+    <li>It creates a virtual environment, installs the libraries and downloads the two models, which are verified by SHA-256. Internet access is needed only for this step.</li>
+    <li>The environment is kept and reused in later sessions.</li>
   </ol>
 
-  <h2>Usage</h2>
+  <h2>Input raster</h2>
+  <ul>
+    <li>RGB orthomosaic (<code>.tif</code>, 3 bands).</li>
+    <li><b>CRS:</b> projected, in metres: the UTM zone of the flight. A raster with no CRS or in degrees stops the run; reproject it first with <i>Raster &gt; Projections &gt; Warp</i>.</li>
+    <li><b>Resolution:</b> 1 to 5 cm/pixel. The models were trained at about 4 cm/pixel.</li>
+  </ul>
+
+  <h2>Running it</h2>
   <ol>
-    <li>In QGIS, open <b>Processing → PalmsCNN: Palm Tree Detection</b>.</li>
-    <li>Select an RGB image (drone or high-resolution satellite imagery).</li>
-    <li>Choose the target species or select “All”.</li>
-    <li>Run the algorithm and wait for the detection results.</li>
-    <li>The output layer will display the georeferenced locations of detected palms.</li>
+    <li>Open <b>Processing Toolbox &gt; PalmsCNN</b>.</li>
+    <li>Choose the input raster and an output folder.</li>
+    <li>For a large orthomosaic, tick <b>Optimise memory use</b> under the advanced parameters. The result is the same.</li>
+    <li>Run. The log shows the progress of each stage.</li>
   </ol>
+
+  <h2>Outputs</h2>
+  <table>
+    <tr><th>File</th><th>Content</th></tr>
+    <tr><td><code>detected_coverage.tif</code></td><td>Cover per species: 1 <i>M. flexuosa</i>, 2 <i>E. precatoria</i>, 3 <i>O. bataua</i></td></tr>
+    <tr><td><code>detected_individuals.tif</code></td><td>Individual crowns: 15, 25 and 35 for the same species</td></tr>
+    <tr><td><code>detected_individuals_polygons.shp</code></td><td>One polygon per crown, with species, area and coordinates</td></tr>
+    <tr><td><code>detected_individuals_centroids.shp</code></td><td>One point per crown</td></tr>
+    <tr><td><code>detected_individuals_attributes.csv</code></td><td>The crown attribute table</td></tr>
+    <tr><td><code>detected_individuals_report.csv</code></td><td>Crowns and cover in hectares per species, with a total</td></tr>
+    <tr><td><code>detected_coverage_polygons.shp</code></td><td>Cover as polygons</td></tr>
+  </table>
 
   <img src="images/result_example.png" alt="Example of detection results">
 
+  <h2>Limitations</h2>
+  <p>Detection of <i>Mauritia flexuosa</i> is reliable. <i>Oenocarpus bataua</i> and especially <i>Euterpe precatoria</i> are under-detected: treat their counts as minimum values.</p>
+
   <h2>Troubleshooting</h2>
   <ul>
-    <li><b>Virtual environment not created:</b> Check Internet connection and write permissions in the user folder.</li>
-    <li><b>SSL error:</b> Ensure your QGIS Python interpreter has SSL support (default on Windows and Linux builds).</li>
-    <li><b>Plugin not visible:</b> Make sure you are using QGIS version 3.34 or later.</li>
+    <li><b>The environment is not created:</b> check the Internet connection and that the plugin folder can be written to.</li>
+    <li><b>The run stops because of the CRS:</b> reproject the orthomosaic to the UTM zone of the flight.</li>
+    <li><b>Out of memory:</b> tick <b>Optimise memory use</b>.</li>
+    <li><b>The plugin does not appear:</b> it needs QGIS 3.40 or later.</li>
   </ul>
 
+  <h2>More</h2>
+  <p>User manual, examples and source code: <a href="https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS">github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS</a></p>
+
   <h2>Credits</h2>
-  <p>Developed by the <strong>Artificial Intelligence Laboratory</strong> - BOSQUES – IIAP, Peru.</p>
+  <p>Developed by the <strong>Artificial Intelligence Laboratory</strong>, BOSQUES, IIAP, Peru.</p>
   <p>Authors: Susan Palacios, Rodolfo Cardenas, Stephano Torres, Ximena Tagle</p>
-  <P>Contact: rcardenasv@iiap.gob.pe</P>
+  <p>Contact: rcardenasv@iiap.gob.pe</p>
 </body>
 </html>

@@ -2,52 +2,79 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <title>PalmsCNN: Detección de Palmeras - Ayuda</title>
+  <title>PalmsCNN: Detección de Palmeras RPAs - Ayuda</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 2em; color: #333; }
+    body { font-family: Arial, sans-serif; margin: 2em; color: #333; max-width: 60em; }
     h1 { color: #006400; }
     h2 { color: #228B22; }
     img { max-width: 100%; border-radius: 8px; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; }
   </style>
 </head>
 <body>
-  <h1>PalmsCNN: Detección de Palmeras</h1>
-  <p><strong>Versión:</strong> 1.3.0 | <strong>Institución:</strong> Instituto de Investigaciones de la Amazonía Peruana (IIAP)</p>
+  <h1>PalmsCNN: Detección de Palmeras RPAs</h1>
+  <p><strong>Institución:</strong> Instituto de Investigaciones de la Amazonía Peruana (IIAP).
+     <a href="index_en.html">English version</a></p>
 
-  <h2>Introducción</h2>
-  <p>El complemento <b>PalmsCNN</b> permite detectar automáticamente tres especies de palmeras amazónicas —aguaje (<i>Mauritia flexuosa</i>), huasaí (<i>Euterpe precatoria</i>) y ungurahui (<i>Oenocarpus bataua</i>)— en imágenes RGB adquiridas mediante drones. 
-  Utiliza un modelo de redes neuronales convolucionales (CNN) para procesar la información visual y generar mapas de presencia de palmeras.</p>
+  <h2>Qué hace</h2>
+  <p><b>PalmsCNN</b> detecta y delimita tres especies de palmeras amazónicas en ortomosaicos RGB tomados con aeronaves pilotadas a distancia (RPAs): aguaje (<i>Mauritia flexuosa</i>), huasaí (<i>Euterpe precatoria</i>) y ungurahui (<i>Oenocarpus bataua</i>). Usa dos redes neuronales convolucionales en formato ONNX que corren en la CPU: una mapea la cobertura de cada especie y la otra separa las copas individuales.</p>
 
   <img src="images/ui_main.png" alt="Interfaz principal del plugin">
 
-  <h2>Instalación y dependencias</h2>
+  <h2>Primer uso</h2>
   <ol>
-    <li>Al abrir el plugin por primera vez, se ejecutará un diálogo modal que prepara un entorno virtual (<code>venv</code>) con las librerías necesarias: <code>numpy</code>, <code>scikit-image</code> y <code>onnxruntime</code>.</li>
-    <li>El proceso es automático y solo requiere conexión a Internet durante la primera instalación.</li>
-    <li>Una vez completado, el entorno se almacenará localmente y no será necesario reinstalarlo, salvo actualización del plugin.</li>
+    <li>La primera vez se abre el diálogo <b>PalmsCNN plugin dependencies</b>. Haga clic en <b>Prepare environment</b>.</li>
+    <li>Se crea un entorno virtual, se instalan las librerías y se descargan los dos modelos, que se verifican por SHA-256. Solo este paso necesita Internet.</li>
+    <li>El entorno se conserva y se reutiliza en las siguientes sesiones.</li>
   </ol>
 
-  <h2>Uso</h2>
+  <h2>Ráster de entrada</h2>
+  <ul>
+    <li>Ortomosaico RGB (<code>.tif</code>, 3 bandas).</li>
+    <li><b>SRC:</b> proyectado, en metros: la zona UTM del vuelo. Un ráster sin SRC o en grados detiene la ejecución; reproyéctelo antes con <i>Ráster &gt; Proyecciones &gt; Combar</i>.</li>
+    <li><b>Resolución:</b> de 1 a 5 cm/píxel. Los modelos se entrenaron a unos 4 cm/píxel.</li>
+  </ul>
+
+  <h2>Ejecución</h2>
   <ol>
-    <li>Abra QGIS y vaya al menú <b>Procesos → PalmsCNN: Detección de Palmeras</b>.</li>
-    <li>Seleccione una imagen RGB (de dron o satélite de alta resolución).</li>
-    <li>Indique la especie de interés o seleccione “todas”.</li>
-    <li>Ejecute el algoritmo y espere la generación de los resultados.</li>
-    <li>El resultado será una capa raster o vectorial con las detecciones georreferenciadas.</li>
+    <li>Abra <b>Caja de herramientas de Procesos &gt; PalmsCNN</b>.</li>
+    <li>Elija el ráster de entrada y una carpeta de salida.</li>
+    <li>Para un ortomosaico grande, marque <b>Optimise memory use</b> en los parámetros avanzados. El resultado es el mismo.</li>
+    <li>Ejecute. El registro muestra el avance de cada etapa.</li>
   </ol>
+
+  <h2>Salidas</h2>
+  <table>
+    <tr><th>Archivo</th><th>Contenido</th></tr>
+    <tr><td><code>detected_coverage.tif</code></td><td>Cobertura por especie: 1 <i>M. flexuosa</i>, 2 <i>E. precatoria</i>, 3 <i>O. bataua</i></td></tr>
+    <tr><td><code>detected_individuals.tif</code></td><td>Copas individuales: 15, 25 y 35 para las mismas especies</td></tr>
+    <tr><td><code>detected_individuals_polygons.shp</code></td><td>Un polígono por copa, con especie, área y coordenadas</td></tr>
+    <tr><td><code>detected_individuals_centroids.shp</code></td><td>Un punto por copa</td></tr>
+    <tr><td><code>detected_individuals_attributes.csv</code></td><td>La tabla de atributos de las copas</td></tr>
+    <tr><td><code>detected_individuals_report.csv</code></td><td>Copas y cobertura en hectáreas por especie, con el total</td></tr>
+    <tr><td><code>detected_coverage_polygons.shp</code></td><td>La cobertura como polígonos</td></tr>
+  </table>
 
   <img src="images/result_example.png" alt="Ejemplo de resultados de detección">
 
+  <h2>Limitaciones</h2>
+  <p>La detección de <i>Mauritia flexuosa</i> es fiable. <i>Oenocarpus bataua</i> y sobre todo <i>Euterpe precatoria</i> se detectan de menos: tome sus conteos como valores mínimos.</p>
+
   <h2>Solución de problemas</h2>
   <ul>
-    <li><b>No se crea el entorno virtual:</b> Verifique que QGIS tenga acceso a Internet y permisos de escritura en la carpeta del usuario.</li>
-    <li><b>Error SSL:</b> asegúrese de que QGIS use un intérprete de Python con soporte SSL (viene por defecto en Windows y Linux).</li>
-    <li><b>El plugin no aparece:</b> revise la versión mínima requerida de QGIS (3.34 o superior).</li>
+    <li><b>No se crea el entorno:</b> revise la conexión a Internet y que se pueda escribir en la carpeta del plugin.</li>
+    <li><b>La ejecución se detiene por el SRC:</b> reproyecte el ortomosaico a la zona UTM del vuelo.</li>
+    <li><b>Falta memoria:</b> marque <b>Optimise memory use</b>.</li>
+    <li><b>El plugin no aparece:</b> necesita QGIS 3.40 o posterior.</li>
   </ul>
 
+  <h2>Más información</h2>
+  <p>Manual de usuario, ejemplos y código fuente: <a href="https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS">github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS</a></p>
+
   <h2>Créditos</h2>
-  <p>Desarrollado por el <strong>Laboratorio de Inteligencia Artificial</strong> - BOSQUES – IIAP.</p>
+  <p>Desarrollado por el <strong>Laboratorio de Inteligencia Artificial</strong>, BOSQUES, IIAP, Perú.</p>
   <p>Autores: Susan Palacios, Rodolfo Cardenas, Stephano Torres, Ximena Tagle</p>
-  <P>Contacto: rcardenasv@iiap.gob.pe</P>
+  <p>Contacto: rcardenasv@iiap.gob.pe</p>
 </body>
 </html>
