@@ -89,7 +89,10 @@ class EnvCore:
         self.profile_root=QgsApplication.qgisSettingsDirPath()
         #self.venv_path=os.path.join(self.profile_root,"python","venvs",plugin_name)
         plugin_dir = os.path.dirname(__file__)
-        self.venv_path=os.path.join(plugin_dir, "trained_models")
+        # PALMS_ENV_DIR: use an environment created elsewhere (tests, headless runs
+        # from a source checkout, containers). Unset, it lives in the plugin folder.
+        self.venv_path=(os.environ.get("PALMS_ENV_DIR")
+                        or os.path.join(plugin_dir, "trained_models"))
         if platform.system().lower().startswith("win"):
             self.venv_python=os.path.join(self.venv_path,"Scripts","python.exe")
         else:
@@ -189,7 +192,9 @@ class EnvCore:
         return env
     
     def models_dir(self):
-        return os.path.join(os.path.dirname(__file__), "trained_models")
+        # PALMS_MODELS_DIR, then PALMS_ENV_DIR: same override as the environment.
+        return (os.environ.get("PALMS_MODELS_DIR") or os.environ.get("PALMS_ENV_DIR")
+                or os.path.join(os.path.dirname(__file__), "trained_models"))
 
     def _model_specs(self):
         """URLs y SHA-256 publicados en Releases (ajustalos cuando cambies version)."""

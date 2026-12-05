@@ -20,11 +20,11 @@ gdal.UseExceptions()
 
 # Configure paths
 cmd_folder = os.path.split(inspect.getfile(inspect.currentframe()))[0]
+# The models are looked for in trained_models/ of the plugin. PALMS_MODELS_DIR (or
+# PALMS_ENV_DIR) points to another folder: see EnvCore.models_dir().
 pluginPath = os.path.abspath(
-    os.path.join(
-        os.path.dirname(__file__),
-        os.pardir, "trained_models"
-    )
+    os.environ.get("PALMS_MODELS_DIR") or os.environ.get("PALMS_ENV_DIR")
+    or os.path.join(os.path.dirname(__file__), os.pardir, "trained_models")
 )
 
 # NUEVO: Función de diagnóstico de imagen

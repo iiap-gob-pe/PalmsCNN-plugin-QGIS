@@ -1,0 +1,44 @@
+site_name: PalmsCNN - Palm Tree Detection RPAs
+site_description: User manual of the PalmsCNN QGIS plugin, which detects Amazonian palms in RPA orthomosaics.
+site_url: https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/
+repo_url: https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS
+repo_name: iiap-gob-pe/PalmsCNN-plugin-QGIS
+edit_uri: edit/main/docs/
+copyright: "&copy; 2025-2026 Instituto de Investigaciones de la Amazonía Peruana (IIAP). GPL v2 or later."
+
+theme:
+  name: material
+  logo: images/logo.png
+  favicon: images/logo.png
+  palette:
+    primary: green
+    accent: teal
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: installation.md
+      - Quick start: quickstart.md
+  - User guide:
+      - Input, parameters and outputs: usage.md
+      - Examples: examples.md
+      - Accuracy and limitations: limitations.md
+      - Troubleshooting: troubleshooting.md
+  - Reference:
+      - Tests and reproducibility: reproducibility.md
+      - Developers: developers.md
+      - Citation and licence: about.md

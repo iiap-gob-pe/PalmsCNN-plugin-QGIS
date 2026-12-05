@@ -1,0 +1,30 @@
+# Accuracy and limitations
+
+## Validation
+
+Version 1.2.0 was validated with points on three orthomosaics, in Madre de Dios, Loreto and Ucayali, with about 1 900 points per site:
+
+| Species | Precision | Recall |
+|---|---|---|
+| *Mauritia flexuosa* | 0.98–1.00 | 0.82–0.89 |
+| *Oenocarpus bataua* | 0.95–0.97 | 0.43–0.63 |
+| *Euterpe precatoria* | 0.75–1.00 | 0.07–0.29 |
+
+Precision is the share of what the plugin marks as a species that really is that species. Recall is the share of that species the plugin finds.
+
+## What this means for your results
+
+- ***Mauritia flexuosa*:** suitable for operational counts.
+- ***Oenocarpus bataua*:** what is detected is almost always correct, but about half of the crowns are missed.
+- ***Euterpe precatoria*:** most crowns are missed.
+
+Treat the counts of *O. bataua* and *E. precatoria* as **minimum values**, and calibrate them with field data before using them in an inventory.
+
+## Other limits
+
+- **Resolution.** The models were trained at about 4 cm/pixel and the post-processing was tuned at about 4.5 cm. Results at other resolutions within the supported 1 to 5 cm are less tested. Outside that range the run warns: expect missed or merged crowns, and resample the orthomosaic to about 4 cm.
+- **Crown area.** A crown is written at the size the model gives it, which is smaller than its full canopy footprint. For cover, use the hectares of the report, which come from the cover layer. See [Reading the areas](usage.md#reading-the-areas).
+- **Edges.** The outer 64 px of the raster stay empty, and a crown cut by the edge is kept with its visible part only. Leave a margin around the area you need.
+- **Imagery.** The plugin was validated on orthomosaics of the Peruvian Amazon. Other regions, and palm species other than these three, are untested.
+- **Versions.** Versions 1.0.1 to 1.1.0 preprocessed the imagery differently from the validated version and detected fewer *O. bataua* and *E. precatoria*. Use 1.2.0 or later.
+- **Platforms.** Only Windows has been validated. Linux and macOS are experimental.

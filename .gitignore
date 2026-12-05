@@ -41,3 +41,7 @@ env/
 # Claude
 .claude/
 
+
+# Manual (MkDocs build output)
+site/
+*.aux.xml

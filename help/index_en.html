@@ -20,9 +20,7 @@
   <h2>What it does</h2>
   <p><b>PalmsCNN</b> detects and delineates three Amazonian palm species in RGB orthomosaics acquired with remotely piloted aircraft (RPAs): aguaje (<i>Mauritia flexuosa</i>), huasaí (<i>Euterpe precatoria</i>) and ungurahui (<i>Oenocarpus bataua</i>). Two convolutional neural networks in ONNX format run on the CPU: one maps the cover of each species and the other separates the individual crowns.</p>
 
-  <img src="images/ui_main.png" alt="Plugin main interface">
-
-  <h2>First use</h2>
+    <h2>First use</h2>
   <ol>
     <li>The first time, the <b>PalmsCNN plugin dependencies</b> dialog opens. Click <b>Prepare environment</b>.</li>
     <li>It creates a virtual environment, installs the libraries and downloads the two models, which are verified by SHA-256. Internet access is needed only for this step.</li>
@@ -56,9 +54,7 @@
     <tr><td><code>detected_coverage_polygons.shp</code></td><td>Cover as polygons</td></tr>
   </table>
 
-  <img src="images/result_example.png" alt="Example of detection results">
-
-  <h2>Limitations</h2>
+    <h2>Limitations</h2>
   <p>Detection of <i>Mauritia flexuosa</i> is reliable. <i>Oenocarpus bataua</i> and especially <i>Euterpe precatoria</i> are under-detected: treat their counts as minimum values.</p>
 
   <h2>Troubleshooting</h2>
@@ -70,7 +66,8 @@
   </ul>
 
   <h2>More</h2>
-  <p>User manual, examples and source code: <a href="https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS">github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS</a></p>
+  <p>Full user manual, with examples and troubleshooting: <a href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/">iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS</a></p>
+  <p>Source code and sample data: <a href="https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS">github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS</a></p>
 
   <h2>Credits</h2>
   <p>Developed by the <strong>Artificial Intelligence Laboratory</strong>, BOSQUES, IIAP, Peru.</p>

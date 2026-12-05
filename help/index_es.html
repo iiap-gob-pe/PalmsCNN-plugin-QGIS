@@ -20,9 +20,7 @@
   <h2>Qué hace</h2>
   <p><b>PalmsCNN</b> detecta y delimita tres especies de palmeras amazónicas en ortomosaicos RGB tomados con aeronaves pilotadas a distancia (RPAs): aguaje (<i>Mauritia flexuosa</i>), huasaí (<i>Euterpe precatoria</i>) y ungurahui (<i>Oenocarpus bataua</i>). Usa dos redes neuronales convolucionales en formato ONNX que corren en la CPU: una mapea la cobertura de cada especie y la otra separa las copas individuales.</p>
 
-  <img src="images/ui_main.png" alt="Interfaz principal del plugin">
-
-  <h2>Primer uso</h2>
+    <h2>Primer uso</h2>
   <ol>
     <li>La primera vez se abre el diálogo <b>PalmsCNN plugin dependencies</b>. Haga clic en <b>Prepare environment</b>.</li>
     <li>Se crea un entorno virtual, se instalan las librerías y se descargan los dos modelos, que se verifican por SHA-256. Solo este paso necesita Internet.</li>
@@ -56,9 +54,7 @@
     <tr><td><code>detected_coverage_polygons.shp</code></td><td>La cobertura como polígonos</td></tr>
   </table>
 
-  <img src="images/result_example.png" alt="Ejemplo de resultados de detección">
-
-  <h2>Limitaciones</h2>
+    <h2>Limitaciones</h2>
   <p>La detección de <i>Mauritia flexuosa</i> es fiable. <i>Oenocarpus bataua</i> y sobre todo <i>Euterpe precatoria</i> se detectan de menos: tome sus conteos como valores mínimos.</p>
 
   <h2>Solución de problemas</h2>
@@ -70,7 +66,8 @@
   </ul>
 
   <h2>Más información</h2>
-  <p>Manual de usuario, ejemplos y código fuente: <a href="https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS">github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS</a></p>
+  <p>Manual de usuario completo (en inglés), con ejemplos y solución de problemas: <a href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/">iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS</a></p>
+  <p>Código fuente y datos de ejemplo: <a href="https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS">github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS</a></p>
 
   <h2>Créditos</h2>
   <p>Desarrollado por el <strong>Laboratorio de Inteligencia Artificial</strong>, BOSQUES, IIAP, Perú.</p>

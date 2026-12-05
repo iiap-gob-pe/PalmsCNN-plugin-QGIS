@@ -785,7 +785,8 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
 
     def shortHelpString(self):
         return self.tr(
-            'Sample data to try it out: <a href="https://drive.usercontent.google.com/download?id=1M0InACMTYHncYy-s0uxU0w7_mp9eceB2&export=download">download the test imagery</a>.'
+            'Manual: <a href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/">iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS</a>. '
+            'Sample data to try it out: <a href="https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/tree/main/example">example orthomosaics with their outputs</a>.'
             '<br><br>'
             'Detects three Amazonian palm species in RGB imagery acquired with RPAs: '
             'aguaje (Mauritia flexuosa), huasai (Euterpe precatoria) and ungurahui '

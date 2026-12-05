@@ -14,15 +14,15 @@ In each preview: the orthomosaic, the species coverage, and the individual crown
 
 **Loreto**
 
-![Loreto](loreto/preview.jpg)
+![Loreto](../docs/images/examples/loreto_preview.jpg)
 
 **Madre de Dios**
 
-![Madre de Dios](madre_de_dios/preview.jpg)
+![Madre de Dios](../docs/images/examples/madre_de_dios_preview.jpg)
 
 **Ucayali**
 
-![Ucayali](ucayali/preview.jpg)
+![Ucayali](../docs/images/examples/ucayali_preview.jpg)
 
 ## What is in each folder
 
@@ -36,7 +36,6 @@ In each preview: the orthomosaic, the species coverage, and the individual crown
 | | `detected_coverage_polygons.shp` | The cover as polygons |
 | 4. Tables | `detected_individuals_attributes.csv` | The crown attribute table |
 | | `detected_individuals_report.csv` | Crowns and cover in hectares per species, with a total |
-| | `preview.jpg` | The picture above; not written by the plugin |
 
 ## Run it yourself
 
@@ -44,9 +43,11 @@ In each preview: the orthomosaic, the species coverage, and the individual crown
 2. Open **Processing Toolbox > PalmsCNN**, choose it as the input raster and choose an empty output folder.
 3. Run with the default parameters and compare the report with the table above.
 
+The step-by-step version, with the figures of each output, is in the manual: [Quick start](../docs/quickstart.md) and [Examples](../docs/examples.md). The previews are drawn from these files by `scripts/make_doc_figures.py`.
+
 ## Notes
 
-- The crops are stored as JPEG-compressed GeoTIFFs to keep the repository small, and the outputs here were produced from these same files. A different GDAL build can decode a JPEG with small differences, so a crown at the limit may differ. For an exact check of an installation use the reference orthomosaic described in the main README, *Verify your installation*.
+- The crops are stored as JPEG-compressed GeoTIFFs to keep the repository small, and the outputs here were produced from these same files. A different GDAL build can decode a JPEG with small differences, so a crown at the limit may differ. The regression test of the repository runs on `loreto/orthomosaic.tif` and allows one crown of difference per species.
 - The two output rasters were recompressed with DEFLATE; the plugin writes them uncompressed. The values are the same.
 - The outer 64 px of a raster fall outside every window core and stay empty, which is visible on small crops like these.
-- *Oenocarpus bataua* and especially *Euterpe precatoria* are under-detected; see *Limitations* in the main README.
+- *Oenocarpus bataua* and especially *Euterpe precatoria* are under-detected; see [Accuracy and limitations](../docs/limitations.md).

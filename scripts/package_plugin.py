@@ -23,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Directorios que no se empaquetan (se comparan por ruta relativa, con '/').
 EXCLUDED_DIRS = (
     ".git",
+    ".github",
     ".claude",
     ".vscode",
     ".idea",
@@ -33,8 +34,6 @@ EXCLUDED_DIRS = (
     "test",
     "validacion",   # imagen de prueba, etiquetas a mano y salidas crudas
     "example",      # ortomosaicos de ejemplo con sus salidas: van en el repositorio
-    "help/build",
-    "help/dist",
     "__pycache__",
 )
 
@@ -48,7 +47,7 @@ EXCLUDED_FILES = (
     "plugin_upload.py",
     "listar_archivos.py",
 
-    "help/DEVELOPER.md",
+    "mkdocs.yml",
     "*.pyc",
     "*.pyo",
     "*.zip",

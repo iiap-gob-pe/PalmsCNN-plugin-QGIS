@@ -60,6 +60,11 @@ changelog=1.2.0
   - Tests of the core inference (test/test_inference.py) and of the output generation
     (test/test_output_generation.py) on synthetic rasters. They replace the generic
     Plugin Builder tests of the QGIS environment and translations.
+  - The regression test also runs on the example orthomosaic of the repository
+    (example/loreto). PALMS_ENV_DIR points the plugin, the tests and
+    scripts/run_headless.py to an isolated environment created elsewhere.
+  - The user manual is now a website (docs/, https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/)
+    with examples and a troubleshooting section; it replaces the PDF manual.
   - The plugin is licensed under the GNU General Public License v2.0 or later; the LICENSE file and the source headers say so.
   - The help states the limitations: reliable for Mauritia flexuosa; Oenocarpus bataua
     and especially Euterpe precatoria are under-detected, so their counts are minimums.
