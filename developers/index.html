@@ -1687,7 +1687,7 @@
 ├── _env_core.py                         # Venv manager + model downloader
 ├── palmeras_dependency.py               # Dependencies dialog (modal)
 ├── metadata.txt                         # QGIS plugin metadata
-├── requirements.txt                     # Python dependencies
+├── requirements.txt                     # Names of the dependencies; the tested versions are in requirements/
 ├── logo.png                             # Plugin icon
 ├── palmeras_algo/                       # Core ML modules (run inside venv)
 │   ├── __init__.py
@@ -1752,7 +1752,7 @@
 </tr>
 <tr>
 <td><code>find_embedded_python()</code></td>
-<td>Locates the Python bundled with QGIS (e.g., <code>apps/Python39/python.exe</code>)</td>
+<td>Locates the Python QGIS runs with: the bundled one on Windows (e.g., <code>apps/Python312/python.exe</code>), the system one on Linux</td>
 </tr>
 <tr>
 <td><code>dependency_stack_commands()</code></td>
