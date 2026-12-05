@@ -28,7 +28,7 @@ def init_processing():
     global _processing_ready
     app = get_app()
     if not _processing_ready:
-        plugins = os.path.join(app.prefixPath(), 'python', 'plugins')
+        plugins = os.path.join(app.pkgDataPath(), 'python', 'plugins')
         if plugins not in sys.path:
             sys.path.append(plugins)
         from processing.core.Processing import Processing

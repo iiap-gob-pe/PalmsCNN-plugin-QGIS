@@ -8,6 +8,7 @@
 | Models | Release [`v1.0`](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/releases/tag/v1.0), listed in `trained_models/model_manifest.txt` and verified by SHA-256 on download |
 | Libraries | `requirements/lock-numpy1.txt` (QGIS 3.40) and `requirements/lock-numpy2.txt` (QGIS 3.44), installed automatically when QGIS ships Python 3.12 |
 | Sample data | `example/`, with the expected outputs of each crop |
+| Whole setup | `Dockerfile`: QGIS, libraries, models, sample data and tests in one container (see [Docker container](#docker-container)) |
 
 | Model file | SHA-256 |
 |---|---|
@@ -58,6 +59,30 @@ set PALMS_ENV_DIR=<installed_plugin_dir>\trained_models
 ```
 
 It prints the log of the run and, at the end, the counts, the areas and the paths of the outputs as JSON. `--low-memory` processes the raster in strips.
+
+`scripts/prepare_env.py` does from the command line what the **Prepare environment** button does: it creates the isolated environment, installs the pinned libraries, and downloads and verifies the models.
+
+## Docker container
+
+The `Dockerfile` of the repository builds a self-contained copy of the whole setup: QGIS 3.44.14 on Ubuntu 24.04 (the official `qgis/qgis:3.44.14-noble` image), the isolated environment with the pinned libraries, the two models verified by SHA-256, the sample data and the tests. Neither QGIS nor a display is needed on the host, only Docker.
+
+```bash
+git clone https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS.git
+cd PalmsCNN-plugin-QGIS
+docker build -t palmscnn .
+docker run --rm palmscnn
+```
+
+The build needs Internet access and downloads about 1.5 GB; the image takes about 3.4 GB. `docker run` executes all the tests, including the whole workflow on `example/loreto`, and ends with `OK (skipped=1)`: the skipped case is the larger reference raster, which is not in the repository.
+
+To process your own orthomosaic, mount its folder:
+
+```bash
+docker run --rm -v /path/to/data:/data palmscnn \
+    python3 scripts/run_headless.py /data/orthomosaic.tif /data/out
+```
+
+On the Loreto example the container gives the same result as Windows: 22 *Mauritia flexuosa*, 2 *Euterpe precatoria* and 6 *Oenocarpus bataua*, with the same areas.
 
 ## Regenerating the figures of this manual
 

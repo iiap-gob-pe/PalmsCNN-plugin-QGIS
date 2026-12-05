@@ -1,6 +1,12 @@
 # PalmsCNN - Palm Tree Detection RPAs
 
-**Version 1.2.0** · QGIS 3.40 or later · [Download from the QGIS Plugin Repository](https://plugins.qgis.org/plugins/deteccion_de_palmeras/) · [Source code](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS)
+[![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/releases)
+[![QGIS 3.40 or later](https://img.shields.io/badge/QGIS-3.40%2B-green.svg)](https://qgis.org)
+[![Licence: GPL v2 or later](https://img.shields.io/badge/license-GPL%20v2%2B-blue.svg)](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/blob/main/LICENSE)
+[![Download from the QGIS Plugin Repository](https://img.shields.io/badge/download-QGIS%20Plugin%20Repository-brightgreen.svg)](https://plugins.qgis.org/plugins/deteccion_de_palmeras/)
+[![Tested on Windows and Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-informational.svg)](installation.md#requirements)
+[![Source code on GitHub](https://img.shields.io/badge/source-GitHub-lightgrey.svg)](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS)
+[![Models: Nature Communications](https://img.shields.io/badge/models-10.1038%2Fs41467--025--58358--5-orange.svg)](https://doi.org/10.1038/s41467-025-58358-5)
 
 PalmsCNN is a QGIS plugin that detects and delineates three Amazonian palm species in RGB orthomosaics acquired with remotely piloted aircraft (RPAs):
 

@@ -482,7 +482,7 @@ To add a new model version:
 - **CRS** — Areas and centroid coordinates are computed in the units of the raster CRS, without reprojection. The algorithm rejects rasters with no CRS, a geographic CRS or a CRS not in metres.
 - **Pixel-based post-processing** — Minimum crown size and crown spacing are defined in metres and converted with the pixel size. The species erosion kernels (`EROSION`) and `CORE_EROSION_PX` are still in pixels and were tuned at about 4.5 cm/pixel.
 - **Species** — Point-based validation recall of v1.2.0 is 0.82-0.89 for *Mauritia flexuosa*, 0.43-0.63 for *Oenocarpus bataua* and 0.07-0.29 for *Euterpe precatoria*. Counts of the last two are minimum values.
-- **Platforms** — Tested on Windows 11 with QGIS 3.40 and 3.44. The venv code has Linux/macOS paths, but they have not been validated.
+- **Platforms** — Tested on Windows 10 and 11 with QGIS 3.40 and 3.44, and on Ubuntu 24.04 with QGIS 3.44.14 in the `qgis/qgis` container (no display). macOS has not been tested: `EnvCore` treats every non-Windows system as Linux.
 - **Single-threaded inference** — ONNX Runtime is set to `ORT_SEQUENTIAL` execution mode. Multi-threaded inference could improve performance.
 - **Missing `__init__.py`** — The `palmerasqgis_algo/` directory has no `__init__.py`; it is imported as a namespace package.
 

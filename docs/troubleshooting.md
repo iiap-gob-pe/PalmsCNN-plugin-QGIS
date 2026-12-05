@@ -20,6 +20,7 @@ Read the last lines of the log in the dependencies dialog. The usual causes:
 | Connection, timeout or SSL errors while installing or downloading | No Internet access, or a proxy or firewall blocks `pypi.org` or `github.com` | Connect to an open network and click **Prepare environment** again. On an institutional network, ask for those two sites to be allowed |
 | `Permission denied` or `Access is denied` | The plugin folder cannot be written to, or an antivirus blocks the new files | Check that your user can write to the QGIS profile folder; close other QGIS windows; try again |
 | `[could not start: ...python.exe]` | The Python of QGIS was not found | Reinstall QGIS with the official installer |
+| `No module named ensurepip` (Linux) | Debian and Ubuntu ship that part of Python as a separate package | `sudo apt install python3-venv`, then **Prepare environment** again |
 | `No matching distribution found` | The Python of this QGIS has no prebuilt package for a library | Use one of the [tested QGIS versions](installation.md#requirements) |
 
 After fixing the cause, click **Prepare environment** again to finish an incomplete environment.

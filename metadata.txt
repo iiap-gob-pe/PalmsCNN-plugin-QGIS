@@ -21,6 +21,9 @@ repository=https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS
 
 hasProcessingProvider=yes
 changelog=1.2.0
+  - Linux support: the isolated environment is now created on Linux too (tested on
+    Ubuntu 24.04 with QGIS 3.44.14). A Dockerfile in the repository builds a container
+    that runs the tests and the example without a display.
   - Restore the image preprocessing of the semantic model to the one of the version
     validated in 2025: each band divided by 255. Versions 1.0.1 to 1.1.0 applied a
     percentile stretch with gamma instead, which the model had not been trained with.

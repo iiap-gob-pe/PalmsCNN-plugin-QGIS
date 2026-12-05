@@ -8,13 +8,14 @@ Installing takes two steps: the plugin itself, and then, once, the libraries and
 |---|---|---|
 | QGIS | 3.40 | 3.40.0, 3.40.11 LTR, 3.44.14 LTR |
 | Python | 3.12 (comes with QGIS) | 3.12.11, 3.12.14 |
-| Operating system | Windows 64-bit | Windows 11 Home (build 26200), Windows 10 Pro (build 19045) |
+| Operating system | Windows 64-bit, or Linux x86-64 | Windows 11 Home (build 26200), Windows 10 Pro (build 19045), Ubuntu 24.04 LTS |
 | Hardware | Any x86-64 CPU; no GPU needed | Intel Core i9-13980HX with 16 GB RAM; Intel Xeon E5-1620 v4 with 128 GB RAM |
 | Internet | Once, to install the libraries and download the models | |
 
 - **Memory** depends on the size of the orthomosaic. For a large one, tick *Optimise memory use* (see [parameters](usage.md#parameters)).
 - **GPU:** inference uses the CPU provider of ONNX Runtime. A GPU, if present, is not used.
-- **Linux and macOS:** the code has paths for both, but they have not been validated. Treat them as experimental.
+- **Linux:** tested on Ubuntu 24.04 with QGIS 3.44.14 from the official `qgis/qgis` container image, without a display: the environment is created, the tests pass and the example gives the same counts and areas as on Windows. On Debian and Ubuntu, install the `python3-venv` package first (`sudo apt install python3-venv`); the isolated environment needs it. See [Docker container](reproducibility.md#docker-container).
+- **macOS:** not tested.
 
 ## 1. Install the plugin
 

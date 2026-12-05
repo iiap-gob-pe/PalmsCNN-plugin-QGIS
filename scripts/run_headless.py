@@ -41,7 +41,7 @@ def main():
     from qgis.core import QgsApplication, QgsProcessingFeedback
     app = QgsApplication([], False)
     app.initQgis()
-    sys.path.append(os.path.join(app.prefixPath(), 'python', 'plugins'))
+    sys.path.append(os.path.join(app.pkgDataPath(), 'python', 'plugins'))
     from processing.core.Processing import Processing
     Processing.initialize()
     import processing

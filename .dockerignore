@@ -1,0 +1,12 @@
+.git
+.github
+.claude
+.vscode
+dist
+site
+docs
+**/__pycache__
+*.zip
+# A local environment and models are not copied: the image builds its own.
+trained_models/*
+!trained_models/model_manifest.txt

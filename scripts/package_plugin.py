@@ -48,6 +48,8 @@ EXCLUDED_FILES = (
     "listar_archivos.py",
 
     "mkdocs.yml",
+    "Dockerfile",
+    ".dockerignore",
     "*.pyc",
     "*.pyo",
     "*.zip",

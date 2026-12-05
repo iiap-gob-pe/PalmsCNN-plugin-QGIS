@@ -145,6 +145,12 @@ class EnvCore:
         ]
 
     def find_embedded_python(self):
+        if os.name != "nt":
+            # Linux: QGIS uses the Python of the system, there is none embedded.
+            exe = sys.executable or ""
+            if os.path.basename(exe).lower().startswith("python"):
+                return exe
+            return shutil.which("python3") or exe
         base=QgsApplication.prefixPath()
         apps_dir=os.path.abspath(os.path.join(base,".."))
         if os.path.isdir(apps_dir):
@@ -155,6 +161,9 @@ class EnvCore:
         return os.path.join(apps_dir,"Python39","python.exe")
 
     def _qgis_paths(self):
+        if os.name != "nt":
+            # Linux: the libraries are found by the system loader; no folders to add.
+            return "", "", "", ""
         apps_dir=os.path.abspath(os.path.join(QgsApplication.prefixPath(),".."))
         bin_dir=os.path.abspath(os.path.join(apps_dir,"..","bin"))
         py_dir=None
@@ -168,7 +177,8 @@ class EnvCore:
         bin_dir, py_dir, dlls_dir, qt_bin = self._qgis_paths()
         env = dict(os.environ)
         sep = ";" if os.name == "nt" else ":"
-        env["QGIS_PY_SITE"] = os.path.join(py_dir, "Lib", "site-packages")
+        qgis_sp = self.qgis_site_packages()
+        env["QGIS_PY_SITE"] = qgis_sp
         # SOLO DLLs necesarias para SSL/Qt. NO metemos ...\apps\Python39 en PATH:
         prepend = [p for p in (bin_dir, dlls_dir, qt_bin) if os.path.isdir(p)]
         env["PATH"] = sep.join(prepend) + sep + env.get("PATH", "")
@@ -181,7 +191,7 @@ class EnvCore:
         env["PYTHONNOUSERSITE"] = "1"
 
         # Certificados para pip
-        cand_cert = os.path.join(py_dir, "Lib", "site-packages", "pip", "_vendor", "certifi", "cacert.pem")
+        cand_cert = os.path.join(qgis_sp, "pip", "_vendor", "certifi", "cacert.pem")
         if os.path.exists(cand_cert):
             env["SSL_CERT_FILE"] = cand_cert
             env["PIP_CERT"] = cand_cert
@@ -353,6 +363,8 @@ class EnvCore:
         return all_ok
 
     def dll_snippet(self):
+        if os.name != "nt":
+            return "import os"      # os.add_dll_directory exists only on Windows
         bin_dir,py_dir,dlls_dir,_=self._qgis_paths()
         return f"import os; os.add_dll_directory(r'{bin_dir}'); os.add_dll_directory(r'{dlls_dir}')"
 
@@ -507,6 +519,11 @@ class EnvCore:
 
     def qgis_site_packages(self):
         r"""Devuelve la carpeta ...\apps\Python39\Lib\site-packages de QGIS."""
+        if os.name != "nt":
+            # Linux: the folder that holds the osgeo package QGIS itself uses
+            # (/usr/lib/python3/dist-packages on Debian and Ubuntu).
+            import osgeo
+            return os.path.dirname(os.path.dirname(os.path.abspath(osgeo.__file__)))
         _, py_dir, _, _ = self._qgis_paths()
         return os.path.join(py_dir, "Lib", "site-packages")
 

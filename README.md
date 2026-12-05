@@ -62,7 +62,7 @@ To try it without your own imagery, use [`example/loreto/orthomosaic.tif`](examp
 
 ## ⚠️ Limitations
 
-Detection of *Mauritia flexuosa* is suitable for operational counts (precision 0.98–1.00, recall 0.82–0.89). *Oenocarpus bataua* (recall 0.43–0.63) and especially *Euterpe precatoria* (recall 0.07–0.29) are under-detected: treat their counts as **minimum values**. Only Windows has been validated. Details in [Accuracy and limitations](docs/limitations.md).
+Detection of *Mauritia flexuosa* is suitable for operational counts (precision 0.98–1.00, recall 0.82–0.89). *Oenocarpus bataua* (recall 0.43–0.63) and especially *Euterpe precatoria* (recall 0.07–0.29) are under-detected: treat their counts as **minimum values**. Tested on Windows and on Linux (Ubuntu 24.04); macOS is untested. Details in [Accuracy and limitations](docs/limitations.md).
 
 ---
 
