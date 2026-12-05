@@ -964,8 +964,8 @@
 </tr>
 <tr>
 <td>Operating system</td>
-<td>Windows 64-bit</td>
-<td>Windows 11 Home (build 26200), Windows 10 Pro (build 19045)</td>
+<td>Windows 64-bit, or Linux x86-64</td>
+<td>Windows 11 Home (build 26200), Windows 10 Pro (build 19045), Ubuntu 24.04 LTS</td>
 </tr>
 <tr>
 <td>Hardware</td>
@@ -982,7 +982,8 @@
 <ul>
 <li><strong>Memory</strong> depends on the size of the orthomosaic. For a large one, tick <em>Optimise memory use</em> (see <a href="../usage/#parameters">parameters</a>).</li>
 <li><strong>GPU:</strong> inference uses the CPU provider of ONNX Runtime. A GPU, if present, is not used.</li>
-<li><strong>Linux and macOS:</strong> the code has paths for both, but they have not been validated. Treat them as experimental.</li>
+<li><strong>Linux:</strong> tested on Ubuntu 24.04 with QGIS 3.44.14 from the official <code>qgis/qgis</code> container image, without a display: the environment is created, the tests pass and the example gives the same counts and areas as on Windows. On Debian and Ubuntu, install the <code>python3-venv</code> package first (<code>sudo apt install python3-venv</code>); the isolated environment needs it. See <a href="../reproducibility/#docker-container">Docker container</a>.</li>
+<li><strong>macOS:</strong> not tested.</li>
 </ul>
 <h2 id="1-install-the-plugin">1. Install the plugin<a class="headerlink" href="#1-install-the-plugin" title="Permanent link">&para;</a></h2>
 <h3 id="from-the-qgis-plugin-repository">From the QGIS Plugin Repository<a class="headerlink" href="#from-the-qgis-plugin-repository" title="Permanent link">&para;</a></h3>

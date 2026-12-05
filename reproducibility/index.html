@@ -701,6 +701,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#docker-container" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker container
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#regenerating-the-figures-of-this-manual" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -854,6 +865,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#docker-container" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker container
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#regenerating-the-figures-of-this-manual" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -909,6 +931,10 @@
 <tr>
 <td>Sample data</td>
 <td><code>example/</code>, with the expected outputs of each crop</td>
+</tr>
+<tr>
+<td>Whole setup</td>
+<td><code>Dockerfile</code>: QGIS, libraries, models, sample data and tests in one container (see <a href="#docker-container">Docker container</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -981,6 +1007,20 @@
 <span class="s2">"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat"</span> scripts\run_headless.py example\loreto\orthomosaic.tif out
 </code></pre></div>
 <p>It prints the log of the run and, at the end, the counts, the areas and the paths of the outputs as JSON. <code>--low-memory</code> processes the raster in strips.</p>
+<p><code>scripts/prepare_env.py</code> does from the command line what the <strong>Prepare environment</strong> button does: it creates the isolated environment, installs the pinned libraries, and downloads and verifies the models.</p>
+<h2 id="docker-container">Docker container<a class="headerlink" href="#docker-container" title="Permanent link">&para;</a></h2>
+<p>The <code>Dockerfile</code> of the repository builds a self-contained copy of the whole setup: QGIS 3.44.14 on Ubuntu 24.04 (the official <code>qgis/qgis:3.44.14-noble</code> image), the isolated environment with the pinned libraries, the two models verified by SHA-256, the sample data and the tests. Neither QGIS nor a display is needed on the host, only Docker.</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS.git
+<span class="nb">cd</span><span class="w"> </span>PalmsCNN-plugin-QGIS
+docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>palmscnn<span class="w"> </span>.
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>palmscnn
+</code></pre></div>
+<p>The build needs Internet access and downloads about 1.5 GB; the image takes about 3.4 GB. <code>docker run</code> executes all the tests, including the whole workflow on <code>example/loreto</code>, and ends with <code>OK (skipped=1)</code>: the skipped case is the larger reference raster, which is not in the repository.</p>
+<p>To process your own orthomosaic, mount its folder:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span>/path/to/data:/data<span class="w"> </span>palmscnn<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>python3<span class="w"> </span>scripts/run_headless.py<span class="w"> </span>/data/orthomosaic.tif<span class="w"> </span>/data/out
+</code></pre></div>
+<p>On the Loreto example the container gives the same result as Windows: 22 <em>Mauritia flexuosa</em>, 2 <em>Euterpe precatoria</em> and 6 <em>Oenocarpus bataua</em>, with the same areas.</p>
 <h2 id="regenerating-the-figures-of-this-manual">Regenerating the figures of this manual<a class="headerlink" href="#regenerating-the-figures-of-this-manual" title="Permanent link">&para;</a></h2>
 <p>The figures of the <a href="../examples/">examples</a> are drawn from the files in <code>example/</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="s2">"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat"</span> scripts\make_doc_figures.py

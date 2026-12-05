@@ -941,6 +941,11 @@ Read the last lines of the log in the dependencies dialog. The usual causes:</p>
 <td>Reinstall QGIS with the official installer</td>
 </tr>
 <tr>
+<td><code>No module named ensurepip</code> (Linux)</td>
+<td>Debian and Ubuntu ship that part of Python as a separate package</td>
+<td><code>sudo apt install python3-venv</code>, then <strong>Prepare environment</strong> again</td>
+</tr>
+<tr>
 <td><code>No matching distribution found</code></td>
 <td>The Python of this QGIS has no prebuilt package for a library</td>
 <td>Use one of the <a href="../installation/#requirements">tested QGIS versions</a></td>
