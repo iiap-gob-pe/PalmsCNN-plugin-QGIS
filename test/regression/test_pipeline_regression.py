@@ -17,7 +17,6 @@ installation"); its SHA-256 is checked before running.
 import hashlib
 import json
 import os
-import sys
 import tempfile
 import unittest
 
@@ -50,18 +49,9 @@ class PipelineRegressionTest(unittest.TestCase):
         with open(os.path.join(HERE, 'expected_test3.json'), encoding='utf-8') as f:
             cls.ref = json.load(f)
 
-        from qgis.core import QgsApplication
-        cls.app = QgsApplication([], False)
-        cls.app.initQgis()
-        sys.path.append(os.path.join(QgsApplication.prefixPath(), 'python', 'plugins'))
-        from processing.core.Processing import Processing
-        import processing
-        Processing.initialize()
-
-        sys.path.insert(0, os.path.dirname(PLUGIN_DIR))
-        package = os.path.basename(PLUGIN_DIR)
-        module = __import__(package + '.deteccion_de_palmeras_algorithm',
-                            fromlist=['DeteccionDePalmerasAlgorithm'])
+        from ..qgis_app import init_processing, plugin_module
+        processing = init_processing()
+        module = plugin_module('deteccion_de_palmeras_algorithm')
 
         cls.out_dir = tempfile.mkdtemp(prefix='palms_regression_')
         params = dict(cls.ref['parameters'])

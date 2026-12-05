@@ -39,15 +39,18 @@ class TestInit(unittest.TestCase):
             'description',
             'version',
             'qgisMinimumVersion',
+            'about',
             'email',
-            'author']
+            'author',
+            'repository']
 
         file_path = os.path.abspath(os.path.join(
             os.path.dirname(__file__), os.pardir,
             'metadata.txt'))
         LOGGER.info(file_path)
         metadata = []
-        parser = configparser.ConfigParser()
+        # The changelog holds "%" signs: without this, reading it fails.
+        parser = configparser.ConfigParser(interpolation=None)
         parser.optionxform = str
         parser.read(file_path)
         message = 'Cannot find a section named "general" in %s' % file_path
@@ -59,6 +62,11 @@ class TestInit(unittest.TestCase):
                 expectation, file_path))
 
             self.assertIn(expectation, dict(metadata), message)
+
+    def test_license_file(self):
+        """The plugin repository requires a file named LICENSE, with no extension."""
+        self.assertTrue(os.path.isfile(os.path.join(
+            os.path.dirname(__file__), os.pardir, 'LICENSE')))
 
 if __name__ == '__main__':
     unittest.main()

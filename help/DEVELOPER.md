@@ -74,7 +74,7 @@ PalmsCNN-plugin-QGIS/
 │   ├── DEVELOPER.md                     # This file
 │   └── images/
 │       └── architecture.svg
-├── test/                                # Unit tests
+├── test/                                # Tests: inference, output generation, regression
 ├── i18n/                                # Internationalization
 └── scripts/                             # Utility scripts
 ```
@@ -484,9 +484,34 @@ To add a new model version:
 - **Single-threaded inference** — ONNX Runtime is set to `ORT_SEQUENTIAL` execution mode. Multi-threaded inference could improve performance.
 - **Missing `__init__.py`** — The `palmerasqgis_algo/` directory has no `__init__.py`; it is imported as a namespace package.
 
-## Regression test
+## Tests
 
-`test/regression/test_pipeline_regression.py` runs the Processing algorithm end to end on the reference orthomosaic `test3.tif` (2568 x 2493 px, 4.47 cm, EPSG:32718) and checks counts, areas, raster pixel totals and that the report matches the attribute table, against `test/regression/expected_test3.json`. It needs the venv and models installed and is skipped unless `PALMS_TEST_RASTER` points to the raster:
+The tests cover the two halves of the workflow and the whole of it:
+
+| Module | What it checks | Needs |
+|---|---|---|
+| `test/test_inference.py` → `test/inference_cases.py` | Core inference (`palmeras_algo`): scaling of the image, sliding window, blending, low-memory strips, NoData rule, crown separation, counts, and the two rasters written to disk. | The isolated environment. No models, no imagery. |
+| `test/test_output_generation.py` | Output generation (`palmerasqgis_algo`): polygons, centroids, attribute table, summary report, areas and coordinates; and the checks on the CRS, bands and pixel size of the input raster. | QGIS only. |
+| `test/test_init.py` | The mandatory fields of `metadata.txt` and the `LICENSE` file. | QGIS only. |
+| `test/regression/test_pipeline_regression.py` | The whole Processing algorithm on a real orthomosaic, against stored expected outputs. | The isolated environment, the models and `test3.tif`. |
+
+Run them all from the plugin folder with the Python of QGIS:
+
+```bat
+cd <plugin_dir>
+"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat" -m unittest discover -s test -t . -v
+```
+
+**Inference.** The models run in the isolated environment, so `test_inference.py` starts the Python of that environment, with the variables `EnvCore` prepares, and runs `inference_cases.py` in it, the way the algorithm runs the models. The rasters are synthetic and built at run time (`test/synthetic.py`): UTM orthomosaics at 4 cm/pixel with crowns of known position, size and species. Most cases replace the two ONNX sessions by stand-ins with the same inputs and outputs, so the expected rasters and counts are known exactly and the tests need neither the 160 MB of models nor imagery. Three more cases load the published ONNX models, check their inputs and outputs and make a full run; they are skipped when the models are not installed. The test is skipped when the environment does not exist. To use an environment created elsewhere, for example by an installed copy of the plugin:
+
+```bat
+set PALMS_ENV_DIR=<installed_plugin_dir>\trained_models
+set PALMS_MODELS_DIR=<installed_plugin_dir>\trained_models
+```
+
+**Output generation.** `test_output_generation.py` builds the two rasters the models would write, with known crowns, and runs the same functions the algorithm calls. It includes a crown whose two halves touch only at a corner, which must be one polygon, one row and one centroid.
+
+**Regression on real imagery.** `test/regression/test_pipeline_regression.py` runs the Processing algorithm end to end on the reference orthomosaic `test3.tif` (2568 x 2493 px, 4.47 cm, EPSG:32718) and checks counts, areas, raster pixel totals and that the report matches the attribute table, against `test/regression/expected_test3.json`. It needs the venv and models installed and is skipped unless `PALMS_TEST_RASTER` points to the raster:
 
 ```bat
 set PALMS_TEST_RASTER=C:\data\test3.tif
