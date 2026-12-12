@@ -882,28 +882,25 @@ def apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path2
         imageBatch = imageBatch.reshape((imageBatch.shape[0], win_size, win_size, bandas))
         outputBatch = np.zeros((len(valid_rows), win_size, win_size), dtype=np.uint8)
 
+        # Un fallo en una ventana (casi siempre, falta de memoria) detiene la
+        # ejecucion. Antes se anotaba y se seguia: la ventana quedaba vacia y el
+        # resultado salia con menos palmeras de las que hay, sin ningun aviso.
         for j in range(len(valid_rows)):
-            try:
-                img_j = imageBatch[j] * ssBatch[j][..., np.newaxis]
-                input_j = np.concatenate([img_j, ssMaskBatch[j][..., np.newaxis]], axis=-1).astype(np.float32)
-                ss_batch_input = ssBatch[j].astype(np.float32)
+            img_j = imageBatch[j] * ssBatch[j][..., np.newaxis]
+            input_j = np.concatenate([img_j, ssMaskBatch[j][..., np.newaxis]], axis=-1).astype(np.float32)
+            ss_batch_input = ssBatch[j].astype(np.float32)
 
-                # Verificar dimensiones antes de enviar al modelo
-                if input_j.shape != (win_size, win_size, 4):
-                    print(f"Advertencia: Formato de entrada inesperado: {input_j.shape}")
-                    continue
+            if input_j.shape != (win_size, win_size, 4):
+                raise ValueError(
+                    "Ventana de instancias con forma inesperada: {}".format(input_j.shape))
 
-                outputs = session.run(None, {
-                    input_names[0]: input_j[np.newaxis, ...],
-                    input_names[1]: ss_batch_input[np.newaxis, ...]
-                })
-                tmp_output = outputs[0][0]
-                outputBatch[j] = tmp_output.astype(np.uint8)
-                print(f"Ventana {j} procesada exitosamente")
-                
-            except Exception as e:
-                print(f"Error procesando ventana {j}: {e}")
-                continue
+            outputs = session.run(None, {
+                input_names[0]: input_j[np.newaxis, ...],
+                input_names[1]: ss_batch_input[np.newaxis, ...]
+            })
+            tmp_output = outputs[0][0]
+            outputBatch[j] = tmp_output.astype(np.uint8)
+            print(f"Ventana {j} procesada exitosamente")
 
         mm = 0
         if internal_window_radius < window_radius:
@@ -947,11 +944,10 @@ def apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path2
         print(f"Depuracion: rasteres del DWT junto a {base}")
 
     print("Separando copas sobre el mosaico completo...")
-    try:
-        output = watershed_cut(raw_depth, raw_ss, crown_separation,
-                               separation_report, pixel_size)
-    except Exception as e:
-        print(f"Error en watershed cut: {e}")
+    # Sin try/except: si la separacion falla, la ejecucion falla. Antes el error se
+    # anotaba y se seguia con el raster vacio, y el informe salia con 0 palmeras.
+    output = watershed_cut(raw_depth, raw_ss, crown_separation,
+                           separation_report, pixel_size)
     if DEBUG_RASTERS:
         save_tiff_mask_final(output.copy(), base + '_dwt_copas.tif', dataset)
     del raw_depth, raw_ss

@@ -21,6 +21,11 @@ repository=https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS
 
 hasProcessingProvider=yes
 changelog=1.2.0
+  - A failure while separating the crowns (usually lack of memory on a large raster)
+    now stops the run with an error. Before, it was only logged: the result came out
+    with fewer palms than there are, or with none, and the run ended as successful.
+  - "Optimise memory use" reads the memory limit of a container (Docker, a cluster
+    job) instead of the memory of the whole machine.
   - Linux support: the isolated environment is now created on Linux too (tested on
     Ubuntu 24.04 with QGIS 3.44.14). A Dockerfile in the repository builds a container
     that runs the tests and the example without a display.

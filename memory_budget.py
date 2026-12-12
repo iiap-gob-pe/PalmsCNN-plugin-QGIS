@@ -16,7 +16,74 @@ import platform
 BYTES_PER_MB = 1024.0 * 1024.0
 
 
+def _cgroup_number(path):
+    """Un valor en bytes de un archivo de cgroup; None si no existe o no limita."""
+    try:
+        with open(path, "r") as handle:
+            text = handle.read().strip()
+    except OSError:
+        return None
+    if not text.isdigit():
+        return None          # "max" en cgroup v2: sin limite
+    value = int(text)
+    # cgroup v1 marca "sin limite" con un numero enorme
+    return None if value >= (1 << 60) else value
+
+
+def cgroup_limit_mb():
+    """(limite, libre) en MB si el proceso corre con un limite de memoria.
+
+    Dentro de un contenedor (Docker, Podman, un trabajo de un cluster)
+    /proc/meminfo sigue mostrando la memoria del equipo entero, no la que se
+    le dio al contenedor. El limite real esta en el cgroup. Devuelve
+    (None, None) si no hay limite o no es Linux.
+    """
+    for limit_file, usage_file, stat_file in (
+            ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory.current",
+             "/sys/fs/cgroup/memory.stat"),
+            ("/sys/fs/cgroup/memory/memory.limit_in_bytes",
+             "/sys/fs/cgroup/memory/memory.usage_in_bytes",
+             "/sys/fs/cgroup/memory/memory.stat")):
+        limit = _cgroup_number(limit_file)
+        if limit is None:
+            continue
+        used = _cgroup_number(usage_file) or 0
+        # La cache de archivos cuenta como usada, pero el kernel la suelta
+        # cuando hace falta.
+        try:
+            with open(stat_file, "r") as handle:
+                for line in handle:
+                    parts = line.split()
+                    if len(parts) == 2 and parts[0] in ("inactive_file",
+                                                        "total_inactive_file"):
+                        used -= int(parts[1])
+                        break
+        except (OSError, ValueError):
+            pass
+        free = max(0, limit - max(0, used))
+        return limit / BYTES_PER_MB, free / BYTES_PER_MB
+    return None, None
+
+
 def available_mb():
+    """Memoria libre para este proceso, en MB. Devuelve 0 si no se puede averiguar."""
+    libre = _system_available_mb()
+    _, libre_cgroup = cgroup_limit_mb()
+    if libre_cgroup is not None and (libre <= 0 or libre_cgroup < libre):
+        return libre_cgroup
+    return libre
+
+
+def total_mb():
+    """Memoria total que puede usar este proceso, en MB. 0 si no se puede averiguar."""
+    total = _system_total_mb()
+    limite, _ = cgroup_limit_mb()
+    if limite is not None and (total <= 0 or limite < total):
+        return limite
+    return total
+
+
+def _system_available_mb():
     """Memoria libre del sistema, en MB. Devuelve 0 si no se puede averiguar."""
     system = platform.system().lower()
     if system.startswith("win"):
@@ -53,7 +120,7 @@ def available_mb():
         return 0.0
 
 
-def total_mb():
+def _system_total_mb():
     """Memoria física total, en MB. Devuelve 0 si no se puede averiguar."""
     system = platform.system().lower()
     if system.startswith("win"):
