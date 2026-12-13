@@ -378,11 +378,70 @@ def fill_own_holes(mask, limit):
     return result
 
 
+def merge_unjustified(pieces, typical, min_distance):
+    """Deshace solo los cortes que no se sostienen, y deja los demas.
+
+    Un corte entre dos trozos vecinos no se sostiene si sus centros quedan mas juntos
+    que la separacion minima entre palmeras, o si uno de los dos es una esquirla que no
+    llega a NECK_MIN_PIECE de una copa. Esos dos trozos se vuelven a unir.
+
+    Antes la comprobacion era de todo o nada sobre la mancha entera (justified_cut):
+    bastaba un par de trozos demasiado juntos para descartar TODOS los cortes. En una
+    mancha de dos o tres copas da lo mismo, pero en un rodal continuo de cientos de
+    palmeras siempre hay algun par asi, y el rodal entero salia como una sola copa: en
+    una parcela de 1 ha con 161 aguajes visibles en el censo se contaban 27.
+    """
+    while True:
+        n = int(pieces.max())
+        if n < 2:
+            return pieces
+        index = np.arange(1, n + 1)
+        sizes = np.bincount(pieces.ravel(), minlength=n + 1)[1:]
+        centres = np.array(center_of_mass(pieces > 0, pieces, index))
+        # Pares de trozos que se tocan, con la longitud de su frontera comun.
+        border = {}
+        for a, b in ((pieces[:, :-1], pieces[:, 1:]), (pieces[:-1, :], pieces[1:, :])):
+            touching = (a != b) & (a > 0) & (b > 0)
+            if not touching.any():
+                continue
+            lo = np.minimum(a[touching], b[touching]).astype(np.int64)
+            hi = np.maximum(a[touching], b[touching]).astype(np.int64)
+            keys, counts = np.unique(lo * (n + 1) + hi, return_counts=True)
+            for key, count in zip(keys.tolist(), counts.tolist()):
+                border[key] = border.get(key, 0) + count
+        # Primero los pares mas juntos; cada trozo se une como mucho una vez por
+        # vuelta, y los centros se recalculan antes de la siguiente.
+        candidates = []
+        for key, length in border.items():
+            i, j = divmod(key, n + 1)
+            gap = float(np.hypot(*(centres[i - 1] - centres[j - 1])))
+            sliver = min(sizes[i - 1], sizes[j - 1]) < NECK_MIN_PIECE * typical
+            if gap < min_distance or sliver:
+                candidates.append((0 if gap < min_distance else 1,
+                                   gap if gap < min_distance else -length, i, j))
+        if not candidates:
+            return pieces
+        candidates.sort()
+        target = np.arange(n + 1)
+        used = set()
+        for _, _, i, j in candidates:
+            if i in used or j in used:
+                continue
+            used.update((i, j))
+            target[j] = i
+        # Renumerar sin huecos.
+        kept = np.unique(target[1:])
+        compact = np.zeros(n + 1, dtype=pieces.dtype)
+        compact[kept] = np.arange(1, kept.size + 1)
+        pieces = compact[target][pieces]
+
+
 def cut_necks(core, spacing, typical, prominence=None):
     """Parte el nucleo por sus estrangulamientos, sin quitarle material.
 
-    Si el corte no queda justificado se devuelve el nucleo intacto: es preferible una
-    copa fusionada a una copa partida por la mitad.
+    Los cortes que no quedan justificados se deshacen uno a uno (merge_unjustified):
+    es preferible una copa fusionada a una copa partida por la mitad. Si no queda
+    ninguno, se devuelve el nucleo intacto.
     """
     if prominence is None:
         prominence = NECK_PROMINENCE_PX
@@ -396,12 +455,12 @@ def cut_necks(core, spacing, typical, prominence=None):
         del distance, tops
         return core
     pieces = watershed(-distance, seeds, mask=core)
-    pieces[find_boundaries(pieces, mode='inner', background=0)] = 0
     del distance, seeds
-    labels = skimage.morphology.label(pieces > 0)
-    if labels.max() < 2 or not justified_cut(labels, typical, spacing):
+    pieces = merge_unjustified(pieces, typical, spacing)
+    if pieces.max() < 2:
         return core
-    return labels > 0
+    pieces[find_boundaries(pieces, mode='inner', background=0)] = 0
+    return pieces > 0
 
 
 def crown_filter(depthImage, ssMask, pixel_size):

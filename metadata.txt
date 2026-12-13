@@ -21,6 +21,10 @@ repository=https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS
 
 hasProcessingProvider=yes
 changelog=1.2.0
+  - Crown separation in continuous stands: a cut between two crowns is now checked
+    and undone on its own. Before, one doubtful cut cancelled every cut of the patch,
+    so a dense stand of hundreds of palms could come out as a few very large crowns.
+    Counts on open stands and on the three examples do not change.
   - A failure while separating the crowns (usually lack of memory on a large raster)
     now stops the run with an error. Before, it was only logged: the result came out
     with fewer palms than there are, or with none, and the run ended as successful.
