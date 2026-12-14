@@ -5,7 +5,9 @@ import numpy as np
 import os
 from osgeo import gdal
 import inspect
+import shutil
 import warnings
+from scipy import ndimage
 from scipy.ndimage import binary_erosion
 from skimage import morphology
 
@@ -183,6 +185,139 @@ def postprocess_mask(mask, min_region_size=30):
         return mask
 
 ### Main Plugin Function ###
+# Second pass over oversized crowns.
+#
+# In a continuous stand the first pass can leave hundreds of palms as one crown of
+# thousands of square metres. A crown larger than OVERSIZED_CROWNS typical crowns of
+# its species (about 100 m2 for Mauritia flexuosa) cannot be one palm, so those crowns,
+# and only those, are separated again: with the cuts checked one by one, and on a copy
+# of the image at SECOND_PASS_PIXEL_M when the pixel is finer than
+# SECOND_PASS_BELOW_M, because on finer imagery that separation splits crowns in two.
+# Everything else keeps the result of the first pass.
+#
+# Measured on four 1 ha plots with a field census and on three orthomosaics with 598
+# hand-drawn crowns. The dense plot went from 3 crowns to 188 (161 visible palms in
+# the census, 188 with the partly shaded ones); the three orthomosaics have no crown
+# above 52 m2 and do not change. Running everything at 4.5 cm, or everything with the
+# cuts checked one by one, lowered the F1 score on the hand-drawn crowns.
+OVERSIZED_CROWNS = 3.5
+SECOND_PASS_BELOW_M = 0.04
+SECOND_PASS_PIXEL_M = 0.045
+SECOND_PASS_MIN_SIDE_PX = 700   # one window of the instance model
+SECOND_PASS_MOSTLY_INSIDE = 0.5
+EIGHT_CONNECTED = np.ones((3, 3), dtype=bool)
+
+
+def raster_grid(path):
+    """Geotransform, bounds, width and height of a raster."""
+    dataset = gdal.Open(path, gdal.GA_ReadOnly)
+    gt = dataset.GetGeoTransform()
+    width, height = dataset.RasterXSize, dataset.RasterYSize
+    bounds = (gt[0], gt[3] + height * gt[5], gt[0] + width * gt[1], gt[3])
+    return gt, bounds, width, height
+
+
+def oversized_crowns(individuals, pixel_size):
+    """Mask of the crowns too large to be one palm, or None when there is none."""
+    found = None
+    for sem_class, code in apply_model_dwt.CLASS_TO_CITYSCAPES.items():
+        spacing = apply_model_dwt.MIN_CROWN_SPACING_M.get(sem_class, 2.0)
+        limit = OVERSIZED_CROWNS * np.pi * spacing ** 2 / pixel_size ** 2
+        labels, count = ndimage.label(individuals == code, structure=EIGHT_CONNECTED,
+                                      output=np.int32)
+        if count == 0:
+            continue
+        big = np.bincount(labels.ravel(), minlength=count + 1) > limit
+        big[0] = False
+        if big.any():
+            print("Oversized crowns of {}: {} (more than {:.0f} m2)".format(
+                sem_class, int(big.sum()), limit * pixel_size ** 2))
+            found = big[labels] if found is None else (found | big[labels])
+        del labels
+    return found
+
+
+def refine_oversized(image_path, mask_path, result_path, output_folder, model_path,
+                     window_radius, internal_window_radius, crown_dilation,
+                     crown_separation, fill_holes):
+    """Separate again the oversized crowns of result_path, which is rewritten.
+
+    Returns the crowns per species after the second pass, or None when the first pass
+    left no oversized crown and nothing was done.
+    """
+    gt, bounds, width, height = raster_grid(image_path)
+    pixel = abs(gt[1])
+    if pixel < apply_model_dwt.MIN_PIXEL_SIZE_M or gt[2] or gt[4] or gt[5] >= 0:
+        return None
+    dataset = gdal.Open(result_path, gdal.GA_ReadOnly)
+    first = dataset.GetRasterBand(1).ReadAsArray()
+    dataset = None
+    giant = oversized_crowns(first, pixel)
+    if giant is None:
+        return None
+
+    folder = os.path.join(output_folder, 'second_pass')
+    os.makedirs(folder, exist_ok=True)
+    image, mask = image_path, mask_path
+    new_width = int(round(width * pixel / SECOND_PASS_PIXEL_M))
+    new_height = int(round(height * abs(gt[5]) / SECOND_PASS_PIXEL_M))
+    if pixel < SECOND_PASS_BELOW_M and min(new_width, new_height) >= SECOND_PASS_MIN_SIDE_PX:
+        image = os.path.join(folder, 'image.tif')
+        mask = os.path.join(folder, 'coverage.tif')
+        options = ['COMPRESS=LZW', 'BIGTIFF=IF_SAFER']
+        gdal.Warp(image, image_path, outputBounds=bounds, width=new_width,
+                  height=new_height, resampleAlg='average', creationOptions=options)
+        gdal.Warp(mask, mask_path, outputBounds=bounds, width=new_width,
+                  height=new_height, resampleAlg='mode', creationOptions=options)
+        print("Second pass on a copy at {:.1f} cm ({} x {} px): the pixel, {:.2f} cm, is "
+              "finer than {:.1f} cm".format(SECOND_PASS_PIXEL_M * 100, new_width,
+                                            new_height, pixel * 100,
+                                            SECOND_PASS_BELOW_M * 100))
+    else:
+        print("Second pass at the resolution of the image")
+
+    name, _mau, _eut, _oeno = apply_model_dwt.apply_instance_onnx(
+        [image], [mask], [], folder, model_path, window_radius,
+        internal_window_radius, make_tif=True, make_png=False,
+        crown_dilation=crown_dilation, crown_separation=crown_separation,
+        fill_holes=fill_holes, piecewise=True)
+    # Nearest neighbour keeps the crown codes and the gaps between crowns.
+    warped = gdal.Warp('', os.path.join(folder, name), format='MEM', outputBounds=bounds,
+                       width=width, height=height, resampleAlg='near')
+    second = warped.GetRasterBand(1).ReadAsArray()
+    warped = None
+
+    # The oversized crowns go out and the crowns of the second pass that lie mostly
+    # inside them come in, whole. One pixel is left free around the crowns that stay,
+    # so that a crown that comes in does not merge with a neighbour.
+    first[giant] = 0
+    free = ~ndimage.binary_dilation(first > 0, structure=EIGHT_CONNECTED)
+    counts = {}
+    for sem_class, code in apply_model_dwt.CLASS_TO_CITYSCAPES.items():
+        labels, count = ndimage.label(second == code, structure=EIGHT_CONNECTED,
+                                      output=np.int32)
+        if count:
+            sizes = np.bincount(labels.ravel(), minlength=count + 1)
+            inside = np.bincount(labels[giant], minlength=count + 1)
+            keep = inside > SECOND_PASS_MOSTLY_INSIDE * sizes
+            keep[0] = False
+            first[keep[labels] & free] = code
+        del labels
+        crowns = morphology.remove_small_objects(
+            first == code, min_size=apply_model_dwt.min_crown_size(sem_class, pixel),
+            connectivity=2)
+        first[(first == code) & ~crowns] = 0
+        counts[sem_class] = int(ndimage.label(crowns, structure=EIGHT_CONNECTED)[1])
+    del second, giant, free
+
+    reference = gdal.Open(image_path, gdal.GA_ReadOnly)
+    apply_model_dwt.save_tiff_mask_final(first, result_path, reference)
+    reference = None
+    shutil.rmtree(folder, ignore_errors=True)
+    print("Crowns after the second pass: {}".format(counts))
+    return counts
+
+
 def apply_palmeras(INPUT_RASTER, OUTPUT_RASTER,
                    window_radius=256, internal_window_radius=None, batch_size=0,
                    crown_dilation=0, crown_separation=0, blend_seams=True,
@@ -287,7 +422,17 @@ def apply_palmeras(INPUT_RASTER, OUTPUT_RASTER,
         crown_separation=crown_separation,
         fill_holes=fill_holes
     )
-    
+
+    if crown_separation < 0:
+        refined = refine_oversized(
+            INPUT_RASTER, name_mask_clas, os.path.join(output_folder, name_saved_final),
+            output_folder, model_path2, window_radius_instances,
+            internal_window_radius_instances, crown_dilation, crown_separation,
+            fill_holes)
+        if refined:
+            mau, eut, oeno = (refined['mauritia'], refined['euterpe'],
+                              refined['oenocarpus'])
+
     # Salidas con nombre propio junto al destino elegido en Processing. El raster de
     # instancias se copia ademas a OUTPUT_RASTER porque ese es el destino que QGIS
     # reserva para el parametro; si ya coinciden, no se duplica.

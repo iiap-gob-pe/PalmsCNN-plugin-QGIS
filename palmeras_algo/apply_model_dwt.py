@@ -261,6 +261,7 @@ CORE_EROSION_PX = 2
 BLOB_SINGLE_CROWN = 3.0
 BLOB_ELONGATED = 2.0            # largo / ancho
 MIN_PIXEL_SIZE_M = 0.001        # por debajo de esto el raster no esta en metros
+PIECEWISE_CUTS = False          # lo activa apply_instance_onnx(piecewise=True)
 CROWN_RADIUS_PERCENTILE = 70    # solo para el respaldo sin georreferencia
 FALLBACK_SPACING_FACTOR = 1.6   # separacion en radios de copa, si no hay metros
 
@@ -439,9 +440,16 @@ def merge_unjustified(pieces, typical, min_distance):
 def cut_necks(core, spacing, typical, prominence=None):
     """Parte el nucleo por sus estrangulamientos, sin quitarle material.
 
-    Los cortes que no quedan justificados se deshacen uno a uno (merge_unjustified):
-    es preferible una copa fusionada a una copa partida por la mitad. Si no queda
-    ninguno, se devuelve el nucleo intacto.
+    Si el corte no queda justificado se devuelve el nucleo intacto: es preferible una
+    copa fusionada a una copa partida por la mitad.
+
+    Con PIECEWISE_CUTS los cortes que no se sostienen se deshacen uno a uno
+    (merge_unjustified) en vez de descartarlos todos. Es el modo del segundo pase
+    sobre las copas desmesuradas (ver palmeras_deteccion.refine_oversized): en un rodal
+    continuo siempre hay algun corte dudoso, y con todo o nada el rodal salia entero.
+    En manchas normales el todo o nada da mejor resultado contra copas delineadas a
+    mano (F1 0,830 frente a 0,808 en 290 copas de Loreto), y por eso sigue siendo el
+    modo del primer pase.
     """
     if prominence is None:
         prominence = NECK_PROMINENCE_PX
@@ -456,11 +464,17 @@ def cut_necks(core, spacing, typical, prominence=None):
         return core
     pieces = watershed(-distance, seeds, mask=core)
     del distance, seeds
-    pieces = merge_unjustified(pieces, typical, spacing)
-    if pieces.max() < 2:
-        return core
+    if PIECEWISE_CUTS:
+        pieces = merge_unjustified(pieces, typical, spacing)
+        if pieces.max() < 2:
+            return core
+        pieces[find_boundaries(pieces, mode='inner', background=0)] = 0
+        return pieces > 0
     pieces[find_boundaries(pieces, mode='inner', background=0)] = 0
-    return pieces > 0
+    labels = skimage.morphology.label(pieces > 0)
+    if labels.max() < 2 or not justified_cut(labels, typical, spacing):
+        return core
+    return labels > 0
 
 
 def crown_filter(depthImage, ssMask, pixel_size):
@@ -799,7 +813,24 @@ def save_tiff_mask_final(mask, output_path, reference_dataset):
 def apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path2,
                         window_radius, internal_window_radius, make_tif=True,
                         make_png=False, crown_dilation=0, crown_separation=0,
-                        fill_holes=True):
+                        fill_holes=True, piecewise=False):
+    """Etapa de instancias. piecewise activa PIECEWISE_CUTS mientras dura (ver cut_necks)."""
+    global PIECEWISE_CUTS
+    previous = PIECEWISE_CUTS
+    PIECEWISE_CUTS = bool(piecewise)
+    try:
+        return _apply_instance_onnx(feature_file_list, mask, roi, output_folder,
+                                    model_path2, window_radius, internal_window_radius,
+                                    make_tif, make_png, crown_dilation, crown_separation,
+                                    fill_holes)
+    finally:
+        PIECEWISE_CUTS = previous
+
+
+def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path2,
+                         window_radius, internal_window_radius, make_tif=True,
+                         make_png=False, crown_dilation=0, crown_separation=0,
+                         fill_holes=True):
     separation_report = {}
     pixel_size = 0.0
     
