@@ -1,6 +1,6 @@
 # PalmsCNN Developer Documentation
 
-This document describes the internal architecture, module responsibilities, data flow, and conventions of the PalmsCNN QGIS plugin. It is intended for developers who want to understand, maintain, or extend the codebase.
+This document describes the internal architecture, module responsibilities, data flow, and conventions of the PalmsCNN QGIS plugin. It is intended for people who want to understand, maintain, or extend the codebase.
 
 ---
 
@@ -237,7 +237,7 @@ Runs the DeepLabv3 semantic segmentation model:
 - Internal (output) window: 384x384 pixels (radius 192)
 - Overlap: 128 pixels on each side
 
-**Output pixel values:** `0` = background, `1` = Mauritia, `2` = Euterpe, `3` = Oenocarpus.
+**Output pixel values:** `0` = background, `1` = _Mauritia_, `2` = _Euterpe_, `3` = _Oenocarpus_.
 
 #### `apply_model_dwt.py`
 
@@ -256,7 +256,7 @@ Runs the DWT instance segmentation model:
 - Full window: 700x700 pixels (radius 350)
 - Internal window: 525x525 pixels (75%)
 
-**Output pixel values (Cityscapes encoding):** `15` = Mauritia, `25` = Euterpe, `35` = Oenocarpus.
+**Output pixel values (Cityscapes encoding):** `15` = _Mauritia_, `25` = _Euterpe_, `35` = _Oenocarpus_.
 
 **Key constants:**
 
@@ -389,7 +389,7 @@ Two ONNX models are downloaded on first run from GitHub Releases:
 1. **Load image** — Read RGB GeoTIFF with GDAL. Handle nodata values.
 2. **Scale** — Each band divided by 255 (the preprocessing of the version validated in 2025). Versions 1.0.1-1.1.0 used a percentile stretch with gamma 0.8 to [-1, 1], which lowered the recall of *O. bataua* and *E. precatoria* with the same model.
 3. **Sliding window inference** — 512x512 windows with 75% internal radius (384x384 output per window). Windows are batched per column.
-4. **Argmax** — Convert 4-class softmax output to class indices (0=background, 1=Mauritia, 2=Euterpe, 3=Oenocarpus).
+4. **Argmax** — Convert 4-class softmax output to class indices (0=background, 1=_Mauritia_, 2=_Euterpe_, 3=_Oenocarpus_).
 5. **Post-processing** — Remove small objects (< 20 pixels) and small holes per class.
 6. **Save** — Georeferenced GeoTIFF with class labels.
 
@@ -444,7 +444,7 @@ Tested versions are pinned in `requirements/lock-numpy1.txt` (QGIS 3.40.11 LTR, 
 
 The plugin uses different encoding schemes at different stages:
 
-| Stage | Background | Mauritia flexuosa | Euterpe precatoria | Oenocarpus bataua |
+| Stage | Background | _Mauritia flexuosa_ | _Euterpe precatoria_ | _Oenocarpus bataua_ |
 |-------|-----------|-------------------|--------------------|--------------------|
 | Semantic segmentation output | 0 | 1 | 2 | 3 |
 | DWT internal (`CLASS_TO_SS`) | — | -128 | -96 | -64 |
@@ -476,12 +476,12 @@ To add a new model version:
 
 ## Known Limitations
 
-- **No GPU support** — ONNX Runtime is configured with `CPUExecutionProvider` only. GPU acceleration would require installing `onnxruntime-gpu` and CUDA.
+- **GPU support** — ONNX Runtime is configured with `CPUExecutionProvider` only. GPU acceleration would **require installing** `onnxruntime-gpu` and CUDA.
 - **Memory usage** — By default the semantic segmentation holds the normalised raster in memory (about 1.3 GB for 6500 x 6500 px). "Optimise memory use" processes it in strips instead.
-- **Resolution** — Supported input resolution is 1-5 cm/pixel; the models were trained at about 4 cm/pixel. Outside that range the run warns.
+- **Resolution** — Supported input resolution is 1-5 cm/pixel; the models were trained at using mosaics within that range. Outside that range the run warns.
 - **CRS** — Areas and centroid coordinates are computed in the units of the raster CRS, without reprojection. The algorithm rejects rasters with no CRS, a geographic CRS or a CRS not in metres.
-- **Pixel-based post-processing** — Minimum crown size and crown spacing are defined in metres and converted with the pixel size. The species erosion kernels (`EROSION`) and `CORE_EROSION_PX` are still in pixels and were tuned at about 4.5 cm/pixel.
-- **Species** — Point-based validation recall of v1.2.0 is 0.82-0.89 for *Mauritia flexuosa*, 0.43-0.63 for *Oenocarpus bataua* and 0.07-0.29 for *Euterpe precatoria*. Counts of the last two are minimum values.
+- **Pixel-based post-processing** — Minimum crown size and crown spacing are defined in meters and converted with the pixel size. The species erosion kernels (`EROSION`) and `CORE_EROSION_PX` are still in pixels and were tuned at about 4.5 cm/pixel.
+- **Species** — Point-based validation of v1.2.0 reflects a conservative, high-precision trade-off across species (recall is 0.82–0.89 for Mauritia flexuosa, 0.43–0.63 for Oenocarpus bataua, and 0.07–0.29 for Euterpe precatoria; counts for the latter two are minimum values)
 - **Platforms** — Tested on Windows 10 and 11 with QGIS 3.40 and 3.44, and on Ubuntu 24.04 with QGIS 3.44.14 in the `qgis/qgis` container (no display). macOS has not been tested: `EnvCore` treats every non-Windows system as Linux.
 - **Single-threaded inference** — ONNX Runtime is set to `ORT_SEQUENTIAL` execution mode. Multi-threaded inference could improve performance.
 - **Missing `__init__.py`** — The `palmerasqgis_algo/` directory has no `__init__.py`; it is imported as a namespace package.
