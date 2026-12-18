@@ -144,7 +144,73 @@ class EnvCore:
             [ self.venv_python, "-c", s + "; " + test_import ],
         ]
 
+    def _python_version_of(self, exe):
+        """'3.12' for a Python executable, or None when it cannot be run."""
+        import subprocess  # nosec B404 - runs a Python interpreter found on this machine
+        env = dict(os.environ)
+        for name in ("PYTHONHOME", "PYTHONPATH", "PYTHONSTARTUP",
+                     "PYTHONEXECUTABLE", "__PYVENV_LAUNCHER__"):
+            env.pop(name, None)
+        try:
+            out = subprocess.run(  # nosec B603
+                [exe, "-c", "import sys; print('%d.%d' % sys.version_info[:2])"],
+                capture_output=True, text=True, timeout=30, env=env)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return out.stdout.strip() if out.returncode == 0 else None
+
+    def find_macos_python(self):
+        """The Python that QGIS runs on macOS, or None.
+
+        QGIS for macOS carries its own Python inside the application bundle, and
+        sys.executable is the QGIS program, not that Python. The Python of the
+        system (/usr/bin/python3, version 3.9) is another version: the libraries
+        QGIS needs do not exist for it, and the GDAL of QGIS cannot be loaded in
+        it. Only a Python of the same major.minor version as QGIS is accepted.
+        """
+        want = "%d.%d" % sys.version_info[:2]
+        names = ["python" + want, "python3", "python"]
+        folders = []
+        for prefix in (sys.exec_prefix, getattr(sys, "base_exec_prefix", ""),
+                       getattr(sys, "base_prefix", ""), sys.prefix):
+            if prefix:
+                folders.append(os.path.join(prefix, "bin"))
+        exe_dir = os.path.dirname(sys.executable or "")
+        contents = os.path.dirname(exe_dir)
+        prefix = QgsApplication.prefixPath()
+        for base in (exe_dir, prefix, contents):
+            if base:
+                folders += [base, os.path.join(base, "bin")]
+        for base in (contents, prefix):
+            if base:
+                framework = os.path.join(base, "Frameworks")
+                folders += [
+                    os.path.join(base, "MacOS", "bin"),
+                    os.path.join(framework, "bin"),
+                    os.path.join(framework, "Python.framework", "Versions", want, "bin"),
+                    os.path.join(framework, "Python.framework", "Versions", "Current", "bin"),
+                    os.path.join(base, "Resources", "python", "bin"),
+                ]
+        candidates = [getattr(sys, "_base_executable", "") or ""]
+        candidates += [os.path.join(folder, name) for folder in folders for name in names]
+        # Last, a Python of the same version installed apart from QGIS.
+        candidates += [shutil.which("python" + want) or "",
+                       "/opt/homebrew/bin/python" + want, "/usr/local/bin/python" + want]
+        seen = set()
+        for exe in candidates:
+            if not exe or exe in seen:
+                continue
+            seen.add(exe)
+            if not os.path.basename(exe).lower().startswith("python"):
+                continue
+            if os.path.isfile(exe) and os.access(exe, os.X_OK):
+                if self._python_version_of(exe) == want:
+                    return exe
+        return None
+
     def find_embedded_python(self):
+        if sys.platform == "darwin":
+            return self.find_macos_python()
         if os.name != "nt":
             # Linux: QGIS uses the Python of the system, there is none embedded.
             exe = sys.executable or ""
@@ -498,6 +564,16 @@ class EnvCore:
     def dependency_stack_commands(self):
         host = self.find_embedded_python()
         s = self.dll_snippet()
+        if not host:
+            # macOS without the Python of QGIS: stop with the reason, and do not
+            # build an environment on a Python of another version.
+            want = "%d.%d" % sys.version_info[:2]
+            message = ("Python {v} not found. QGIS runs on Python {v} and the "
+                       "environment needs the same version. Looked inside the QGIS "
+                       "application ({exe}) and for python{v} on the PATH.").format(
+                           v=want, exe=sys.executable)
+            return [[shutil.which("python3") or "/usr/bin/python3", "-c",
+                     "import sys; sys.exit({!r})".format(message)]]
         return [
             # --without-pip: 'venv' no lanza ensurepip internamente, de modo que un fallo
             # al instalar pip se ve en el paso siguiente con su mensaje real en el log.
