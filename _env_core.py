@@ -255,6 +255,15 @@ class EnvCore:
                    "PYTHONEXECUTABLE", "__PYVENV_LAUNCHER__"):
             env.pop(_v, None)
         env["PYTHONNOUSERSITE"] = "1"
+        if sys.platform == "darwin":
+            # QGIS for macOS: the Python inside the application finds its standard
+            # library only through PYTHONHOME (Contents/MacOS/python is a script that
+            # sets it). The environment points to that Python directly, so without
+            # the variable it stops with "No module named 'encodings'".
+            home = getattr(sys, "base_prefix", "") or sys.prefix
+            stdlib = os.path.join(home, "lib", "python%d.%d" % sys.version_info[:2])
+            if os.path.isdir(stdlib):
+                env["PYTHONHOME"] = home
 
         # Certificados para pip
         cand_cert = os.path.join(qgis_sp, "pip", "_vendor", "certifi", "cacert.pem")
@@ -574,7 +583,22 @@ class EnvCore:
                            v=want, exe=sys.executable)
             return [[shutil.which("python3") or "/usr/bin/python3", "-c",
                      "import sys; sys.exit({!r})".format(message)]]
-        return [
+        clean = []
+        if os.name != "nt":
+            # What a failed or older attempt left behind goes first: 'venv' keeps an
+            # existing bin/python link, even one to a Python that no longer exists,
+            # and such a link also stops QGIS from uninstalling the plugin. The
+            # models, in the same folder, stay.
+            clean = [[host, "-c",
+                      "import os, shutil, sys\n"
+                      "for name in ('bin', 'lib', 'lib64', 'include', 'pyvenv.cfg'):\n"
+                      "    path = os.path.join(sys.argv[1], name)\n"
+                      "    if os.path.islink(path) or os.path.isfile(path):\n"
+                      "        os.remove(path)\n"
+                      "    elif os.path.isdir(path):\n"
+                      "        shutil.rmtree(path)\n",
+                      self.venv_path]]
+        return clean + [
             # --without-pip: 'venv' no lanza ensurepip internamente, de modo que un fallo
             # al instalar pip se ve en el paso siguiente con su mensaje real en el log.
             [host, "-m", "venv", "--without-pip", self.venv_path],
