@@ -15,7 +15,7 @@
  *                                                                         *
  *   This program is free software; you can redistribute it and/or modify  *
  *   it under the terms of the GNU General Public License as published by  *
- *   the Free Software Foundation; either version 2 of the License, or     *
+ *   the Free Software Foundation; either version 3 of the License, or     *
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
@@ -25,7 +25,7 @@
 __author__ = 'Susan Palacios, Rodolfo Cardenas, Stephano Torres, Ximena Tagle'
 __date__ = '2021-10-06'
 __copyright__ = '(C) 2021-2026 by Susan Palacios, Rodolfo Cardenas, Stephano Torres, Ximena Tagle'
-__license__ = 'GPL-2.0-or-later'
+__license__ = 'GPL-3.0-or-later'
 
 # noinspection PyPep8Naming
 def classFactory(iface):  # pylint: disable=invalid-name

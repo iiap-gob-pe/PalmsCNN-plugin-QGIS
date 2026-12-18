@@ -12,7 +12,7 @@ If you use the PalmsCNN models, please cite:
 
 ## Licence
 
-The plugin is distributed under the [GNU General Public License, version 2 or later](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/blob/main/LICENSE).
+The plugin is distributed under the [GNU General Public License, version 3 or later](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/blob/main/LICENSE).
 
 © 2025-2026 Instituto de Investigaciones de la Amazonía Peruana (IIAP).
 
