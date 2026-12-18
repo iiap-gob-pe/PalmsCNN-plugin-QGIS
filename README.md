@@ -1,7 +1,7 @@
 # 🌴 PalmsCNN: Palm Tree Detection RPAs (QGIS Plugin)
 
 [![QGIS](https://img.shields.io/badge/QGIS-3.40%2B-green.svg)](https://qgis.org)
-[![License: GPL v2+](https://img.shields.io/badge/license-GPL%20v2%2B-blue.svg)](./LICENSE)
+[![License: GPL v3+](https://img.shields.io/badge/license-GPL%20v3%2B-blue.svg)](./LICENSE)
 [![Download](https://img.shields.io/badge/download-QGIS%20Plugin%20Repository-brightgreen.svg)](https://plugins.qgis.org/plugins/deteccion_de_palmeras/)
 [![Manual](https://img.shields.io/badge/docs-user%20manual-blue.svg)](https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/)
 
@@ -107,6 +107,6 @@ Earlier work: Palacios, S. (2020). *Aguaje QGIS plugin: Tool for detecting Mauri
 
 ## 🧾 License
 
-This project is distributed under the [GNU General Public License v2.0 or later](./LICENSE).
+This project is distributed under the [GNU General Public License v3.0 or later](./LICENSE).
 
 > © 2025 Instituto de Investigaciones de la Amazonía Peruana (IIAP).
