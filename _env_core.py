@@ -8,6 +8,58 @@ _ALLOWED_URL_SCHEMES = ("https",)
 _ALLOWED_URL_HOSTS = ("github.com", "objects.githubusercontent.com")
 
 
+# macOS: gives the environment its own copy of the Python of QGIS.
+#
+# 'venv' links bin/python to the python3.x inside QGIS.app. That program is signed
+# with the hardened runtime and without the entitlement that lets it load libraries
+# signed by others, so macOS refuses every library pip installs ("code signature not
+# valid for use in process ... different Team IDs"): numpy, onnxruntime, scikit-image.
+# The copy is signed ad hoc, without the hardened runtime, and loads them. It needs
+# the Frameworks folder of QGIS as rpath, because it no longer sits next to it.
+# Arguments: the folder of the environment and the base prefix of the Python of QGIS.
+_MACOS_OWN_PYTHON = r'''
+import os, shutil, subprocess, sys
+venv, frameworks = sys.argv[1], sys.argv[2]
+bin_dir = os.path.join(venv, "bin")
+name = "python%d.%d" % sys.version_info[:2]
+own = os.path.join(bin_dir, name)
+real = os.path.realpath(os.path.join(bin_dir, "python"))
+if os.path.realpath(bin_dir) == os.path.dirname(real):
+    print("The environment already has its own Python:", real)
+    sys.exit(0)
+def is_script(path):
+    with open(path, "rb") as stream:
+        return stream.read(2) == b"#!"
+if is_script(real):
+    # Contents/MacOS/python is a script that starts the program next to it.
+    real = os.path.join(os.path.dirname(real), name)
+    if not os.path.isfile(real) or is_script(real):
+        sys.exit("Program of Python not found next to the script of QGIS: " + real)
+for link in ("python", "python3", name):
+    path = os.path.join(bin_dir, link)
+    if os.path.islink(path) or os.path.exists(path):
+        os.remove(path)
+shutil.copy2(real, own)
+os.chmod(own, 0o755)
+for link in ("python", "python3"):
+    if link != name:
+        os.symlink(name, os.path.join(bin_dir, link))
+print("Copied", real, "to", own)
+try:
+    done = subprocess.run(["install_name_tool", "-add_rpath", frameworks, own],
+                          capture_output=True, text=True)
+    print("install_name_tool:", done.returncode, (done.stdout + done.stderr).strip())
+except OSError as error:
+    # Without the command line tools of Xcode the library of Python is still found
+    # through DYLD_FALLBACK_LIBRARY_PATH, which the plugin sets.
+    print("install_name_tool not available:", error)
+done = subprocess.run(["codesign", "--force", "--sign", "-", own],
+                      capture_output=True, text=True)
+print("codesign:", done.returncode, (done.stdout + done.stderr).strip())
+sys.exit(done.returncode)
+'''
+
+
 def _safe_urlopen(url, timeout=60):
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme not in _ALLOWED_URL_SCHEMES:
@@ -264,6 +316,10 @@ class EnvCore:
             stdlib = os.path.join(home, "lib", "python%d.%d" % sys.version_info[:2])
             if os.path.isdir(stdlib):
                 env["PYTHONHOME"] = home
+                # The environment runs a copy of that Python (see _MACOS_OWN_PYTHON).
+                # Only used when a library is not found where the program says.
+                env["DYLD_FALLBACK_LIBRARY_PATH"] = os.pathsep.join(
+                    [home, os.path.join(home, "lib"), "/usr/local/lib", "/usr/lib"])
 
         # Certificados para pip
         cand_cert = os.path.join(qgis_sp, "pip", "_vendor", "certifi", "cacert.pem")
@@ -598,10 +654,15 @@ class EnvCore:
                       "    elif os.path.isdir(path):\n"
                       "        shutil.rmtree(path)\n",
                       self.venv_path]]
+        own_python = []
+        if sys.platform == "darwin":
+            own_python = [[host, "-c", _MACOS_OWN_PYTHON, self.venv_path,
+                           getattr(sys, "base_prefix", "") or sys.prefix]]
         return clean + [
             # --without-pip: 'venv' no lanza ensurepip internamente, de modo que un fallo
             # al instalar pip se ve en el paso siguiente con su mensaje real en el log.
             [host, "-m", "venv", "--without-pip", self.venv_path],
+        ] + own_python + [
             [self.venv_python, "-m", "ensurepip", "--upgrade", "--default-pip"],
             [self.venv_python, "-c",
              s + "; import ssl, sys; "

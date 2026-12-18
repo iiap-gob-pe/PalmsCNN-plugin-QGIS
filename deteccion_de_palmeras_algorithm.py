@@ -474,18 +474,13 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
 
         script_prolog = _env.dll_snippet() + "; import sys, os, json\n"
 
-        # Intento robusto: primero paquete 'palmeras_algo', luego módulo suelto 'palmeras_deteccion'
+        # One import, with no fallback: a second attempt on a module that does not
+        # exist replaced the real error (a library that cannot be loaded) with
+        # "No module named 'palmeras_deteccion'".
         script_body = (
-            "import sys, json, importlib\n"
+            "import sys, json\n"
             f"sys.path.insert(0, r'{_plugin_dir_norm}')\n"
-            "try:\n"
-            "    from palmeras_algo import palmeras_deteccion as _mod\n"
-            "except Exception:\n"
-            "    try:\n"
-            "        _mod = importlib.import_module('palmeras_deteccion')\n"
-            "    except Exception as e:\n"
-            "        import traceback; traceback.print_exc()\n"
-            "        raise\n"
+            "from palmeras_algo import palmeras_deteccion as _mod\n"
             f"_out_raster, _out_raster_clas, _mau, _eut, _oeno = _mod.apply_palmeras("
             f"r'{_in_raster}', r'{_out_raster}', "
             f"window_radius={int(WINDOW_RADIUS)}, internal_window_radius={int(_iwr)}, "
