@@ -191,8 +191,10 @@ def postprocess_mask(mask, min_region_size=30):
 # thousands of square metres. A crown larger than OVERSIZED_CROWNS typical crowns of
 # its species (about 100 m2 for Mauritia flexuosa) cannot be one palm, so those crowns,
 # and only those, are separated again: with the cuts checked one by one, and on a copy
-# of the image at SECOND_PASS_PIXEL_M when the pixel is finer than
+# of their surroundings at SECOND_PASS_PIXEL_M when the pixel is finer than
 # SECOND_PASS_BELOW_M, because on finer imagery that separation splits crowns in two.
+# Only those surroundings go through the instance model again, so the extra time
+# follows the area of the oversized crowns and not the size of the image.
 # Everything else keeps the result of the first pass.
 #
 # Measured on four 1 ha plots with a field census and on three orthomosaics with 598
@@ -237,15 +239,42 @@ def oversized_crowns(individuals, pixel_size):
     return found
 
 
+def second_pass_windows(giant, margin):
+    """Rectangles (row0, row1, col0, col1) around the oversized crowns.
+
+    Each crown gets margin pixels on every side, cut at the edge of the raster, and
+    rectangles that overlap are joined, so no part of the image is processed twice.
+    """
+    height, width = giant.shape
+    labels, _count = ndimage.label(giant, structure=EIGHT_CONNECTED, output=np.int32)
+    windows = [[max(rows.start - margin, 0), min(rows.stop + margin, height),
+                max(cols.start - margin, 0), min(cols.stop + margin, width)]
+               for rows, cols in ndimage.find_objects(labels)]
+    del labels
+    joined = True
+    while joined:
+        joined = False
+        for i in range(len(windows)):
+            for j in range(len(windows) - 1, i, -1):
+                a, b = windows[i], windows[j]
+                if a[0] < b[1] and b[0] < a[1] and a[2] < b[3] and b[2] < a[3]:
+                    windows[i] = [min(a[0], b[0]), max(a[1], b[1]),
+                                  min(a[2], b[2]), max(a[3], b[3])]
+                    del windows[j]
+                    joined = True
+    return [tuple(window) for window in windows]
+
+
 def refine_oversized(image_path, mask_path, result_path, output_folder, model_path,
                      window_radius, internal_window_radius, crown_dilation,
                      crown_separation, fill_holes):
     """Separate again the oversized crowns of result_path, which is rewritten.
 
+    Only the surroundings of those crowns go through the instance model again.
     Returns the crowns per species after the second pass, or None when the first pass
     left no oversized crown and nothing was done.
     """
-    gt, bounds, width, height = raster_grid(image_path)
+    gt, _bounds, width, height = raster_grid(image_path)
     pixel = abs(gt[1])
     if pixel < apply_model_dwt.MIN_PIXEL_SIZE_M or gt[2] or gt[4] or gt[5] >= 0:
         return None
@@ -256,59 +285,83 @@ def refine_oversized(image_path, mask_path, result_path, output_folder, model_pa
     if giant is None:
         return None
 
-    folder = os.path.join(output_folder, 'second_pass')
-    os.makedirs(folder, exist_ok=True)
-    image, mask = image_path, mask_path
-    new_width = int(round(width * pixel / SECOND_PASS_PIXEL_M))
-    new_height = int(round(height * abs(gt[5]) / SECOND_PASS_PIXEL_M))
-    if pixel < SECOND_PASS_BELOW_M and min(new_width, new_height) >= SECOND_PASS_MIN_SIDE_PX:
-        image = os.path.join(folder, 'image.tif')
-        mask = os.path.join(folder, 'coverage.tif')
-        options = ['COMPRESS=LZW', 'BIGTIFF=IF_SAFER']
-        gdal.Warp(image, image_path, outputBounds=bounds, width=new_width,
-                  height=new_height, resampleAlg='average', creationOptions=options)
-        gdal.Warp(mask, mask_path, outputBounds=bounds, width=new_width,
-                  height=new_height, resampleAlg='mode', creationOptions=options)
-        print("Second pass on a copy at {:.1f} cm ({} x {} px): the pixel, {:.2f} cm, is "
-              "finer than {:.1f} cm".format(SECOND_PASS_PIXEL_M * 100, new_width,
-                                            new_height, pixel * 100,
-                                            SECOND_PASS_BELOW_M * 100))
-    else:
-        print("Second pass at the resolution of the image")
-
-    name, _mau, _eut, _oeno = apply_model_dwt.apply_instance_onnx(
-        [image], [mask], [], folder, model_path, window_radius,
-        internal_window_radius, make_tif=True, make_png=False,
-        crown_dilation=crown_dilation, crown_separation=crown_separation,
-        fill_holes=fill_holes, piecewise=True)
-    # Nearest neighbour keeps the crown codes and the gaps between crowns.
-    warped = gdal.Warp('', os.path.join(folder, name), format='MEM', outputBounds=bounds,
-                       width=width, height=height, resampleAlg='near')
-    second = warped.GetRasterBand(1).ReadAsArray()
-    warped = None
+    # Half a window of the instance model around each crown: the model sees the
+    # neighbouring crowns, and the border it leaves unprocessed stays outside.
+    coarse = pixel < SECOND_PASS_BELOW_M
+    scale = SECOND_PASS_PIXEL_M / pixel if coarse else 1.0
+    windows = second_pass_windows(giant, int(np.ceil(window_radius * scale)))
+    area = sum((r1 - r0) * (c1 - c0) for r0, r1, c0, c1 in windows)
+    print("Second pass on {} area(s), {:.0f} % of the image".format(
+        len(windows), 100.0 * area / (width * height)))
 
     # The oversized crowns go out and the crowns of the second pass that lie mostly
     # inside them come in, whole. One pixel is left free around the crowns that stay,
     # so that a crown that comes in does not merge with a neighbour.
     first[giant] = 0
-    free = ~ndimage.binary_dilation(first > 0, structure=EIGHT_CONNECTED)
+    folder = os.path.join(output_folder, 'second_pass')
+    options = ['COMPRESS=LZW', 'BIGTIFF=IF_SAFER']
+    for number, (r0, r1, c0, c1) in enumerate(windows):
+        part = os.path.join(folder, str(number))
+        os.makedirs(part, exist_ok=True)
+        image = os.path.join(part, 'image.tif')
+        mask = os.path.join(part, 'coverage.tif')
+        rows, cols = r1 - r0, c1 - c0
+        bounds = (gt[0] + c0 * gt[1], gt[3] + r1 * gt[5],
+                  gt[0] + c1 * gt[1], gt[3] + r0 * gt[5])
+        new_width, new_height = int(round(cols / scale)), int(round(rows / scale))
+        if coarse and min(new_width, new_height) >= SECOND_PASS_MIN_SIDE_PX:
+            gdal.Warp(image, image_path, outputBounds=bounds, width=new_width,
+                      height=new_height, resampleAlg='average', creationOptions=options)
+            gdal.Warp(mask, mask_path, outputBounds=bounds, width=new_width,
+                      height=new_height, resampleAlg='mode', creationOptions=options)
+            print("Area {}: {} x {} px at {:.1f} cm, because the pixel, {:.2f} cm, is "
+                  "finer than {:.1f} cm".format(number + 1, new_width, new_height,
+                                                SECOND_PASS_PIXEL_M * 100, pixel * 100,
+                                                SECOND_PASS_BELOW_M * 100))
+        else:
+            window = [c0, r0, cols, rows]
+            gdal.Translate(image, image_path, srcWin=window, creationOptions=options)
+            gdal.Translate(mask, mask_path, srcWin=window, creationOptions=options)
+            print("Area {}: {} x {} px at the resolution of the image".format(
+                number + 1, cols, rows))
+
+        name, _mau, _eut, _oeno = apply_model_dwt.apply_instance_onnx(
+            [image], [mask], [], part, model_path, window_radius,
+            internal_window_radius, make_tif=True, make_png=False,
+            crown_dilation=crown_dilation, crown_separation=crown_separation,
+            fill_holes=fill_holes, piecewise=True)
+        # Nearest neighbour keeps the crown codes and the gaps between crowns.
+        warped = gdal.Warp('', os.path.join(part, name), format='MEM',
+                           outputBounds=bounds, width=cols, height=rows,
+                           resampleAlg='near')
+        second = warped.GetRasterBand(1).ReadAsArray()
+        warped = None
+
+        target = first[r0:r1, c0:c1]
+        inside_giant = giant[r0:r1, c0:c1]
+        free = ~ndimage.binary_dilation(target > 0, structure=EIGHT_CONNECTED)
+        for code in apply_model_dwt.CLASS_TO_CITYSCAPES.values():
+            labels, count = ndimage.label(second == code, structure=EIGHT_CONNECTED,
+                                          output=np.int32)
+            if count:
+                sizes = np.bincount(labels.ravel(), minlength=count + 1)
+                inside = np.bincount(labels[inside_giant], minlength=count + 1)
+                keep = inside > SECOND_PASS_MOSTLY_INSIDE * sizes
+                keep[0] = False
+                target[keep[labels] & free] = code
+            del labels
+        del second, free
+        shutil.rmtree(part, ignore_errors=True)
+    del giant
+
     counts = {}
     for sem_class, code in apply_model_dwt.CLASS_TO_CITYSCAPES.items():
-        labels, count = ndimage.label(second == code, structure=EIGHT_CONNECTED,
-                                      output=np.int32)
-        if count:
-            sizes = np.bincount(labels.ravel(), minlength=count + 1)
-            inside = np.bincount(labels[giant], minlength=count + 1)
-            keep = inside > SECOND_PASS_MOSTLY_INSIDE * sizes
-            keep[0] = False
-            first[keep[labels] & free] = code
-        del labels
         crowns = morphology.remove_small_objects(
             first == code, min_size=apply_model_dwt.min_crown_size(sem_class, pixel),
             connectivity=2)
         first[(first == code) & ~crowns] = 0
         counts[sem_class] = int(ndimage.label(crowns, structure=EIGHT_CONNECTED)[1])
-    del second, giant, free
+        del crowns
 
     reference = gdal.Open(image_path, gdal.GA_ReadOnly)
     apply_model_dwt.save_tiff_mask_final(first, result_path, reference)
