@@ -18,11 +18,11 @@ Los tres ejemplos se ejecutaron de la misma manera:
 
 | Parámetro | Valor |
 |---|---|
-| Input raster | `orthomosaic.tif` de la carpeta |
-| Window radius | 256 (valor predeterminado) |
-| Internal window radius | 192 (valor predeterminado) |
-| Optimise memory use | desactivado (valor predeterminado) |
-| Output folder | una carpeta vacía |
+| Ráster de entrada | `orthomosaic.tif` de la carpeta |
+| Radio de ventana | 256 (valor predeterminado) |
+| Radio interno de ventana | 192 (valor predeterminado) |
+| Optimizar el uso de memoria | desactivado (valor predeterminado) |
+| Carpeta de salida | una carpeta vacía |
 
 ## Loreto { #loreto }
 

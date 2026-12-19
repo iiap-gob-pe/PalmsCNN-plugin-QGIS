@@ -12,52 +12,52 @@ Abra **Plugins > Manage and Install Plugins > Installed** y marque el complement
 
 ## Instalación del entorno { #installing-the-environment }
 
-**"Could not create the environment. Check the log above."**
+**"No se pudo crear el entorno. Revise el registro de arriba."**
 Lea las últimas líneas del registro en el diálogo de dependencias. Las causas habituales:
 
 | Qué muestra el registro | Causa | Qué hacer |
 |---|---|---|
-| Errores de conexión, de tiempo de espera o de SSL durante la instalación o la descarga | No hay acceso a Internet, o un proxy o cortafuegos bloquea `pypi.org` o `github.com` | Conéctese a una red abierta y haga clic nuevamente en **Prepare environment**. En una red institucional, solicite que se permitan esos dos sitios |
+| Errores de conexión, de tiempo de espera o de SSL durante la instalación o la descarga | No hay acceso a Internet, o un proxy o cortafuegos bloquea `pypi.org` o `github.com` | Conéctese a una red abierta y haga clic nuevamente en **Preparar entorno**. En una red institucional, solicite que se permitan esos dos sitios |
 | `Permission denied` o `Access is denied` | No se puede escribir en la carpeta del complemento, o un antivirus bloquea los archivos nuevos | Verifique que su usuario pueda escribir en la carpeta del perfil de QGIS; cierre las demás ventanas de QGIS; inténtelo de nuevo |
-| `[could not start: ...python.exe]` | No se encontró el Python de QGIS | Reinstale QGIS con el instalador oficial |
-| `No module named ensurepip` (Linux) | Debian y Ubuntu distribuyen esa parte de Python como un paquete aparte | `sudo apt install python3-venv` y luego **Prepare environment** nuevamente |
+| `[no se pudo iniciar: ...python.exe]` | No se encontró el Python de QGIS | Reinstale QGIS con el instalador oficial |
+| `No module named ensurepip` (Linux) | Debian y Ubuntu distribuyen esa parte de Python como un paquete aparte | `sudo apt install python3-venv` y luego **Preparar entorno** nuevamente |
 | `No matching distribution found` | El Python de este QGIS no tiene un paquete precompilado para alguna biblioteca | Use una de las [versiones de QGIS probadas](installation.md#requirements) |
 
-Después de corregir la causa, haga clic nuevamente en **Prepare environment** para terminar un entorno incompleto.
+Después de corregir la causa, haga clic nuevamente en **Preparar entorno** para terminar un entorno incompleto.
 
-**"Environment detected, but the models are missing."**
-La descarga de los modelos no terminó. Haga clic en **Prepare environment**: solo se repite el paso de los modelos.
+**"Entorno detectado, pero faltan los modelos."**
+La descarga de los modelos no terminó. Haga clic en **Preparar entorno**: solo se repite el paso de los modelos.
 
 **Un modelo no pasa la verificación.**
-El archivo descargado no coincide con su SHA-256 publicado, por lo general porque la descarga se interrumpió. Haga clic nuevamente en **Prepare environment**. Si sigue fallando, elimine los archivos `.onnx` de la carpeta `trained_models` del complemento e inténtelo una vez más.
+El archivo descargado no coincide con su SHA-256 publicado, por lo general porque la descarga se interrumpió. Haga clic nuevamente en **Preparar entorno**. Si sigue fallando, elimine los archivos `.onnx` de la carpeta `trained_models` del complemento e inténtelo una vez más.
 
-**"The environment has numpy X but this QGIS build ships numpy Y."**
-QGIS se actualizó a una compilación con otra versión mayor de NumPy, y su GDAL no puede cargarse desde el entorno anterior. Haga clic en **Prepare environment**: las bibliotecas se reinstalan con la versión correspondiente.
+**"El entorno tiene numpy X pero esta versión de QGIS trae numpy Y."**
+QGIS se actualizó a una compilación con otra versión mayor de NumPy, y su GDAL no puede cargarse desde el entorno anterior. Haga clic en **Preparar entorno**: las bibliotecas se reinstalan con la versión correspondiente.
 
 **El diálogo de dependencias aparece de nuevo después de actualizar el complemento.**
 Es lo esperado. La actualización reemplaza la carpeta del complemento, que contiene el entorno. Prepárelo de nuevo.
 
 ## Inicio de una ejecución { #starting-a-run }
 
-**"The isolated environment is not ready" o "The ONNX models are missing".**
-La ejecución se inició desde la Processing Toolbox antes de que existiera el entorno. Haga clic en el ícono de palmera de la barra de herramientas y luego en **Prepare environment**.
+**"El entorno aislado no está listo" o "Faltan los modelos ONNX".**
+La ejecución se inició desde la Processing Toolbox antes de que existiera el entorno. Haga clic en el ícono de palmera de la barra de herramientas y luego en **Preparar entorno**.
 
-**"The input raster has no coordinate reference system."**
+**"El ráster de entrada no tiene sistema de referencia de coordenadas."**
 Asigne la zona UTM del vuelo con **Raster > Projections > Assign Projection** y ejecute de nuevo.
 
-**"The input raster is in a geographic CRS (EPSG:4326), in degrees."**
+**"El ráster de entrada está en un SRC geográfico (EPSG:4326), en grados."**
 Reproyecte el ortomosaico a la zona UTM del vuelo con **Raster > Projections > Warp (Reproject)** y ejecute sobre el resultado. El complemento no reproyecta, porque las áreas y las coordenadas requieren metros.
 
-**"The input raster CRS does not use metres."**
+**"El SRC del ráster de entrada (...) no usa metros."**
 Lo mismo: reproyecte a la zona UTM del vuelo.
 
-**"The input raster has N band(s); an RGB orthomosaic (3 bands) is needed."**
+**"El ráster de entrada tiene N banda(s); se necesita un ortomosaico RGB (3 bandas)."**
 El ráster es de una sola banda o una imagen con paleta. Exporte el ortomosaico como RGB desde el software de fotogrametría.
 
-**"Choose an output folder."**
-Defina en **Output folder** una carpeta en la que pueda escribir.
+**"Elija una carpeta de salida."**
+Defina en **Carpeta de salida** una carpeta en la que pueda escribir.
 
-**"No window fits in a W x H px raster with a window radius of R px."**
+**"Ninguna ventana cabe en un ráster de WxH px con un radio de ventana de R px."**
 El ráster es más pequeño que una ventana (512 px con los valores predeterminados). Use un ráster más grande.
 
 ## Advertencias en el registro { #warnings-in-the-log }
@@ -66,17 +66,17 @@ Una advertencia no detiene la ejecución.
 
 | Advertencia | Significado | Qué hacer |
 |---|---|---|
-| *Pixel size is X cm, outside the supported 1-5 cm range* | Los modelos se entrenaron a unos 4 cm | Remuestree el ortomosaico a unos 4 cm para obtener resultados confiables |
-| *The CRS is projected in metres but is not UTM* | Las áreas son válidas; los campos `UTM(ESTE)` y `UTM(NORTE)` contienen coordenadas en ese SRC | Nada, si ese es el SRC que desea |
-| *That accumulator needs X GB...* o *Each inference will move a X MB batch...* | La ejecución puede necesitar más memoria de la que tiene la computadora | Marque **Optimise memory use** |
-| *N windows: X times as many as the defaults would produce* | Los parámetros de ventana hacen más lenta la ejecución | Vuelva a los valores predeterminados (256 y 192) |
-| *Window radius is X px instead of the 256 px the model was trained with* | El modelo puede rechazar ese tamaño de ventana | Vuelva a 256 |
-| *Crown polygons differ from the model count* | Algunas copas se fusionaron o se descartaron al vectorizar. El reporte usa los polígonos | Nada; el reporte, la tabla y las capas coinciden |
+| *El tamaño de píxel es de X cm, fuera del rango admitido de 1-5 cm* | Los modelos se entrenaron a unos 4 cm | Remuestree el ortomosaico a unos 4 cm para obtener resultados confiables |
+| *El SRC (...) está proyectado en metros pero no es UTM* | Las áreas son válidas; los campos `UTM(ESTE)` y `UTM(NORTE)` contienen coordenadas en ese SRC | Nada, si ese es el SRC que desea |
+| *Ese acumulador necesita X GB...* o *Cada inferencia moverá un lote de X MB...* | La ejecución puede necesitar más memoria de la que tiene la computadora | Marque **Optimizar el uso de memoria** |
+| *N ventanas: X veces las que producirían los valores por defecto* | Los parámetros de ventana hacen más lenta la ejecución | Vuelva a los valores predeterminados (256 y 192) |
+| *El radio de ventana es de X px en lugar de los 256 px con los que se entrenó el modelo* | El modelo puede rechazar ese tamaño de ventana | Vuelva a 256 |
+| *Los polígonos de copas (...) difieren del conteo del modelo* | Algunas copas se fusionaron o se descartaron al vectorizar. El reporte usa los polígonos | Nada; el reporte, la tabla y las capas coinciden |
 
 ## Durante o después de una ejecución { #during-or-after-a-run }
 
-**QGIS se queda sin memoria, o la ejecución se detiene con "The models failed in the isolated environment" y un `MemoryError`.**
-Marque **Optimise memory use** en los parámetros avanzados. El resultado es el mismo. Cierre otros programas, o procese el ortomosaico por teselas.
+**QGIS se queda sin memoria, o la ejecución se detiene con "Los modelos fallaron en el entorno aislado" y un `MemoryError`.**
+Marque **Optimizar el uso de memoria** en los parámetros avanzados. El resultado es el mismo. Cierre otros programas, o procese el ortomosaico por teselas.
 
 **La ejecución es lenta.**
 El tiempo aumenta con el área. Los modelos se ejecutan en la CPU y no se usa una GPU. El registro muestra el número de ventanas antes de que los modelos comiencen. Recorte el ortomosaico al área de interés y mantenga los parámetros de ventana predeterminados.

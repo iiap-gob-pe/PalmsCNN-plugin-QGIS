@@ -119,7 +119,7 @@ Clase principal del complemento, que se encarga de:
 **Función:** `ensure_dependencies(iface) -> bool`
 - Devuelve `True` de inmediato si el venv ya existe.
 - En caso contrario, muestra el `DependenciesDialog` de forma modal.
-- El diálogo presenta un botón "Prepare environment" que ejecuta `EnvCore.dependency_stack_commands()` y, a continuación, `EnvCore.ensure_models()`.
+- El diálogo presenta un botón "Preparar entorno" que ejecuta `EnvCore.dependency_stack_commands()` y, a continuación, `EnvCore.ensure_models()`.
 - Los registros de la instalación se muestran en tiempo real mediante `QPlainTextEdit`.
 
 #### `_env_core.py` { #_env_corepy }
@@ -301,7 +301,7 @@ Procesa el **ráster de clasificación** (valores de píxel 1/2/3):
 ## Flujo de ejecución { #execution-flow }
 
 ```
-El usuario hace clic en el botón "Deteccion de Palmeras"
+El usuario hace clic en el botón "Detección de palmeras"
     │
     ▼
 deteccion_de_palmeras.run()
@@ -309,10 +309,10 @@ deteccion_de_palmeras.run()
     ├── palmeras_dependency.ensure_dependencies()
     │   ├── ¿existe el venv? → return True
     │   └── ¿falta el venv? → mostrar DependenciesDialog (modal)
-    │       ├── Botón "Prepare environment"
+    │       ├── Botón "Preparar entorno"
     │       │   ├── EnvCore.dependency_stack_commands() → _SeqRunner
     │       │   └── EnvCore.ensure_models() → descarga + verificación SHA-256
-    │       └── Botón "Close" → return ok_when_closed
+    │       └── Botón "Cerrar" → return ok_when_closed
     │
     ▼
 processing.execAlgorithmDialog("Palmeras:Detección de Palmeras")
@@ -477,7 +477,7 @@ Para agregar una nueva versión de un modelo:
 ## Limitaciones conocidas { #known-limitations }
 
 - **Soporte de GPU** — ONNX Runtime está configurado solo con `CPUExecutionProvider`. La aceleración por GPU **requeriría instalar** `onnxruntime-gpu` y CUDA.
-- **Uso de memoria** — Por defecto, la segmentación semántica mantiene en memoria el ráster normalizado (alrededor de 1.3 GB para 6500 x 6500 px). "Optimise memory use" lo procesa, en cambio, por franjas.
+- **Uso de memoria** — Por defecto, la segmentación semántica mantiene en memoria el ráster normalizado (alrededor de 1.3 GB para 6500 x 6500 px). "Optimizar el uso de memoria" lo procesa, en cambio, por franjas.
 - **Resolución** — La resolución de entrada admitida es de 1-5 cm/píxel; los modelos se entrenaron con mosaicos dentro de ese rango. Fuera de ese rango, la ejecución emite una advertencia.
 - **SRC** — Las áreas y las coordenadas de los centroides se calculan en las unidades del SRC del ráster, sin reproyección. El algoritmo rechaza los rásteres sin SRC, con un SRC geográfico o con un SRC que no esté en metros.
 - **Posprocesamiento basado en píxeles** — El tamaño mínimo de copa y la separación entre copas se definen en metros y se convierten con el tamaño de píxel. Los núcleos de erosión por especie (`EROSION`) y `CORE_EROSION_PX` siguen en píxeles y se ajustaron a unos 4.5 cm/píxel.

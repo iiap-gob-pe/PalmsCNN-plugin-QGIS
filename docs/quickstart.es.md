@@ -22,8 +22,8 @@ Haga clic en el ícono de palmera de la barra de herramientas, o abra **Processi
 
 ## 4. Definir los parámetros { #4-set-the-parameters }
 
-1. **Input raster:** elija `orthomosaic`.
-2. **Output folder:** haga clic en **…** y elija una carpeta vacía. Todas las salidas se escriben allí.
+1. **Ráster de entrada:** elija `orthomosaic`.
+2. **Carpeta de salida:** haga clic en **…** y elija una carpeta vacía. Todas las salidas se escriben allí.
 3. Deje los demás parámetros como están.
 
 ## 5. Ejecutar { #5-run }
@@ -31,11 +31,11 @@ Haga clic en el ícono de palmera de la barra de herramientas, o abra **Processi
 Haga clic en **Run**. La pestaña **Log** muestra el avance de cada etapa y, al final, el resumen:
 
 ```text
-PALM DETECTION RESULTS
-Mauritia flexuosa: 22 individuals, area: 0.09 ha
-Euterpe precatoria: 2 individuals, area: 0.00 ha
-Oenocarpus bataua: 6 individuals, area: 0.01 ha
-TOTAL DETECTED: 30 palms
+RESULTADOS DE LA DETECCIÓN DE PALMERAS
+Mauritia flexuosa: 22 individuos, área: 0.09 ha
+Euterpe precatoria: 2 individuos, área: 0.00 ha
+Oenocarpus bataua: 6 individuos, área: 0.01 ha
+TOTAL DETECTADO: 30 palmeras
 ```
 
 Una instalación correcta informa **22 *Mauritia flexuosa*, 2 *Euterpe precatoria* y 6 *Oenocarpus bataua***. El recorte está almacenado como un GeoTIFF con compresión JPEG, que otra compilación de GDAL puede decodificar con pequeñas diferencias, por lo que una copa más o una menos en una especie sigue siendo un resultado correcto.

@@ -30,7 +30,7 @@ Two convolutional neural networks in ONNX format run one after the other on the 
 ## 🚀 Quick start
 
 1. In QGIS 3.40 or later: `Plugins → Manage and Install Plugins`, search for **PalmsCNN** and install it.
-2. Click the palm icon in the toolbar. The first time, click **Prepare environment**: it installs the libraries in an isolated environment and downloads the two models. This needs Internet access, once.
+2. Click the palm icon in the toolbar. The first time, click **Preparar entorno** (*Prepare environment*): it installs the libraries in an isolated environment and downloads the two models. This needs Internet access, once.
 3. Choose an RGB orthomosaic (projected CRS in metres, 1 to 5 cm/pixel) and an output folder, and click **Run**.
 
 To try it without your own imagery, use [`example/loreto/orthomosaic.tif`](example/). A correct installation reports **22 *Mauritia flexuosa*, 2 *Euterpe precatoria* and 6 *Oenocarpus bataua***.

@@ -119,7 +119,7 @@ Main plugin class that handles:
 **Function:** `ensure_dependencies(iface) -> bool`
 - Returns `True` immediately if the venv already exists.
 - Otherwise, shows the `DependenciesDialog` modally.
-- The dialog displays a "Prepare environment" button that triggers `EnvCore.dependency_stack_commands()` followed by `EnvCore.ensure_models()`.
+- The dialog displays a "Preparar entorno" (*Prepare environment*) button that triggers `EnvCore.dependency_stack_commands()` followed by `EnvCore.ensure_models()`.
 - Installation logs are displayed in real-time via `QPlainTextEdit`.
 
 #### `_env_core.py`
@@ -301,7 +301,7 @@ Processes the **classification raster** (pixel values 1/2/3):
 ## Execution Flow
 
 ```
-User clicks "Deteccion de Palmeras" button
+User clicks "Detección de palmeras" (Palm detection) button
     │
     ▼
 deteccion_de_palmeras.run()
@@ -309,10 +309,10 @@ deteccion_de_palmeras.run()
     ├── palmeras_dependency.ensure_dependencies()
     │   ├── venv exists? → return True
     │   └── venv missing? → show DependenciesDialog (modal)
-    │       ├── "Prepare environment" button
+    │       ├── "Preparar entorno" button
     │       │   ├── EnvCore.dependency_stack_commands() → _SeqRunner
     │       │   └── EnvCore.ensure_models() → download + SHA-256 verify
-    │       └── "Close" button → return ok_when_closed
+    │       └── "Cerrar" (Close) button → return ok_when_closed
     │
     ▼
 processing.execAlgorithmDialog("Palmeras:Detección de Palmeras")
@@ -477,7 +477,7 @@ To add a new model version:
 ## Known Limitations
 
 - **GPU support** — ONNX Runtime is configured with `CPUExecutionProvider` only. GPU acceleration would **require installing** `onnxruntime-gpu` and CUDA.
-- **Memory usage** — By default the semantic segmentation holds the normalised raster in memory (about 1.3 GB for 6500 x 6500 px). "Optimise memory use" processes it in strips instead.
+- **Memory usage** — By default the semantic segmentation holds the normalised raster in memory (about 1.3 GB for 6500 x 6500 px). "Optimizar el uso de memoria" (*Optimise memory use*) processes it in strips instead.
 - **Resolution** — Supported input resolution is 1-5 cm/pixel; the models were trained at using mosaics within that range. Outside that range the run warns.
 - **CRS** — Areas and centroid coordinates are computed in the units of the raster CRS, without reprojection. The algorithm rejects rasters with no CRS, a geographic CRS or a CRS not in metres.
 - **Pixel-based post-processing** — Minimum crown size and crown spacing are defined in meters and converted with the pixel size. The species erosion kernels (`EROSION`) and `CORE_EROSION_PX` are still in pixels and were tuned at about 4.5 cm/pixel.

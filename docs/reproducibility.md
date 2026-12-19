@@ -41,7 +41,7 @@ cd <plugin_dir>
 "C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat" -m unittest discover -s test -t . -v
 ```
 
-The environment and the models are looked for in `trained_models/` of that folder, where **Prepare environment** creates them. From a source checkout, use the ones of an installed copy of the plugin:
+The environment and the models are looked for in `trained_models/` of that folder, where **Preparar entorno** (*Prepare environment*) creates them. From a source checkout, use the ones of an installed copy of the plugin:
 
 ```bat
 set PALMS_ENV_DIR=<installed_plugin_dir>\trained_models
@@ -60,7 +60,7 @@ set PALMS_ENV_DIR=<installed_plugin_dir>\trained_models
 
 It prints the log of the run and, at the end, the counts, the areas and the paths of the outputs as JSON. `--low-memory` processes the raster in strips.
 
-`scripts/prepare_env.py` does from the command line what the **Prepare environment** button does: it creates the isolated environment, installs the pinned libraries, and downloads and verifies the models.
+`scripts/prepare_env.py` does from the command line what the **Preparar entorno** button does: it creates the isolated environment, installs the pinned libraries, and downloads and verifies the models.
 
 ## Docker container
 

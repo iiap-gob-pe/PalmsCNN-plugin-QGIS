@@ -22,8 +22,8 @@ Click the palm icon in the toolbar, or open **Processing > Toolbox** and double-
 
 ## 4. Set the parameters
 
-1. **Input raster:** choose `orthomosaic`.
-2. **Output folder:** click **…** and choose an empty folder. Every output is written there.
+1. **Ráster de entrada** (*Input raster*): choose `orthomosaic`.
+2. **Carpeta de salida** (*Output folder*): click **…** and choose an empty folder. Every output is written there.
 3. Leave the other parameters as they are.
 
 ## 5. Run
@@ -31,11 +31,11 @@ Click the palm icon in the toolbar, or open **Processing > Toolbox** and double-
 Click **Run**. The **Log** tab shows the progress of each stage and, at the end, the summary:
 
 ```text
-PALM DETECTION RESULTS
-Mauritia flexuosa: 22 individuals, area: 0.09 ha
-Euterpe precatoria: 2 individuals, area: 0.00 ha
-Oenocarpus bataua: 6 individuals, area: 0.01 ha
-TOTAL DETECTED: 30 palms
+RESULTADOS DE LA DETECCIÓN DE PALMERAS
+Mauritia flexuosa: 22 individuos, área: 0.09 ha
+Euterpe precatoria: 2 individuos, área: 0.00 ha
+Oenocarpus bataua: 6 individuos, área: 0.01 ha
+TOTAL DETECTADO: 30 palmeras
 ```
 
 A correct installation reports **22 *Mauritia flexuosa*, 2 *Euterpe precatoria* and 6 *Oenocarpus bataua***. The crop is stored as a JPEG-compressed GeoTIFF, which another GDAL build can decode with small differences, so one crown more or less in a species is still a correct result.
