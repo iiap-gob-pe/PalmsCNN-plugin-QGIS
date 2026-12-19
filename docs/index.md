@@ -4,7 +4,7 @@
 [![QGIS 3.40 or later](https://img.shields.io/badge/QGIS-3.40%2B-green.svg)](https://qgis.org)
 [![Licence: GPL v3 or later](https://img.shields.io/badge/license-GPL%20v3%2B-blue.svg)](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/blob/main/LICENSE)
 [![Download from the QGIS Plugin Repository](https://img.shields.io/badge/download-QGIS%20Plugin%20Repository-brightgreen.svg)](https://plugins.qgis.org/plugins/deteccion_de_palmeras/)
-[![Tested on Windows and Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-informational.svg)](installation.md#requirements)
+[![Tested on Windows, Linux and macOS](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-informational.svg)](installation.md#requirements)
 [![Source code on GitHub](https://img.shields.io/badge/source-GitHub-lightgrey.svg)](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS)
 [![Models: Nature Communications](https://img.shields.io/badge/models-10.1038%2Fs41467--025--58358--5-orange.svg)](https://doi.org/10.1038/s41467-025-58358-5)
 

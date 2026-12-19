@@ -27,4 +27,4 @@ Treat the counts of *O. bataua* and *E. precatoria* as **minimum values**, and c
 - **Edges.** The outer 64 px of the raster stay empty, and a crown cut by the edge is kept with its visible part only. Leave a margin around the area you need.
 - **Imagery.** The plugin was validated on orthomosaics of the Peruvian Amazon. Other regions, and palm species other than these three, are untested.
 - **Versions.** Versions 1.0.1 to 1.1.0 preprocessed the imagery differently from the validated version and detected fewer *O. bataua* and *E. precatoria*. Use 1.2.0 or later.
-- **Platforms.** Tested on Windows and on Linux (Ubuntu 24.04, in a container without a display). macOS has not been tested.
+- **Platforms.** Tested on Windows, on Linux (Ubuntu 24.04, in a container without a display) and on macOS 26.6 (Apple Silicon, QGIS 3.44.16). Macs with an Intel processor have not been tested.

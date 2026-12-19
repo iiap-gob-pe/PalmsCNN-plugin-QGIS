@@ -8,14 +8,14 @@ Installing takes two steps: the plugin itself, and then, once, the libraries and
 |---|---|---|
 | QGIS | 3.40 | 3.40.0, 3.40.11 LTR, 3.44.14 LTR |
 | Python | 3.12 (comes with QGIS) | 3.12.11, 3.12.14 |
-| Operating system | Windows 64-bit, or Linux x86-64 | Windows 11 Home (build 26200), Windows 10 Pro (build 19045), Ubuntu 24.04 LTS |
+| Operating system | Windows 64-bit, Linux x86-64, or macOS on Apple Silicon | Windows 11 Home (build 26200), Windows 10 Pro (build 19045), Ubuntu 24.04 LTS, macOS 26.6 |
 | Hardware | Any x86-64 CPU; no GPU needed | Intel Core i9-13980HX with 16 GB RAM; Intel Xeon E5-1620 v4 with 128 GB RAM |
 | Internet | Once, to install the libraries and download the models | |
 
 - **Memory** depends on the size of the orthomosaic. For a large one, tick *Optimise memory use* (see [parameters](usage.md#parameters)).
 - **GPU:** inference uses the CPU provider of ONNX Runtime. A GPU, if present, is not used.
 - **Linux:** tested on Ubuntu 24.04 with QGIS 3.44.14 from the official `qgis/qgis` container image, without a display: the environment is created, the tests pass and the example gives the same counts and areas as on Windows. On Debian and Ubuntu, install the `python3-venv` package first (`sudo apt install python3-venv`); the isolated environment needs it. See [Docker container](reproducibility.md#docker-container).
-- **macOS:** not tested.
+- **macOS:** tested on macOS 26.6 (Apple Silicon, M5) with QGIS 3.44.16: installed from the ZIP, the environment is created in about a minute and the example gives the same counts as on Windows. The test machine had the Xcode command line tools, which the plugin uses when it prepares the environment; install them with `xcode-select --install` if **Prepare environment** reports that `install_name_tool` is not available and the run then fails. Macs with an Intel processor have not been tested.
 
 ## 1. Install the plugin
 
