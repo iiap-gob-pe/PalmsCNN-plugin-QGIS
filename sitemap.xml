@@ -1,43 +1,143 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
     <url>
-         <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/"/>
     </url>
     <url>
-         <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/about/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/about/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/about/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/about/"/>
     </url>
     <url>
-         <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/developers/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/developers/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/developers/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/developers/"/>
     </url>
     <url>
-         <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/examples/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/examples/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/examples/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/examples/"/>
     </url>
     <url>
-         <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/installation/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/installation/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/installation/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/installation/"/>
     </url>
     <url>
-         <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/limitations/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/limitations/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/limitations/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/limitations/"/>
     </url>
     <url>
-         <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/quickstart/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/quickstart/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/quickstart/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/quickstart/"/>
     </url>
     <url>
-         <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/reproducibility/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/reproducibility/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/reproducibility/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/reproducibility/"/>
     </url>
     <url>
-         <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/troubleshooting/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/troubleshooting/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/troubleshooting/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/troubleshooting/"/>
     </url>
     <url>
-         <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/usage/</loc>
-         <lastmod>2026-12-19</lastmod>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/usage/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/usage/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/usage/"/>
+    </url>
+    <url>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/"/>
+    </url>
+    <url>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/about/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/about/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/about/"/>
+    </url>
+    <url>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/developers/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/developers/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/developers/"/>
+    </url>
+    <url>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/examples/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/examples/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/examples/"/>
+    </url>
+    <url>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/installation/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/installation/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/installation/"/>
+    </url>
+    <url>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/limitations/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/limitations/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/limitations/"/>
+    </url>
+    <url>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/quickstart/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/quickstart/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/quickstart/"/>
+    </url>
+    <url>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/reproducibility/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/reproducibility/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/reproducibility/"/>
+    </url>
+    <url>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/troubleshooting/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/troubleshooting/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/troubleshooting/"/>
+    </url>
+    <url>
+        <loc>https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/usage/</loc>
+        <lastmod>2026-12-19</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/es/usage/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/usage/"/>
     </url>
 </urlset>
