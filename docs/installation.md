@@ -6,10 +6,10 @@ Installing takes two steps: the plugin itself, and then, once, the libraries and
 
 | | Minimum supported | Tested |
 |---|---|---|
-| QGIS | 3.40 | 3.40.0, 3.40.11 LTR, 3.44.14 LTR |
+| QGIS | 3.40 | 3.40.0, 3.40.11 LTR, 3.44.14 LTR, 3.44.16 (macOS) |
 | Python | 3.12 (comes with QGIS) | 3.12.11, 3.12.14 |
 | Operating system | Windows 64-bit, Linux x86-64, or macOS on Apple Silicon | Windows 11 Home (build 26200), Windows 10 Pro (build 19045), Ubuntu 24.04 LTS, macOS 26.6 |
-| Hardware | Any x86-64 CPU; no GPU needed | Intel Core i9-13980HX with 16 GB RAM; Intel Xeon E5-1620 v4 with 128 GB RAM |
+| Hardware | Any x86-64 CPU or Apple Silicon; no GPU needed | Intel Core i9-13980HX with 16 GB RAM; Intel Xeon E5-1620 v4 with 128 GB RAM |
 | Internet | Once, to install the libraries and download the models | |
 
 - **Memory** depends on the size of the orthomosaic. For a large one, tick *Optimise memory use* (see [parameters](usage.md#parameters)).

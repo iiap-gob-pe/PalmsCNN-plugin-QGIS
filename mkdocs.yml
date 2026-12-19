@@ -42,3 +42,35 @@ nav:
       - Tests and reproducibility: reproducibility.md
       - Developers: developers.md
       - Citation and licence: about.md
+
+# Two languages: NAME.md is the English page and NAME.es.md its Spanish version.
+# A page without a Spanish version is shown in English.
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      reconfigure_material: true
+      fallback_to_default: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: es
+          name: Español
+          build: true
+          site_description: Manual de usuario del complemento PalmsCNN para QGIS, que detecta palmeras amazónicas en ortomosaicos de RPA.
+          nav_translations:
+            Home: Inicio
+            Getting started: Primeros pasos
+            Installation: Instalación
+            Quick start: Inicio rápido
+            User guide: Guía de uso
+            Input, parameters and outputs: Entrada, parámetros y salidas
+            Examples: Ejemplos
+            Accuracy and limitations: Exactitud y limitaciones
+            Troubleshooting: Solución de problemas
+            Reference: Referencia
+            Tests and reproducibility: Pruebas y reproducibilidad
+            Developers: Desarrolladores
+            Citation and licence: Cita y licencia
