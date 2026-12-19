@@ -1,12 +1,15 @@
 # coding=utf-8
-"""Tests QGIS plugin init."""
+"""Tests QGIS plugin init.
 
-__author__ = 'Tim Sutton <tim@linfiniti.com>'
-__revision__ = '$Format:%H$'
-__date__ = '17/10/2010'
-__license__ = "GPL"
-__copyright__ = 'Copyright 2012, Australia Indonesia Facility for '
-__copyright__ += 'Disaster Reduction'
+Adapted from the test template of QGIS Plugin Builder
+(Tim Sutton, Copyright 2012, Australia Indonesia Facility
+for Disaster Reduction), distributed under the GPL.
+"""
+
+__author__ = 'Susan Palacios, Rodolfo Cardenas, Stephano Torres, Ximena Tagle'
+__date__ = '2021-10-06'
+__copyright__ = '(C) 2021-2026 by Susan Palacios, Rodolfo Cardenas, Stephano Torres, Ximena Tagle'
+__license__ = 'GPL-3.0-or-later'
 
 import os
 import unittest
