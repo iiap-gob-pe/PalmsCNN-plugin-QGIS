@@ -973,7 +973,7 @@
 <h1 id="input-parameters-and-outputs">Entrada, parámetros y salidas<a class="headerlink" href="#input-parameters-and-outputs" title="Permanent link">&para;</a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>La interfaz y los mensajes del complemento están en español. En este manual, las etiquetas se citan tal como aparecen en pantalla.</p>
+<p>La interfaz y los mensajes del complemento siguen el idioma de QGIS: español cuando QGIS está en español, inglés en cualquier otro idioma. Esta página cita la interfaz en español; la versión en inglés del manual cita la interfaz en inglés.</p>
 </div>
 <h2 id="input-raster">Ráster de entrada<a class="headerlink" href="#input-raster" title="Permanent link">&para;</a></h2>
 <p>Un ortomosaico RGB (<code>.tif</code>) adquirido con una RPA.</p>
@@ -1109,6 +1109,10 @@
 </tr>
 </tbody>
 </table>
+<div class="admonition note">
+<p class="admonition-title">Colores en QGIS</p>
+<p>Los colores de las figuras se añadieron para esta página. El complemento escribe <code>detected_coverage.tif</code> y <code>detected_individuals.tif</code> como rásteres de una banda sin estilo, por lo que QGIS los muestra en escala de grises. Para colorearlos, abra <strong>Propiedades de la capa → Simbología</strong>, elija <strong>Paleta/Valores únicos</strong> y pulse <strong>Clasificar</strong>: los valores son 1, 2 y 3 en el ráster de cobertura y 15, 25 y 35 en el de copas (<em>M. flexuosa</em>, <em>E. precatoria</em> y <em>O. bataua</em>).</p>
+</div>
 <h3 id="crown-attributes">Atributos de las copas<a class="headerlink" href="#crown-attributes" title="Permanent link">&para;</a></h3>
 <p>En <code>detected_individuals_polygons.shp</code>, <code>detected_individuals_centroids.shp</code> y <code>detected_individuals_attributes.csv</code>:</p>
 <table>
