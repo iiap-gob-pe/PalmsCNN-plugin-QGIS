@@ -971,6 +971,10 @@
 
 
 <h1 id="input-parameters-and-outputs">Input, parameters and outputs<a class="headerlink" href="#input-parameters-and-outputs" title="Permanent link">&para;</a></h1>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The interface and the messages of the plugin are in Spanish, the language of the forestry agencies that use it. This manual quotes each label as it appears on screen and gives its English meaning in parentheses.</p>
+</div>
 <h2 id="input-raster">Input raster<a class="headerlink" href="#input-raster" title="Permanent link">&para;</a></h2>
 <p>An RGB orthomosaic (<code>.tif</code>) acquired with an RPA.</p>
 <table>
@@ -1021,27 +1025,27 @@
 </thead>
 <tbody>
 <tr>
-<td><strong>Input raster</strong></td>
+<td><strong>Ráster de entrada</strong> (<em>Input raster</em>)</td>
 <td></td>
 <td>The orthomosaic</td>
 </tr>
 <tr>
-<td><strong>Window radius</strong> (advanced)</td>
+<td><strong>Radio de ventana</strong> (<em>Window radius</em>; advanced)</td>
 <td>256</td>
 <td>Half the side of the sliding window, in pixels: 512 px windows, the size the model was trained with</td>
 </tr>
 <tr>
-<td><strong>Internal window radius</strong> (advanced)</td>
+<td><strong>Radio interno de ventana</strong> (<em>Internal window radius</em>; advanced)</td>
 <td>192</td>
 <td>Half the side of the part of each window that is kept: 384 px, so neighbouring windows overlap by 128 px. 0 means automatic, 75 % of the window radius</td>
 </tr>
 <tr>
-<td><strong>Optimise memory use</strong> (advanced)</td>
+<td><strong>Optimizar el uso de memoria</strong> (<em>Optimise memory use</em>; advanced)</td>
 <td>off</td>
 <td>Processes the raster in strips instead of holding it whole. Use it for a large orthomosaic. The result is the same</td>
 </tr>
 <tr>
-<td><strong>Output folder</strong></td>
+<td><strong>Carpeta de salida</strong> (<em>Output folder</em>)</td>
 <td></td>
 <td>Where every output is written, with fixed names</td>
 </tr>

@@ -944,7 +944,7 @@ Requiere QGIS 3.40 o posterior. Verifique la versión en <strong>Help &gt; About
 <p><strong>El complemento está instalado, pero no hay ícono de palmera ni nada en la Processing Toolbox.</strong>
 Abra <strong>Plugins &gt; Manage and Install Plugins &gt; Installed</strong> y marque el complemento. Si muestra un error al cargarse, abra <strong>View &gt; Panels &gt; Log Messages</strong> y lea la pestaña <strong>Python</strong>.</p>
 <h2 id="installing-the-environment">Instalación del entorno<a class="headerlink" href="#installing-the-environment" title="Permanent link">&para;</a></h2>
-<p><strong>"Could not create the environment. Check the log above."</strong>
+<p><strong>"No se pudo crear el entorno. Revise el registro de arriba."</strong>
 Lea las últimas líneas del registro en el diálogo de dependencias. Las causas habituales:</p>
 <table>
 <thead>
@@ -958,7 +958,7 @@ Lea las últimas líneas del registro en el diálogo de dependencias. Las causas
 <tr>
 <td>Errores de conexión, de tiempo de espera o de SSL durante la instalación o la descarga</td>
 <td>No hay acceso a Internet, o un proxy o cortafuegos bloquea <code>pypi.org</code> o <code>github.com</code></td>
-<td>Conéctese a una red abierta y haga clic nuevamente en <strong>Prepare environment</strong>. En una red institucional, solicite que se permitan esos dos sitios</td>
+<td>Conéctese a una red abierta y haga clic nuevamente en <strong>Preparar entorno</strong>. En una red institucional, solicite que se permitan esos dos sitios</td>
 </tr>
 <tr>
 <td><code>Permission denied</code> o <code>Access is denied</code></td>
@@ -966,14 +966,14 @@ Lea las últimas líneas del registro en el diálogo de dependencias. Las causas
 <td>Verifique que su usuario pueda escribir en la carpeta del perfil de QGIS; cierre las demás ventanas de QGIS; inténtelo de nuevo</td>
 </tr>
 <tr>
-<td><code>[could not start: ...python.exe]</code></td>
+<td><code>[no se pudo iniciar: ...python.exe]</code></td>
 <td>No se encontró el Python de QGIS</td>
 <td>Reinstale QGIS con el instalador oficial</td>
 </tr>
 <tr>
 <td><code>No module named ensurepip</code> (Linux)</td>
 <td>Debian y Ubuntu distribuyen esa parte de Python como un paquete aparte</td>
-<td><code>sudo apt install python3-venv</code> y luego <strong>Prepare environment</strong> nuevamente</td>
+<td><code>sudo apt install python3-venv</code> y luego <strong>Preparar entorno</strong> nuevamente</td>
 </tr>
 <tr>
 <td><code>No matching distribution found</code></td>
@@ -982,29 +982,29 @@ Lea las últimas líneas del registro en el diálogo de dependencias. Las causas
 </tr>
 </tbody>
 </table>
-<p>Después de corregir la causa, haga clic nuevamente en <strong>Prepare environment</strong> para terminar un entorno incompleto.</p>
-<p><strong>"Environment detected, but the models are missing."</strong>
-La descarga de los modelos no terminó. Haga clic en <strong>Prepare environment</strong>: solo se repite el paso de los modelos.</p>
+<p>Después de corregir la causa, haga clic nuevamente en <strong>Preparar entorno</strong> para terminar un entorno incompleto.</p>
+<p><strong>"Entorno detectado, pero faltan los modelos."</strong>
+La descarga de los modelos no terminó. Haga clic en <strong>Preparar entorno</strong>: solo se repite el paso de los modelos.</p>
 <p><strong>Un modelo no pasa la verificación.</strong>
-El archivo descargado no coincide con su SHA-256 publicado, por lo general porque la descarga se interrumpió. Haga clic nuevamente en <strong>Prepare environment</strong>. Si sigue fallando, elimine los archivos <code>.onnx</code> de la carpeta <code>trained_models</code> del complemento e inténtelo una vez más.</p>
-<p><strong>"The environment has numpy X but this QGIS build ships numpy Y."</strong>
-QGIS se actualizó a una compilación con otra versión mayor de NumPy, y su GDAL no puede cargarse desde el entorno anterior. Haga clic en <strong>Prepare environment</strong>: las bibliotecas se reinstalan con la versión correspondiente.</p>
+El archivo descargado no coincide con su SHA-256 publicado, por lo general porque la descarga se interrumpió. Haga clic nuevamente en <strong>Preparar entorno</strong>. Si sigue fallando, elimine los archivos <code>.onnx</code> de la carpeta <code>trained_models</code> del complemento e inténtelo una vez más.</p>
+<p><strong>"El entorno tiene numpy X pero esta versión de QGIS trae numpy Y."</strong>
+QGIS se actualizó a una compilación con otra versión mayor de NumPy, y su GDAL no puede cargarse desde el entorno anterior. Haga clic en <strong>Preparar entorno</strong>: las bibliotecas se reinstalan con la versión correspondiente.</p>
 <p><strong>El diálogo de dependencias aparece de nuevo después de actualizar el complemento.</strong>
 Es lo esperado. La actualización reemplaza la carpeta del complemento, que contiene el entorno. Prepárelo de nuevo.</p>
 <h2 id="starting-a-run">Inicio de una ejecución<a class="headerlink" href="#starting-a-run" title="Permanent link">&para;</a></h2>
-<p><strong>"The isolated environment is not ready" o "The ONNX models are missing".</strong>
-La ejecución se inició desde la Processing Toolbox antes de que existiera el entorno. Haga clic en el ícono de palmera de la barra de herramientas y luego en <strong>Prepare environment</strong>.</p>
-<p><strong>"The input raster has no coordinate reference system."</strong>
+<p><strong>"El entorno aislado no está listo" o "Faltan los modelos ONNX".</strong>
+La ejecución se inició desde la Processing Toolbox antes de que existiera el entorno. Haga clic en el ícono de palmera de la barra de herramientas y luego en <strong>Preparar entorno</strong>.</p>
+<p><strong>"El ráster de entrada no tiene sistema de referencia de coordenadas."</strong>
 Asigne la zona UTM del vuelo con <strong>Raster &gt; Projections &gt; Assign Projection</strong> y ejecute de nuevo.</p>
-<p><strong>"The input raster is in a geographic CRS (EPSG:4326), in degrees."</strong>
+<p><strong>"El ráster de entrada está en un SRC geográfico (EPSG:4326), en grados."</strong>
 Reproyecte el ortomosaico a la zona UTM del vuelo con <strong>Raster &gt; Projections &gt; Warp (Reproject)</strong> y ejecute sobre el resultado. El complemento no reproyecta, porque las áreas y las coordenadas requieren metros.</p>
-<p><strong>"The input raster CRS does not use metres."</strong>
+<p><strong>"El SRC del ráster de entrada (...) no usa metros."</strong>
 Lo mismo: reproyecte a la zona UTM del vuelo.</p>
-<p><strong>"The input raster has N band(s); an RGB orthomosaic (3 bands) is needed."</strong>
+<p><strong>"El ráster de entrada tiene N banda(s); se necesita un ortomosaico RGB (3 bandas)."</strong>
 El ráster es de una sola banda o una imagen con paleta. Exporte el ortomosaico como RGB desde el software de fotogrametría.</p>
-<p><strong>"Choose an output folder."</strong>
-Defina en <strong>Output folder</strong> una carpeta en la que pueda escribir.</p>
-<p><strong>"No window fits in a W x H px raster with a window radius of R px."</strong>
+<p><strong>"Elija una carpeta de salida."</strong>
+Defina en <strong>Carpeta de salida</strong> una carpeta en la que pueda escribir.</p>
+<p><strong>"Ninguna ventana cabe en un ráster de WxH px con un radio de ventana de R px."</strong>
 El ráster es más pequeño que una ventana (512 px con los valores predeterminados). Use un ráster más grande.</p>
 <h2 id="warnings-in-the-log">Advertencias en el registro<a class="headerlink" href="#warnings-in-the-log" title="Permanent link">&para;</a></h2>
 <p>Una advertencia no detiene la ejecución.</p>
@@ -1018,40 +1018,40 @@ El ráster es más pequeño que una ventana (512 px con los valores predetermina
 </thead>
 <tbody>
 <tr>
-<td><em>Pixel size is X cm, outside the supported 1-5 cm range</em></td>
+<td><em>El tamaño de píxel es de X cm, fuera del rango admitido de 1-5 cm</em></td>
 <td>Los modelos se entrenaron a unos 4 cm</td>
 <td>Remuestree el ortomosaico a unos 4 cm para obtener resultados confiables</td>
 </tr>
 <tr>
-<td><em>The CRS is projected in metres but is not UTM</em></td>
+<td><em>El SRC (...) está proyectado en metros pero no es UTM</em></td>
 <td>Las áreas son válidas; los campos <code>UTM(ESTE)</code> y <code>UTM(NORTE)</code> contienen coordenadas en ese SRC</td>
 <td>Nada, si ese es el SRC que desea</td>
 </tr>
 <tr>
-<td><em>That accumulator needs X GB...</em> o <em>Each inference will move a X MB batch...</em></td>
+<td><em>Ese acumulador necesita X GB...</em> o <em>Cada inferencia moverá un lote de X MB...</em></td>
 <td>La ejecución puede necesitar más memoria de la que tiene la computadora</td>
-<td>Marque <strong>Optimise memory use</strong></td>
+<td>Marque <strong>Optimizar el uso de memoria</strong></td>
 </tr>
 <tr>
-<td><em>N windows: X times as many as the defaults would produce</em></td>
+<td><em>N ventanas: X veces las que producirían los valores por defecto</em></td>
 <td>Los parámetros de ventana hacen más lenta la ejecución</td>
 <td>Vuelva a los valores predeterminados (256 y 192)</td>
 </tr>
 <tr>
-<td><em>Window radius is X px instead of the 256 px the model was trained with</em></td>
+<td><em>El radio de ventana es de X px en lugar de los 256 px con los que se entrenó el modelo</em></td>
 <td>El modelo puede rechazar ese tamaño de ventana</td>
 <td>Vuelva a 256</td>
 </tr>
 <tr>
-<td><em>Crown polygons differ from the model count</em></td>
+<td><em>Los polígonos de copas (...) difieren del conteo del modelo</em></td>
 <td>Algunas copas se fusionaron o se descartaron al vectorizar. El reporte usa los polígonos</td>
 <td>Nada; el reporte, la tabla y las capas coinciden</td>
 </tr>
 </tbody>
 </table>
 <h2 id="during-or-after-a-run">Durante o después de una ejecución<a class="headerlink" href="#during-or-after-a-run" title="Permanent link">&para;</a></h2>
-<p><strong>QGIS se queda sin memoria, o la ejecución se detiene con "The models failed in the isolated environment" y un <code>MemoryError</code>.</strong>
-Marque <strong>Optimise memory use</strong> en los parámetros avanzados. El resultado es el mismo. Cierre otros programas, o procese el ortomosaico por teselas.</p>
+<p><strong>QGIS se queda sin memoria, o la ejecución se detiene con "Los modelos fallaron en el entorno aislado" y un <code>MemoryError</code>.</strong>
+Marque <strong>Optimizar el uso de memoria</strong> en los parámetros avanzados. El resultado es el mismo. Cierre otros programas, o procese el ortomosaico por teselas.</p>
 <p><strong>La ejecución es lenta.</strong>
 El tiempo aumenta con el área. Los modelos se ejecutan en la CPU y no se usa una GPU. El registro muestra el número de ventanas antes de que los modelos comiencen. Recorte el ortomosaico al área de interés y mantenga los parámetros de ventana predeterminados.</p>
 <p><strong>No se detectan palmeras.</strong>
