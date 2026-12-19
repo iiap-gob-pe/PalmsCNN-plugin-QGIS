@@ -17,6 +17,20 @@ La instalación tiene dos pasos: el complemento en sí y luego, una sola vez, la
 - **Linux:** probado en Ubuntu 24.04 con QGIS 3.44.14 desde la imagen de contenedor oficial `qgis/qgis`, sin pantalla: el entorno se crea, las pruebas pasan y el ejemplo da los mismos conteos y áreas que en Windows. En Debian y Ubuntu, instale primero el paquete `python3-venv` (`sudo apt install python3-venv`); el entorno aislado lo necesita. Vea [Contenedor Docker](reproducibility.md#docker-container).
 - **macOS:** probado en macOS 26.6 (Apple Silicon, M5) con QGIS 3.44.16: instalado desde el ZIP, el entorno se crea en aproximadamente un minuto y el ejemplo da los mismos conteos que en Windows. El equipo de prueba tenía las herramientas de línea de comandos de Xcode, que el complemento usa cuando prepara el entorno; instálelas con `xcode-select --install` si **Preparar entorno** informa que `install_name_tool` no está disponible y la ejecución falla a continuación. No se han probado los Mac con procesador Intel.
 
+### Bibliotecas de Python { #python-libraries }
+
+El complemento las instala en su propio entorno con **Preparar entorno**; no hay que instalar nada a mano.
+
+| Biblioteca | Uso | Probada con QGIS 3.40.11 | Probada con QGIS 3.44.14 |
+|---|---|---|---|
+| ONNX Runtime | Ejecuta los dos modelos | 1.30.0 | 1.30.0 |
+| scikit-image | Watershed y morfología de las copas | 0.26.0 | 0.26.0 |
+| SciPy | Filtros de imagen y etiquetado | 1.17.1 | 1.18.1 |
+| NumPy | Arreglos (la misma versión que el NumPy de QGIS) | 1.26.4 | 2.4.6 |
+| GDAL | Lectura y escritura de rásteres (se toma de QGIS, no se instala) | la de QGIS | la de QGIS |
+
+La lista completa de versiones probadas, con las dependencias indirectas, está en [`requirements/lock-numpy1.txt`](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/blob/main/requirements/lock-numpy1.txt) (QGIS 3.40) y [`requirements/lock-numpy2.txt`](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/blob/main/requirements/lock-numpy2.txt) (QGIS 3.44). El complemento elige el archivo que corresponde al NumPy del QGIS en uso.
+
 ## 1. Instalar el complemento { #1-install-the-plugin }
 
 ### Desde el repositorio de complementos de QGIS { #from-the-qgis-plugin-repository }

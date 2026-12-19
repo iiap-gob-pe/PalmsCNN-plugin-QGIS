@@ -53,6 +53,7 @@ from qgis.core import (QgsProcessing,
 import os
 import inspect
 from qgis.PyQt.QtGui import QIcon #icon
+from .palms_lang import t as _t
 
 cmd_folder = os.path.split(inspect.getfile(inspect.currentframe()))[0]
 class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
@@ -109,16 +110,22 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         #inputs
         raster = QgsProcessingParameterRasterLayer(
             self.INPUT_RASTER,
-            self.tr('Ráster de entrada')
+            self.tr(_t('Ráster de entrada', 'Input raster'))
         )
         raster.setHelp(self.tr(
-            'Ortomosaico RGB adquirido con un RPA, en un SRC proyectado con unidades en '
+            _t('Ortomosaico RGB adquirido con un RPA, en un SRC proyectado con unidades en '
             'metros (la zona UTM del vuelo). Un SRC geográfico (en grados) o la falta de '
             'SRC detiene la ejecución: reproyecte primero con Ráster > Proyecciones > '
             'Combar (reproyectar).\n\n'
             'Resolución admitida: de 1 a 5 cm/píxel. Los modelos se entrenaron con unos '
             '4 cm/píxel; las imágenes más gruesas pierden las copas pequeñas, y las '
-            'resoluciones fuera del rango producen una advertencia.'))
+            'resoluciones fuera del rango producen una advertencia.',
+               'RGB orthomosaic acquired with an RPA, in a projected CRS with metre units '
+            '(the UTM zone of the flight). A geographic (degrees) or missing CRS stops '
+            'the run: reproject with Raster > Projections > Warp first.\n\n'
+            'Supported resolution: 1 to 5 cm/pixel. The models were trained at about '
+            '4 cm/pixel; coarser imagery loses the small crowns, and resolutions outside '
+            'the range produce a warning.')))
         self.addParameter(raster)
 
         # Both radii used to be hard-coded in palmeras_deteccion.py. The labels spell
@@ -126,28 +133,36 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         # puts the full explanation in the dialog itself.
         window_radius = QgsProcessingParameterNumber(
             self.WINDOW_RADIUS,
-            self.tr('Radio de ventana, en píxeles (lado de la ventana = 2 x este valor, 512 px por defecto)'),
+            self.tr(_t('Radio de ventana, en píxeles (lado de la ventana = 2 x este valor, 512 px por defecto)',
+                       'Window radius, in pixels (window side = 2 x this, 512 px by default)')),
             type=QgsProcessingParameterNumber.Type.Integer,
             defaultValue=256, minValue=32, maxValue=2048
         )
         window_radius.setHelp(self.tr(
-            'Cuánto ve la red de una sola vez. El ráster se corta en ventanas de '
+            _t('Cuánto ve la red de una sola vez. El ráster se corta en ventanas de '
             '2 x este valor, de modo que 256 da ventanas de 512 x 512 px.\n\n'
             'Los modelos se entrenaron con 256. Si el archivo ONNX tiene un tamaño de '
             'entrada fijo, cualquier otro valor detiene la ejecución con un mensaje que '
             'indica el tamaño que espera.\n\n'
             'Un radio mayor le da más contexto a la red, pero hace más pesado cada lote: '
-            'la memoria crece con el cuadrado de este número.'))
+            'la memoria crece con el cuadrado de este número.',
+               'How much the network sees at once. The raster is cut into windows of '
+            '2 x this value, so 256 gives 512 x 512 px windows.\n\n'
+            'The models were trained at 256. If the ONNX file has a fixed input size, '
+            'any other value stops the run with a message naming the size it expects.\n\n'
+            'A larger radius gives the network more context but makes each batch heavier: '
+            'memory grows with the square of this number.')))
         self.addParameter(window_radius)
 
         internal_radius = QgsProcessingParameterNumber(
             self.INTERNAL_WINDOW_RADIUS,
-            self.tr('Radio interno de ventana, en píxeles (lado del núcleo = 2 x este valor; 0 = automático, 75 % del radio de ventana)'),
+            self.tr(_t('Radio interno de ventana, en píxeles (lado del núcleo = 2 x este valor; 0 = automático, 75 % del radio de ventana)',
+                       'Internal window radius, in pixels (core side = 2 x this; 0 = automatic, 75 % of the window radius)')),
             type=QgsProcessingParameterNumber.Type.Integer,
             defaultValue=192, minValue=0, maxValue=2048
         )
         internal_radius.setHelp(self.tr(
-            'Cuánto se conserva de cada predicción. Solo la parte central, de 2 x este '
+            _t('Cuánto se conserva de cada predicción. Solo la parte central, de 2 x este '
             'valor, se pega en el mosaico; el margen que la rodea entra como contexto y '
             'se descarta, porque es ahí donde la red tiene menos vecindad.\n\n'
             'Tiene que ser MENOR que el radio de ventana; de lo contrario no hay ningún '
@@ -164,16 +179,32 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             'de ventana cambia las costuras por una cobertura completa.\n\n'
             'Los valores menores significan más traslape y más ventanas, y el costo '
             'crece con el cuadrado de la proporción. 0 elige el 75 % del radio de '
-            'ventana.'))
+            'ventana.',
+               'How much of each prediction is kept. Only the central 2 x this value is '
+            'pasted into the mosaic; the margin around it enters as context and is '
+            'discarded, because that is where the network has least neighbourhood.\n\n'
+            'It has to be SMALLER than the window radius or there is no overlap at all. '
+            'With both at 256 the step between windows is 2 x 256 = 512 px, exactly the '
+            'window side: the windows sit edge to edge, nothing overlaps, and "Blend '
+            'overlapping windows" has nothing to blend.\n\n'
+            'Measured on 1.8 ha against 56 hand-labelled crowns, going from 256 to 192 '
+            '- a 64 px margin - resolves 3 more crowns and removes 3 merged pairs.\n\n'
+            'The margin is not free: the outer 64 px of the raster fall outside every '
+            'window core and come out empty. On a large mosaic that is a thin frame and '
+            'does not matter; on a small clip it can be a noticeable share of the area, '
+            'and there raising this value back to the window radius trades the seams for '
+            'full coverage.\n\n'
+            'Smaller values mean more overlap and more windows, and the cost grows with '
+            'the square of the ratio. 0 picks 75 % of the window radius.')))
         self.addParameter(internal_radius)
 
         low_memory = QgsProcessingParameterBoolean(
             self.LOW_MEMORY,
-            self.tr('Optimizar el uso de memoria'),
+            self.tr(_t('Optimizar el uso de memoria', 'Optimise memory use')),
             defaultValue=False
         )
         low_memory.setHelp(self.tr(
-            'Calcula cuánto va a costar la segmentación semántica antes de reservar '
+            _t('Calcula cuánto va a costar la segmentación semántica antes de reservar '
             'nada y, si no cabe en el presupuesto, procesa el ráster en franjas '
             'horizontales que se liberan una tras otra en lugar de mantenerlo entero.\n\n'
             'Desactivado, todo el ráster se normaliza en float32 y a su lado se mantiene '
@@ -187,7 +218,22 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             'se obtienen de todo el ráster, no de cada franja.\n\n'
             'Actívelo para ortomosaicos grandes, o en un equipo donde QGIS compite por '
             'la memoria con otros trabajos. El registro informa la estimación en ambos '
-            'casos.'))
+            'casos.',
+               'Works out what the semantic segmentation is going to cost before it '
+            'reserves anything, and if it does not fit in the budget, processes the '
+            'raster in horizontal strips that are freed one after another instead of '
+            'holding it whole.\n\n'
+            'Off, the whole raster is normalised in float32 and a score accumulator of '
+            'the same footprint is kept beside it: about 1.3 GB for a 6500 x 6500 '
+            'raster. On, that drops to a few hundred MB whatever the size, at the cost '
+            'of reading the raster twice more to get the exact percentiles the '
+            'normalisation needs.\n\n'
+            'The result is the same either way: the strips overlap by twice the window '
+            'radius so the rows at a strip edge get the same votes they would have got '
+            'in one piece, and the percentiles come from the whole raster, not from '
+            'each strip.\n\n'
+            'Turn it on for large orthomosaics, or on a machine where QGIS is competing '
+            'with other work for memory. The log reports the projection either way.')))
         self.addParameter(low_memory)
 
 
@@ -203,12 +249,12 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         self.addParameter(
             QgsProcessingParameterFolderDestination(
                 self.OUTPUT_FOLDER,
-                self.tr('Carpeta de salida'),
+                self.tr(_t('Carpeta de salida', 'Output folder')),
                 optional=False
             )
         )
         self.parameterDefinition(self.OUTPUT_FOLDER).setHelp(self.tr(
-            'Carpeta donde la ejecución escribe todo. Elija una carpeta, no un nombre de '
+            _t('Carpeta donde la ejecución escribe todo. Elija una carpeta, no un nombre de '
             'archivo: el algoritmo decide los nombres para que una ejecución esté siempre '
             'completa y sus archivos viajen juntos.\n\n'
             'Lo que se guarda allí:\n'
@@ -219,12 +265,24 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             'su tabla de atributos\n'
             '_attributes.csv y _report.csv - una fila por copa, y el resumen por '
             'especie\n\n'
-            'Si la carpeta ya existe, se reutiliza y sus archivos se sobrescriben.'))
+            'Si la carpeta ya existe, se reutiliza y sus archivos se sobrescriben.',
+               'Folder where the run writes everything. Pick a folder, not a file name: '
+            'the algorithm decides the names so a run is always complete and its files '
+            'travel together.\n\n'
+            'What lands there:\n'
+            'detected_individuals.tif - one crown per connected group of pixels\n'
+            'detected_coverage.tif - where each species is, without separating '
+            'individuals\n'
+            'detected_individuals_polygons / _centroids - the crowns as vectors, with '
+            'their attribute table\n'
+            '_attributes.csv and _report.csv - one row per crown, and the summary by '
+            'species\n\n'
+            'An existing folder is reused and its files overwritten.')))
 
         self.addOutput(
             QgsProcessingOutputRasterLayer(
                 self.OUTPUT_INDIVIDUALS_DETECTED,
-                self.tr('Individuos detectados (instancias)')
+                self.tr(_t('Individuos detectados (instancias)', 'Detected individuals (instances)'))
             )
         )
 
@@ -233,14 +291,15 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         self.addOutput(
             QgsProcessingOutputRasterLayer(
                 self.OUTPUT_COVERAGE_DETECTED,
-                self.tr('Cobertura detectada (clases semánticas)')
+                self.tr(_t('Cobertura detectada (clases semánticas)',
+                           'Detected coverage (semantic classes)'))
             )
         )
 
         self.addOutput(
             QgsProcessingOutputVectorLayer(
                 self.OUTPUT_VECTOR,
-                self.tr('Palmeras detectadas (polígonos)'),
+                self.tr(_t('Palmeras detectadas (polígonos)', 'Detected palms (polygons)')),
                 type = QgsProcessing.SourceType.TypeVectorAnyGeometry
             )
         )
@@ -248,7 +307,7 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         self.addOutput(
             QgsProcessingOutputVectorLayer(
                 self.OUTPUT_CENTROIDES,
-                self.tr('Palmeras detectadas (centroides)'),
+                self.tr(_t('Palmeras detectadas (centroides)', 'Detected palms (centroids)')),
                 type = QgsProcessing.SourceType.TypeVectorAnyGeometry
             )
         )
@@ -256,52 +315,52 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         self.addOutput(
             QgsProcessingOutputFile(
                 self.ATRIBUTOS_CSV,
-                self.tr('Tabla de atributos (CSV)')
+                self.tr(_t('Tabla de atributos (CSV)', 'Attribute table (CSV)'))
             )
         )
 
         self.addOutput(
             QgsProcessingOutputFile(
                 self.REPORTE_CSV,
-                self.tr('Reporte resumen (CSV)')
+                self.tr(_t('Reporte resumen (CSV)', 'Summary report (CSV)'))
             )
         )
 
         self.addOutput(
             QgsProcessingOutputNumber(
                 'NMAURITIA',
-                self.tr('Cantidad de Mauritia flexuosa')
+                self.tr(_t('Cantidad de Mauritia flexuosa', 'Mauritia flexuosa count'))
             )
         )
 
         self.addOutput(
             QgsProcessingOutputNumber(
                 'NEUTERPE',
-                self.tr('Cantidad de Euterpe precatoria')
+                self.tr(_t('Cantidad de Euterpe precatoria', 'Euterpe precatoria count'))
             )
         )
         self.addOutput(
             QgsProcessingOutputNumber(
                 'NOENOCARPUS',
-                self.tr('Cantidad de Oenocarpus bataua')
+                self.tr(_t('Cantidad de Oenocarpus bataua', 'Oenocarpus bataua count'))
             )
         )
         self.addOutput(
             QgsProcessingOutputNumber(
                 'AMAURITIA',
-                self.tr('Área de Mauritia flexuosa (ha)')
+                self.tr(_t('Área de Mauritia flexuosa (ha)', 'Mauritia flexuosa area (ha)'))
             )
         )
         self.addOutput(
             QgsProcessingOutputNumber(
                 'AEUTERPE',
-                self.tr('Área de Euterpe precatoria (ha)')
+                self.tr(_t('Área de Euterpe precatoria (ha)', 'Euterpe precatoria area (ha)'))
             )
         )
         self.addOutput(
             QgsProcessingOutputNumber(
                 'AOENOCARPUS',
-                self.tr('Área de Oenocarpus bataua (ha)')
+                self.tr(_t('Área de Oenocarpus bataua (ha)', 'Oenocarpus bataua area (ha)'))
             )
         )
 
@@ -349,7 +408,7 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         OUTPUT_FOLDER = self.parameterAsString(
             parameters, self.OUTPUT_FOLDER, context)
         if not OUTPUT_FOLDER:
-            raise QgsProcessingException(self.tr('Elija una carpeta de salida.'))
+            raise QgsProcessingException(self.tr(_t('Elija una carpeta de salida.', 'Choose an output folder.')))
         os.makedirs(OUTPUT_FOLDER, exist_ok=True)
         # El nombre lo pone el algoritmo: apply_palmeras escribe siempre
         # detected_individuals.tif y detected_coverage.tif junto al destino.
@@ -388,34 +447,44 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         _iwr = resolve_internal_radius(WINDOW_RADIUS, INTERNAL_WINDOW_RADIUS)
         _rw, _rh = INPUT_RASTER.width(), INPUT_RASTER.height()
         _geo = grid_geometry(_rw, _rh, WINDOW_RADIUS, _iwr)
-        feedback.pushInfo('=== VENTANA DESLIZANTE (segmentación semántica) ===')
+        feedback.pushInfo(_t('=== VENTANA DESLIZANTE (segmentación semántica) ===',
+                             '=== SLIDING WINDOW (semantic segmentation) ==='))
         for _line in describe_geometry(_geo, _rw, _rh):
             feedback.pushInfo(_line)
 
         if not _geo['n_windows']:
             raise RuntimeError(
-                'Ninguna ventana cabe en un ráster de {}x{} px con un radio de ventana '
-                'de {} px. Reduzca el radio de ventana.'.format(_rw, _rh, WINDOW_RADIUS))
+                _t('Ninguna ventana cabe en un ráster de {}x{} px con un radio de ventana '
+                'de {} px. Reduzca el radio de ventana.',
+                   'No window fits in a {}x{} px raster with a window radius of {} px. '
+                'Lower the window radius.').format(_rw, _rh, WINDOW_RADIUS))
 
         # El mezclado de costuras va siempre activado: el acumulador de votos se
         # reserva igualmente, y el remedio cuando no cabe es "Optimise memory use",
         # que trocea el raster en franjas en vez de sostenerlo entero.
         _blend_mb = _rw * _rh * 4 * 4 / 1048576.0
         feedback.pushInfo(
-            'Mezcla de ventanas traslapadas: acumulador de puntajes de {:.0f} MB.'
+            _t('Mezcla de ventanas traslapadas: acumulador de puntajes de {:.0f} MB.',
+               'Blending overlapping windows: score accumulator of {:.0f} MB.')
             .format(_blend_mb))
         if _blend_mb > 1024 and not LOW_MEMORY:
             feedback.pushWarning(
-                'Ese acumulador necesita {:.1f} GB además del ráster normalizado. '
+                _t('Ese acumulador necesita {:.1f} GB además del ráster normalizado. '
                 'Marque "Optimizar el uso de memoria" para procesar el ráster en franjas '
-                'en lugar de mantenerlo entero; el resultado es el mismo.'
+                'en lugar de mantenerlo entero; el resultado es el mismo.',
+                   'That accumulator needs {:.1f} GB on top of the normalised raster. '
+                'Tick "Optimise memory use" to process the raster in strips instead '
+                'of holding it whole; the result is the same.')
                 .format(_blend_mb / 1024.0))
 
         if _geo['batch_mb'] > 512:
             feedback.pushWarning(
-                'Cada inferencia moverá un lote de {:.0f} MB en float32, el tipo que exige '
+                _t('Cada inferencia moverá un lote de {:.0f} MB en float32, el tipo que exige '
                 'el modelo ONNX. Marque "Optimizar el uso de memoria" si eso es demasiado '
-                'para este equipo.'.format(_geo['batch_mb']))
+                'para este equipo.',
+                   'Each inference will move a {:.0f} MB batch as float32, the type the ONNX '
+                'model requires. Tick "Optimise memory use" if that is too much for '
+                'this machine.').format(_geo['batch_mb']))
 
         # Solo avisa si el ajuste multiplica las ventanas: con los valores por
         # defecto el numero lo pone el tamano del raster, y decir "1 veces las
@@ -424,16 +493,21 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         _veces = _geo['n_windows'] / float(_ref)
         if _geo['n_windows'] > 1500 and _veces > 1.2:
             feedback.pushWarning(
-                '{} ventanas: {:.1f} veces las que producirían los valores por defecto '
+                _t('{} ventanas: {:.1f} veces las que producirían los valores por defecto '
                 '(256 px / automático). El tiempo de procesamiento crece en la misma '
-                'proporción.'
+                'proporción.',
+                   '{} windows: {:.1f} times as many as the defaults (256 px / automatic) '
+                'would produce. Processing time grows in the same proportion.')
                 .format(_geo['n_windows'], _veces))
 
         if WINDOW_RADIUS != 256:
             feedback.pushWarning(
-                'El radio de ventana es de {} px en lugar de los 256 px con los que se '
+                _t('El radio de ventana es de {} px en lugar de los 256 px con los que se '
                 'entrenó el modelo. Si el tamaño de entrada del ONNX es fijo, la inferencia '
-                'se detendrá con un mensaje que indica el tamaño que espera.'.format(WINDOW_RADIUS))
+                'se detendrá con un mensaje que indica el tamaño que espera.',
+                   'Window radius is {} px instead of the 256 px the model was trained with. '
+                'If the ONNX input size is fixed, inference will stop with a message naming '
+                'the size it expects.').format(WINDOW_RADIUS))
 
         if feedback.isCanceled():
             return {}
@@ -445,13 +519,17 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         _env = EnvCore(plugin_name="deteccion_de_palmeras_env")
         if not _env.venv_exists():
             raise RuntimeError(
-                "El entorno aislado no está listo (falta {}). "
-                "Abra 'Dependencias de palmeras' y créelo primero.".format(_env.venv_python)
+                _t("El entorno aislado no está listo (falta {}). "
+                "Abra 'Dependencias de palmeras' y créelo primero.",
+                   "The isolated environment is not ready ({} is missing). "
+                "Open 'Palm dependencies' and create it first.").format(_env.venv_python)
             )
         if not _env.models_ready():
             raise RuntimeError(
-                "Faltan los modelos ONNX en {}. "
-                "Abra 'Dependencias de palmeras' y haga clic en 'Preparar entorno' para descargarlos."
+                _t("Faltan los modelos ONNX en {}. "
+                "Abra 'Dependencias de palmeras' y haga clic en 'Preparar entorno' para descargarlos.",
+                   "The ONNX models are missing from {}. "
+                "Open 'Palm dependencies' and click 'Prepare environment' to download them.")
                 .format(_env.models_dir())
             )
 
@@ -461,10 +539,14 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         _numpy_gap = _env.numpy_mismatch()
         if _numpy_gap:
             raise RuntimeError(
-                "El entorno aislado tiene numpy {} mientras que este QGIS incluye numpy {}. "
+                _t("El entorno aislado tiene numpy {} mientras que este QGIS incluye numpy {}. "
                 "El GDAL que viene con QGIS no se puede cargar con esa diferencia de "
                 "versión mayor. Abra 'Dependencias de palmeras' y haga clic en 'Preparar "
-                "entorno': se reinstalarán las bibliotecas con {}."
+                "entorno': se reinstalarán las bibliotecas con {}.",
+                   "The isolated environment has numpy {} while this QGIS ships numpy {}. "
+                "The GDAL that comes with QGIS cannot be loaded across that major version "
+                "gap. Open 'Palm dependencies' and click 'Prepare environment': it will "
+                "reinstall the stack with {}.")
                 .format(_numpy_gap[0], _numpy_gap[1], _env.numpy_requirement())
             )
 
@@ -550,12 +632,14 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
                             feedback.setProgress(55 + 33.0 * _frac)
                         else:
                             feedback.setProgress(5 + 50.0 * _frac)
-                elif 'PROCESANDO INSTANCIAS' in line:
+                elif 'PROCESANDO INSTANCIAS' in line or 'PROCESSING INSTANCES' in line:
                     _progress['stage'] = 1
                     _progress['done'] = 0
                     feedback.setProgress(55)
-                    feedback.pushInfo('Se inició la segmentación de instancias.')
-                elif line.startswith('Procesando ') and ' en columna ' in line:
+                    feedback.pushInfo(_t('Se inició la segmentación de instancias.',
+                                         'Instance segmentation started.'))
+                elif ((line.startswith('Procesando ') and ' en columna ' in line)
+                      or (line.startswith('Processing ') and ' in column ' in line)):
                     # Reserva por si el que trabaja no habla el protocolo PROGRESO.
                     if not _progress['proto']:
                         _progress['done'] += 1
@@ -565,9 +649,10 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
                         else:
                             feedback.setProgress(
                                 55 + 33.0 * min(1.0, _progress['done'] / _cols_instances))
-                elif 'Separando copas' in line:
+                elif 'Separando copas' in line or 'Separating crowns' in line:
                     feedback.setProgress(88)
-                    feedback.pushInfo('Separando las copas en todo el mosaico...')
+                    feedback.pushInfo(_t('Separando las copas en todo el mosaico...',
+                                         'Separating crowns over the whole mosaic...'))
                 elif 'postprocesamiento' in line.lower():
                     feedback.setProgress(92)
                 elif line.startswith('Archivo TIFF guardado'):
@@ -576,7 +661,8 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
                 _proc.kill()
 
         _proc.readyReadStandardOutput.connect(_on_output)
-        feedback.pushInfo('Ejecutando los modelos en el entorno aislado...')
+        feedback.pushInfo(_t('Ejecutando los modelos en el entorno aislado...',
+                             'Running the models in the isolated environment...'))
         feedback.setProgress(5)
         _proc.start(_env.venv_python, ["-u", _script.name])
         _proc.waitForFinished(-1)
@@ -590,11 +676,13 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             os.unlink(_script.name)
         except OSError as _err:
             feedback.pushInfo(
-                "No se pudo eliminar el script temporal {}: {}".format(_script.name, _err)
+                _t("No se pudo eliminar el script temporal {}: {}",
+                   "Could not delete the temporary script {}: {}").format(_script.name, _err)
             )
 
         if _rc != 0:
-            raise RuntimeError("Los modelos fallaron en el entorno aislado:\n" + "".join(_buf))
+            raise RuntimeError(_t("Los modelos fallaron en el entorno aislado:\n",
+                                  "The models failed in the isolated environment:\n") + "".join(_buf))
 
         # --- Leer salida JSON ---
         _stdout = "".join(_buf).strip().splitlines()
@@ -604,7 +692,8 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             OUTPUT_RASTER, OUTPUT_RASTER_CLAS = _j["out"]
             mau, eut, oeno = _j["counts"]
         except Exception as _e:
-            raise RuntimeError("No se pudo interpretar la salida del proceso aislado: " + str(_e))
+            raise RuntimeError(_t("No se pudo interpretar la salida del proceso aislado: ",
+                                  "Could not read the output of the isolated process: ") + str(_e))
         ##Fin Ejecutar
 
         
@@ -617,23 +706,23 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             context.addLayerToLoadOnCompletion(
                 OUTPUT_RASTER,
                 QgsProcessingContext.LayerDetails(
-                    self.tr('Individuos detectados'),
+                    self.tr(_t('Individuos detectados', 'Detected individuals')),
                     context.project(),
                     self.OUTPUT_INDIVIDUALS_DETECTED
                 )
             )
-            feedback.pushInfo('Individuos detectados: {}'.format(OUTPUT_RASTER))
+            feedback.pushInfo(_t('Individuos detectados: {}', 'Detected individuals: {}').format(OUTPUT_RASTER))
 
         if OUTPUT_RASTER_CLAS and os.path.exists(OUTPUT_RASTER_CLAS):
             context.addLayerToLoadOnCompletion(
                 OUTPUT_RASTER_CLAS,
                 QgsProcessingContext.LayerDetails(
-                    self.tr('Cobertura detectada'),
+                    self.tr(_t('Cobertura detectada', 'Detected coverage')),
                     context.project(),
                     self.OUTPUT_COVERAGE_DETECTED
                 )
             )
-            feedback.pushInfo('Cobertura detectada: {}'.format(OUTPUT_RASTER_CLAS))
+            feedback.pushInfo(_t('Cobertura detectada: {}', 'Detected coverage: {}').format(OUTPUT_RASTER_CLAS))
 
         c1, c2, c3, OUTPUT_VECTOR, OUTPUT_CENTROIDES,ATRIBUTOS_CSV = palmeras_qgis_count.apply_toolsqgis(OUTPUT_RASTER,OUTPUT_RASTER_CLAS,mau,eut,oeno)
         if feedback.isCanceled():
@@ -643,9 +732,11 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         # el subproceso se avisa: es la primera pista de una poligonizacion rara.
         if (c1, c2, c3) != (mau, eut, oeno):
             feedback.pushWarning(
-                'Los polígonos de copas ({}, {}, {}) difieren del conteo del modelo '
+                _t('Los polígonos de copas ({}, {}, {}) difieren del conteo del modelo '
                 '({}, {}, {}) para Mauritia, Euterpe, Oenocarpus. El reporte usa los '
-                'polígonos.'
+                'polígonos.',
+                   'Crown polygons ({}, {}, {}) differ from the model count ({}, {}, {}) '
+                'for Mauritia, Euterpe, Oenocarpus. The report uses the polygons.')
                 .format(c1, c2, c3, mau, eut, oeno))
 
         ca1, ca2, ca3,REPORTE_CSV = palmeras_qgis_clas.apply_toolsqgis(OUTPUT_RASTER,OUTPUT_RASTER_CLAS,c1,c2,c3)
@@ -655,9 +746,9 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         # Los vectores se generan despues de registrar las salidas raster, asi que
         # tambien hay que anadirlos a mano para que aparezcan en el lienzo.
         for ruta, titulo, clave in (
-                (OUTPUT_VECTOR, self.tr('Palmeras detectadas (polígonos)'),
+                (OUTPUT_VECTOR, self.tr(_t('Palmeras detectadas (polígonos)', 'Detected palms (polygons)')),
                  self.OUTPUT_VECTOR),
-                (OUTPUT_CENTROIDES, self.tr('Palmeras detectadas (centroides)'),
+                (OUTPUT_CENTROIDES, self.tr(_t('Palmeras detectadas (centroides)', 'Detected palms (centroids)')),
                  self.OUTPUT_CENTROIDES)):
             if ruta and os.path.exists(ruta):
                 context.addLayerToLoadOnCompletion(
@@ -668,24 +759,38 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
 
         # MOSTRAR RESULTADOS EN EL LOG
         feedback.pushInfo("═" * 50)
-        feedback.pushInfo("RESULTADOS DE LA DETECCIÓN DE PALMERAS")
+        feedback.pushInfo(_t("RESULTADOS DE LA DETECCIÓN DE PALMERAS", "PALM DETECTION RESULTS"))
         feedback.pushInfo("═" * 50)
-        feedback.pushInfo(f"Mauritia flexuosa: {c1} individuos, área: {ca1:.2f} ha")
-        feedback.pushInfo(f"Euterpe precatoria: {c2} individuos, área: {ca2:.2f} ha")
-        feedback.pushInfo(f"Oenocarpus bataua: {c3} individuos, área: {ca3:.2f} ha")
+        feedback.pushInfo(_t(f"Mauritia flexuosa: {c1} individuos, área: {ca1:.2f} ha",
+                             f"Mauritia flexuosa: {c1} individuals, area: {ca1:.2f} ha"))
+        feedback.pushInfo(_t(f"Euterpe precatoria: {c2} individuos, área: {ca2:.2f} ha",
+                             f"Euterpe precatoria: {c2} individuals, area: {ca2:.2f} ha"))
+        feedback.pushInfo(_t(f"Oenocarpus bataua: {c3} individuos, área: {ca3:.2f} ha",
+                             f"Oenocarpus bataua: {c3} individuals, area: {ca3:.2f} ha"))
         feedback.pushInfo("═" * 50)
-        feedback.pushInfo(f"TOTAL DETECTADO: {c1 + c2 + c3} palmeras")
+        feedback.pushInfo(_t(f"TOTAL DETECTADO: {c1 + c2 + c3} palmeras",
+                             f"TOTAL DETECTED: {c1 + c2 + c3} palms"))
         feedback.pushInfo("=" * 50)
-        feedback.pushInfo("Valores de píxel en los rásteres de salida:")
-        feedback.pushInfo("  Cobertura detectada   Byte, nodata 0 - 0 fondo, "
-                          "1 Mauritia flexuosa, 2 Euterpe precatoria, 3 Oenocarpus bataua")
-        feedback.pushInfo("  Individuos detectados Float32, nodata 0 (transparente) - "
-                          "15 Mauritia flexuosa, 25 Euterpe precatoria, 35 Oenocarpus bataua")
-        feedback.pushInfo("  Las ventanas traslapadas se combinan por puntaje, por lo que "
-                          "no hay costuras rectas donde dos ventanas discrepaban.")
-        feedback.pushInfo("  Las copas que se tocan se separan por su punto más angosto; "
+        feedback.pushInfo(_t("Valores de píxel en los rásteres de salida:",
+                             "Pixel values in the output rasters:"))
+        feedback.pushInfo(_t("  Cobertura detectada   Byte, nodata 0 - 0 fondo, "
+                          "1 Mauritia flexuosa, 2 Euterpe precatoria, 3 Oenocarpus bataua",
+                             "  Detected coverage    Byte, nodata 0 - 0 background, "
+                          "1 Mauritia flexuosa, 2 Euterpe precatoria, 3 Oenocarpus bataua"))
+        feedback.pushInfo(_t("  Individuos detectados Float32, nodata 0 (transparente) - "
+                          "15 Mauritia flexuosa, 25 Euterpe precatoria, 35 Oenocarpus bataua",
+                             "  Detected individuals Float32, nodata 0 (transparent) - "
+                          "15 Mauritia flexuosa, 25 Euterpe precatoria, 35 Oenocarpus bataua"))
+        feedback.pushInfo(_t("  Las ventanas traslapadas se combinan por puntaje, por lo que "
+                          "no hay costuras rectas donde dos ventanas discrepaban.",
+                             "  Overlapping windows combined by score, so no straight "
+                          "seams where two windows disagreed."))
+        feedback.pushInfo(_t("  Las copas que se tocan se separan por su punto más angosto; "
                           "cada copa se escribe con el tamaño que le da el mapa de "
-                          "profundidad, sin agrandarla para llenar la máscara de cobertura.")
+                          "profundidad, sin agrandarla para llenar la máscara de cobertura.",
+                             "  Touching crowns cut apart at their narrowest point; each "
+                          "crown is written at the size the depth map gives it, not "
+                          "grown to fill the coverage mask."))
         feedback.pushInfo("═" * 50)
 
         _results = {self.OUTPUT_FOLDER: OUTPUT_FOLDER,
@@ -713,43 +818,57 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         vez de escribir numeros que parecen metros y no lo son.
         """
         if layer is None or not layer.isValid():
-            raise QgsProcessingException(self.tr('No se pudo abrir el ráster de entrada.'))
+            raise QgsProcessingException(self.tr(_t('No se pudo abrir el ráster de entrada.',
+                                                    'The input raster could not be opened.')))
         if layer.bandCount() < 3:
             raise QgsProcessingException(self.tr(
-                'El ráster de entrada tiene {} banda(s); se necesita un ortomosaico RGB (3 bandas).'
+                _t('El ráster de entrada tiene {} banda(s); se necesita un ortomosaico RGB (3 bandas).',
+                   'The input raster has {} band(s); an RGB orthomosaic (3 bands) is needed.')
             ).format(layer.bandCount()))
 
         crs = layer.crs()
         if not crs.isValid():
             raise QgsProcessingException(self.tr(
-                'El ráster de entrada no tiene sistema de referencia de coordenadas. Asigne '
+                _t('El ráster de entrada no tiene sistema de referencia de coordenadas. Asigne '
                 'la zona UTM del vuelo (Ráster > Proyecciones > Asignar proyección) y '
-                'ejecute de nuevo.'))
+                'ejecute de nuevo.',
+                   'The input raster has no coordinate reference system. Assign the UTM zone '
+                'of the flight (Raster > Projections > Assign Projection) and run again.')))
         if crs.isGeographic():
             raise QgsProcessingException(self.tr(
-                'El ráster de entrada está en un SRC geográfico ({}), en grados. Las áreas '
+                _t('El ráster de entrada está en un SRC geográfico ({}), en grados. Las áreas '
                 'de las copas y las coordenadas necesitan metros: reproyéctelo a la zona '
                 'UTM del vuelo (Ráster > Proyecciones > Combar (reproyectar)) y ejecute '
-                'de nuevo.').format(crs.authid()))
+                'de nuevo.',
+                   'The input raster is in a geographic CRS ({}), in degrees. Crown areas and '
+                'coordinates need metres: reproject it to the UTM zone of the flight '
+                '(Raster > Projections > Warp) and run again.')).format(crs.authid()))
         if crs.mapUnits() != Qgis.DistanceUnit.Meters:
             raise QgsProcessingException(self.tr(
-                'El SRC del ráster de entrada ({}) no usa metros. Reproyéctelo a la zona '
-                'UTM del vuelo y ejecute de nuevo.').format(crs.authid()))
+                _t('El SRC del ráster de entrada ({}) no usa metros. Reproyéctelo a la zona '
+                'UTM del vuelo y ejecute de nuevo.',
+                   'The input raster CRS ({}) does not use metres. Reproject it to the UTM '
+                'zone of the flight and run again.')).format(crs.authid()))
         if 'UTM' not in crs.description().upper():
             feedback.pushWarning(self.tr(
-                'El SRC ({}) está proyectado en metros pero no es UTM. Las áreas son '
-                'válidas; los campos UTM(ESTE)/UTM(NORTE) contienen coordenadas en este SRC.'
+                _t('El SRC ({}) está proyectado en metros pero no es UTM. Las áreas son '
+                'válidas; los campos UTM(ESTE)/UTM(NORTE) contienen coordenadas en este SRC.',
+                   'The CRS ({}) is projected in metres but is not UTM. Areas are valid; the '
+                'UTM(ESTE)/UTM(NORTE) fields hold coordinates in this CRS.')
             ).format(crs.description()))
-        feedback.pushInfo('SRC: {} ({})'.format(crs.authid(), crs.description()))
+        feedback.pushInfo(_t('SRC: {} ({})', 'CRS: {} ({})').format(crs.authid(), crs.description()))
 
         pixel = abs(layer.rasterUnitsPerPixelX())
-        feedback.pushInfo('Tamaño de píxel: {:.2f} cm'.format(pixel * 100))
+        feedback.pushInfo(_t('Tamaño de píxel: {:.2f} cm', 'Pixel size: {:.2f} cm').format(pixel * 100))
         if not self.MIN_PIXEL_SIZE_M <= pixel <= self.MAX_PIXEL_SIZE_M:
             feedback.pushWarning(self.tr(
-                'El tamaño de píxel es de {:.1f} cm, fuera del rango admitido de 1-5 cm. '
+                _t('El tamaño de píxel es de {:.1f} cm, fuera del rango admitido de 1-5 cm. '
                 'Los modelos se entrenaron con unos 4 cm/píxel: es de esperar que haya '
                 'copas omitidas o fusionadas. Remuestree el ortomosaico a unos 4 cm para '
-                'obtener resultados confiables.'
+                'obtener resultados confiables.',
+                   'Pixel size is {:.1f} cm, outside the supported 1-5 cm range. The models '
+                'were trained at about 4 cm/pixel: expect missed or merged crowns. '
+                'Resample the orthomosaic to about 4 cm for reliable results.')
             ).format(pixel * 100))
 
     def name(self):
@@ -789,7 +908,7 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
 
     def shortHelpString(self):
         return self.tr(
-            'Manual: <a href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/">iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS</a>. '
+            _t('Manual: <a href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/">iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS</a>. '
             'Datos de muestra para probarlo: <a href="https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/tree/main/example">ortomosaicos de ejemplo con sus salidas</a>.'
             '<br><br>'
             'Detecta tres especies de palmeras amazónicas en imágenes RGB adquiridas con '
@@ -852,11 +971,74 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             'borde del ráster se conserva solo con su parte visible.\n\n'
             'Se ejecuta en CPU (ONNX Runtime CPUExecutionProvider); no se usa GPU.\n\n'
             'Requiere el entorno aislado y los modelos ONNX: abra primero "Dependencias '
-            'de palmeras" si la ejecución se detiene pidiéndolos.'
+            'de palmeras" si la ejecución se detiene pidiéndolos.',
+               'Manual: <a href="https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/">iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS</a>. '
+            'Sample data to try it out: <a href="https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/tree/main/example">example orthomosaics with their outputs</a>.'
+            '<br><br>'
+            'Detects three Amazonian palm species in RGB imagery acquired with RPAs: '
+            'aguaje (Mauritia flexuosa), huasai (Euterpe precatoria) and ungurahui '
+            '(Oenocarpus bataua).\n\n'
+            'Two models run one after the other. The first segments the canopy into '
+            'species classes; the second separates that coverage into individual '
+            'crowns. Everything is written to the output folder you choose, and the '
+            'rasters and vectors are added to the canvas when the run finishes.\n\n'
+            'WHAT THE RUN WRITES\n\n'
+            'detected_coverage.tif - where each species is, without separating '
+            'individuals. Byte, nodata 0. Pixel values: 0 background, 1 Mauritia '
+            'flexuosa (aguaje), 2 Euterpe precatoria (huasai), 3 Oenocarpus bataua '
+            '(ungurahui).\n\n'
+            'detected_individuals.tif - the crowns, one by one. Float32, nodata 0, so '
+            'the background is transparent when the layer loads. Pixel values: 15 '
+            'Mauritia flexuosa, 25 Euterpe precatoria, 35 Oenocarpus bataua. Every '
+            'connected group of pixels sharing a value is ONE crown; neighbouring '
+            'crowns are kept apart by a one pixel gap, which is what makes them '
+            'countable. Painted in a single colour they look joined, so to see them '
+            'apart use the polygons, or a random colour ramp.\n\n'
+            'detected_individuals_polygons.shp - one polygon per crown, with the fields '
+            'ID, CLASE (1, 2 or 3), ESPECIE (the name), ÁREA(m2), and UTM(ESTE) / '
+            'UTM(NORTE) for the centroid, in the CRS of the input raster.\n\n'
+            'detected_individuals_centroids.shp - the same crowns as points, one per '
+            'crown, with the same fields. Handy for counting, for joining to field '
+            'data, or for a density map.\n\n'
+            'detected_individuals_attributes.csv - the polygon attribute table as '
+            'text: one row per crown.\n\n'
+            'detected_individuals_report.csv - the summary: how many crowns and how '
+            'many hectares per species, plus a TOTAL row. The counts are the number of '
+            'crown polygons, so they always match the attribute table.\n\n'
+            'detected_coverage_polygons.shp - the coverage as polygons, one per '
+            'patch of a species rather than one per crown. This is where the '
+            'hectares in the report come from.\n\n'
+            'The counts and the areas per species also come back as algorithm outputs, '
+            'so they can be chained in a model.\n\n'
+            'HOW IT PROCESSES\n\n'
+            'The raster never enters the models whole: it is read in overlapping '
+            'windows and the predictions are combined by score, so no seams appear '
+            'where two windows disagreed. The window parameters control that grid, and '
+            'the log reports it - number of windows, inferences and memory per batch - '
+            'before any model runs.\n\n'
+            'Crowns are separated from the depth map the second model produces: the '
+            'high part of each crown is kept, and where two crowns share it, the join '
+            'is cut at its narrowest point. Nothing is grown afterwards, so a crown is '
+            'written at the size the model gives it, which is smaller than its full '
+            'canopy footprint.\n\n'
+            'LIMITATIONS\n\n'
+            'Detection is reliable for Mauritia flexuosa. Oenocarpus bataua is '
+            'detected with high precision but about half of its crowns are missed, and '
+            'most Euterpe precatoria crowns are missed (recall 0.07-0.29 in validation): '
+            'treat those two counts as minimum values and calibrate them with field data '
+            'before using them in an inventory.\n\n'
+            'Input: RGB orthomosaic in a projected CRS in metres (UTM), 1-5 cm/pixel. '
+            'Pixels equal to the NoData value of band 1, and pixels whose first band is '
+            '0, are left unclassified. A crown cut by the raster edge is kept with its '
+            'visible part only.\n\n'
+            'Runs on CPU (ONNX Runtime CPUExecutionProvider); no GPU is used.\n\n'
+            'Requires the isolated environment and the ONNX models: open "Palm '
+            'dependencies" first if the run stops asking for them.')
         )
 
     def shortDescription(self):
-        return self.tr('Detecta palmeras de aguaje, huasai y ungurahui en imágenes de RPA.')
+        return self.tr(_t('Detecta palmeras de aguaje, huasai y ungurahui en imágenes de RPA.',
+                          'Detects aguaje, huasai and ungurahui palms in RPA imagery.'))
 
     def tr(self, string):
         return QCoreApplication.translate('Processing', string)

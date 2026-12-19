@@ -13,6 +13,14 @@ from skimage import morphology
 
 from . import apply_model
 from . import apply_model_dwt
+try:
+    from ..palms_lang import t as _t
+except (ImportError, ValueError):  # run loose, in the isolated environment
+    import sys as _sys
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+    from palms_lang import t as _t
 
 # Suppress warnings
 warnings.filterwarnings('ignore')
@@ -77,15 +85,18 @@ def diagnostic_image_analysis(img_path):
     
     dataset = None
     
-    print("=== DIAGNÓSTICO DE IMAGEN ===")
-    print(f"Archivo: {os.path.basename(img_path)}")
-    print(f"Tamaño: {info['size']}")
-    print(f"Bandas: {info['bands']}")
-    print(f"Tipo de datos: {info['data_type']}")
-    print("Estadísticas por banda:")
+    print(_t("=== DIAGNÓSTICO DE IMAGEN ===", "=== IMAGE DIAGNOSIS ==="))
+    print(_t(f"Archivo: {os.path.basename(img_path)}",
+             f"File: {os.path.basename(img_path)}"))
+    print(_t(f"Tamaño: {info['size']}", f"Size: {info['size']}"))
+    print(_t(f"Bandas: {info['bands']}", f"Bands: {info['bands']}"))
+    print(_t(f"Tipo de datos: {info['data_type']}", f"Data type: {info['data_type']}"))
+    print(_t("Estadísticas por banda:", "Statistics per band:"))
     for stats in band_stats:
-        print(f"  Banda {stats['band']}: min={stats['min']:.2f}, max={stats['max']:.2f}, "
-              f"mean={stats['mean']:.2f}, std={stats['std']:.2f}, nodata={stats['nodata_pixels']}")
+        print(_t(f"  Banda {stats['band']}: min={stats['min']:.2f}, max={stats['max']:.2f}, "
+              f"mean={stats['mean']:.2f}, std={stats['std']:.2f}, nodata={stats['nodata_pixels']}",
+                 f"  Band {stats['band']}: min={stats['min']:.2f}, max={stats['max']:.2f}, "
+                 f"mean={stats['mean']:.2f}, std={stats['std']:.2f}, nodata={stats['nodata_pixels']}"))
     
     return info, band_stats
 
@@ -101,7 +112,8 @@ def improved_preprocessing(image_data, original_dtype, nodata_value, scaling='no
     # Convertir a float32 para procesamiento
     image_float = image_data.astype(np.float32)
     
-    print(f"Preprocesamiento: tipo_dato={original_dtype}, scaling={scaling}")
+    print(_t(f"Preprocesamiento: tipo_dato={original_dtype}, scaling={scaling}",
+             f"Preprocessing: data_type={original_dtype}, scaling={scaling}"))
     
     if scaling == 'normalize':
         # PREPROCESAMIENTO MEJORADO BASADO EN EL RANGO DINÁMICO
@@ -117,7 +129,8 @@ def improved_preprocessing(image_data, original_dtype, nodata_value, scaling='no
                 if p99 - p1 < 10:  # Rango muy pequeño
                     p1, p99 = np.percentile(valid_pixels, [0.5, 99.5])
                 
-                print(f"  Banda {b+1}: percentiles 1-99% = [{p1:.2f}, {p99:.2f}]")
+                print(_t(f"  Banda {b+1}: percentiles 1-99% = [{p1:.2f}, {p99:.2f}]",
+                         f"   Band {b+1}: percentiles 1-99% = [{p1:.2f}, {p99:.2f}]"))
                 
                 # Aplicar estiramiento de contraste mejorado
                 band_stretched = np.zeros_like(band_data)
@@ -141,7 +154,8 @@ def improved_preprocessing(image_data, original_dtype, nodata_value, scaling='no
         for b in range(image_float.shape[2]):
             image_float[nodata_mask, b] = -1
             
-        print(f"  Rango final: min={image_float.min():.3f}, max={image_float.max():.3f}")
+        print(_t(f"  Rango final: min={image_float.min():.3f}, max={image_float.max():.3f}",
+                 f"   Final range: min={image_float.min():.3f}, max={image_float.max():.3f}"))
         
     elif scaling == 'mean_std':
         # Escalado mean-std tradicional
@@ -181,7 +195,8 @@ def postprocess_mask(mask, min_region_size=30):
                     
         return cleaned_mask
     except ImportError:
-        print("ADVERTENCIA: skimage no disponible, saltando postprocesamiento")
+        print(_t("ADVERTENCIA: skimage no disponible, saltando postprocesamiento",
+                 "WARNING: skimage not available, skipping post-processing"))
         return mask
 
 ### Main Plugin Function ###
@@ -232,7 +247,8 @@ def oversized_crowns(individuals, pixel_size):
         big = np.bincount(labels.ravel(), minlength=count + 1) > limit
         big[0] = False
         if big.any():
-            print("Copas desmesuradas de {}: {} (más de {:.0f} m2)".format(
+            print(_t("Copas desmesuradas de {}: {} (más de {:.0f} m2)",
+                     "Oversized crowns of {}: {} (more than {:.0f} m2)").format(
                 sem_class, int(big.sum()), limit * pixel_size ** 2))
             found = big[labels] if found is None else (found | big[labels])
         del labels
@@ -291,7 +307,8 @@ def refine_oversized(image_path, mask_path, result_path, output_folder, model_pa
     scale = SECOND_PASS_PIXEL_M / pixel if coarse else 1.0
     windows = second_pass_windows(giant, int(np.ceil(window_radius * scale)))
     area = sum((r1 - r0) * (c1 - c0) for r0, r1, c0, c1 in windows)
-    print("Segundo pase sobre {} área(s), {:.0f} % de la imagen".format(
+    print(_t("Segundo pase sobre {} área(s), {:.0f} % de la imagen",
+             "Second pass on {} area(s), {:.0f} % of the image").format(
         len(windows), 100.0 * area / (width * height)))
 
     # The oversized crowns go out and the crowns of the second pass that lie mostly
@@ -314,15 +331,18 @@ def refine_oversized(image_path, mask_path, result_path, output_folder, model_pa
                       height=new_height, resampleAlg='average', creationOptions=options)
             gdal.Warp(mask, mask_path, outputBounds=bounds, width=new_width,
                       height=new_height, resampleAlg='mode', creationOptions=options)
-            print("Área {}: {} x {} px a {:.1f} cm, porque el píxel, {:.2f} cm, es "
-                  "más fino que {:.1f} cm".format(number + 1, new_width, new_height,
+            print(_t("Área {}: {} x {} px a {:.1f} cm, porque el píxel, {:.2f} cm, es "
+                  "más fino que {:.1f} cm",
+                     "Area {}: {} x {} px at {:.1f} cm, because the pixel, {:.2f} cm, is "
+                  "finer than {:.1f} cm").format(number + 1, new_width, new_height,
                                                   SECOND_PASS_PIXEL_M * 100, pixel * 100,
                                                   SECOND_PASS_BELOW_M * 100))
         else:
             window = [c0, r0, cols, rows]
             gdal.Translate(image, image_path, srcWin=window, creationOptions=options)
             gdal.Translate(mask, mask_path, srcWin=window, creationOptions=options)
-            print("Área {}: {} x {} px a la resolución de la imagen".format(
+            print(_t("Área {}: {} x {} px a la resolución de la imagen",
+                     "Area {}: {} x {} px at the resolution of the image").format(
                 number + 1, cols, rows))
 
         name, _mau, _eut, _oeno = apply_model_dwt.apply_instance_onnx(
@@ -367,7 +387,8 @@ def refine_oversized(image_path, mask_path, result_path, output_folder, model_pa
     apply_model_dwt.save_tiff_mask_final(first, result_path, reference)
     reference = None
     shutil.rmtree(folder, ignore_errors=True)
-    print("Copas después del segundo pase: {}".format(counts))
+    print(_t("Copas después del segundo pase: {}",
+             "Crowns after the second pass: {}").format(counts))
     return counts
 
 
@@ -414,23 +435,28 @@ def apply_palmeras(INPUT_RASTER, OUTPUT_RASTER,
     model_path = os.path.join(pluginPath, "model_deeplabv3_segmentation_v1.onnx")
     model_path2 = os.path.join(pluginPath, "model_dwt_instance_segmenetation_v1.onnx")
     
-    print("=== CONFIGURACIÓN DE MODELOS ===")
-    print(f"Modelo segmentación: {model_path}")
-    print(f"Modelo instancias: {model_path2}")
-    print(f"Radio de ventana: {window_radius}")
-    print(f"Radio interno de ventana: {internal_window_radius}")
+    print(_t("=== CONFIGURACIÓN DE MODELOS ===", "=== MODEL SETTINGS ==="))
+    print(_t(f"Modelo segmentación: {model_path}",
+             f"Segmentation model: {model_path}"))
+    print(_t(f"Modelo instancias: {model_path2}", f"Instance model: {model_path2}"))
+    print(_t(f"Radio de ventana: {window_radius}", f"Window radius: {window_radius}"))
+    print(_t(f"Radio interno de ventana: {internal_window_radius}",
+             f"Internal window radius: {internal_window_radius}"))
 
     ### Verificar si los modelos existen
     if not os.path.exists(model_path):
-        raise FileNotFoundError(f"El modelo ONNX no se encuentra en: {model_path}")
+        raise FileNotFoundError(_t(f"El modelo ONNX no se encuentra en: {model_path}",
+                                   f"The ONNX model is not in: {model_path}"))
     if not os.path.exists(model_path2):
-        raise FileNotFoundError(f"El modelo ONNX no se encuentra en: {model_path2}")
+        raise FileNotFoundError(_t(f"El modelo ONNX no se encuentra en: {model_path2}",
+                                   f"The ONNX model is not in: {model_path2}"))
 
     ### Create output folder if it doesn't exist
     os.makedirs(output_folder, exist_ok=True)
 
     # NUEVO: Ejecutar diagnóstico de imagen
-    print("=== EJECUTANDO DIAGNÓSTICO DE IMAGEN ===")
+    print(_t("=== EJECUTANDO DIAGNÓSTICO DE IMAGEN ===",
+             "=== RUNNING THE IMAGE DIAGNOSIS ==="))
     info, band_stats = diagnostic_image_analysis(INPUT_RASTER)
     
     ### Semantic segmentation con configuración mejorada
@@ -455,11 +481,15 @@ def apply_palmeras(INPUT_RASTER, OUTPUT_RASTER,
     mask = [name_mask_clas]
     roi = []
 
-    print("=== PROCESANDO INSTANCIAS ===")
-    print(f"Radio de ventana de instancias: {window_radius_instances}")
-    print(f"Radio interno de ventana de instancias: {internal_window_radius_instances}")
-    print(f"Dilatación de copa: {crown_dilation} m")
-    print(f"Separación de copas: {crown_separation} px")
+    print(_t("=== PROCESANDO INSTANCIAS ===", "=== PROCESSING INSTANCES ==="))
+    print(_t(f"Radio de ventana de instancias: {window_radius_instances}",
+             f"Instance window radius: {window_radius_instances}"))
+    print(_t(f"Radio interno de ventana de instancias: {internal_window_radius_instances}",
+             f"Instance internal window radius: {internal_window_radius_instances}"))
+    print(_t(f"Dilatación de copa: {crown_dilation} m",
+             f"Crown dilation: {crown_dilation} m"))
+    print(_t(f"Separación de copas: {crown_separation} px",
+             f"Crown separation: {crown_separation} px"))
 
     name_saved_final, mau, eut, oeno = apply_model_dwt.apply_instance_onnx(
         feature_file_list,
@@ -507,16 +537,24 @@ def apply_palmeras(INPUT_RASTER, OUTPUT_RASTER,
     if os.path.abspath(individuos) != os.path.abspath(OUTPUT_RASTER):
         shutil.copyfile(individuos, OUTPUT_RASTER)
 
-    print("=== RESULTADOS FINALES ===")
-    print(f"Individuos detectados: {individuos}")
-    print("   Float32, nodata 0 (transparente). Valores de píxel: "
-          "15 = Mauritia flexuosa, 25 = Euterpe precatoria, 35 = Oenocarpus bataua")
-    print(f"Cobertura detectada: {cobertura}")
-    print("   Byte, nodata 0. Valores de píxel: 0 = fondo, 1 = Mauritia flexuosa, "
-          "2 = Euterpe precatoria, 3 = Oenocarpus bataua")
-    print(f"Destino del procesamiento: {OUTPUT_RASTER}")
-    print(f"Mauritia flexuosa: {mau} palmeras")
-    print(f"Euterpe precatoria: {eut} palmeras")
-    print(f"Oenocarpus bataua: {oeno} palmeras")
+    print(_t("=== RESULTADOS FINALES ===", "=== FINAL RESULTS ==="))
+    print(_t(f"Individuos detectados: {individuos}",
+             f"Detected individuals: {individuos}"))
+    print(_t("   Float32, nodata 0 (transparente). Valores de píxel: "
+          "15 = Mauritia flexuosa, 25 = Euterpe precatoria, 35 = Oenocarpus bataua",
+             "   Float32, nodata 0 (transparent). Pixel values: "
+          "15 = Mauritia flexuosa, 25 = Euterpe precatoria, 35 = Oenocarpus bataua"))
+    print(_t(f"Cobertura detectada: {cobertura}", f"Detected coverage: {cobertura}"))
+    print(_t("   Byte, nodata 0. Valores de píxel: 0 = fondo, 1 = Mauritia flexuosa, "
+          "2 = Euterpe precatoria, 3 = Oenocarpus bataua",
+             "   Byte, nodata 0. Pixel values: 0 = background, 1 = Mauritia flexuosa, "
+          "2 = Euterpe precatoria, 3 = Oenocarpus bataua"))
+    print(_t(f"Destino del procesamiento: {OUTPUT_RASTER}",
+             f"Processing destination: {OUTPUT_RASTER}"))
+    print(_t(f"Mauritia flexuosa: {mau} palmeras", f"Mauritia flexuosa: {mau} palms"))
+    print(_t(f"Euterpe precatoria: {eut} palmeras",
+             f"Euterpe precatoria: {eut} palms"))
+    print(_t(f"Oenocarpus bataua: {oeno} palmeras",
+             f"Oenocarpus bataua: {oeno} palms"))
 
     return OUTPUT_RASTER, cobertura, mau, eut, oeno

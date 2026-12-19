@@ -35,9 +35,10 @@ changelog=1.2.0
   - Linux support: the isolated environment is now created on Linux too (tested on
     Ubuntu 24.04 with QGIS 3.44.14). A Dockerfile in the repository builds a container
     that runs the tests and the example without a display.
-  - The interface and the messages of the plugin are now in Spanish throughout, the
-    language of the forestry agencies that use it. Before, they mixed Spanish and
-    English. The online manual is in English and Spanish.
+  - The interface and the messages of the plugin follow the language of QGIS: Spanish,
+    the language of the forestry agencies that use it, when QGIS runs in Spanish, and
+    English in any other language. Before, they mixed Spanish and English. The online
+    manual is in English and Spanish.
   - macOS support: the isolated environment is now created on macOS too (tested on
     macOS 26.6, Apple Silicon, with QGIS 3.44.16).
   - Restore the image preprocessing of the semantic model to the one of the version

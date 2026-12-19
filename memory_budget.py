@@ -13,6 +13,11 @@ ser cada bloque para que quepa en el presupuesto que se le dé.
 import os
 import platform
 
+try:
+    from .palms_lang import t as _t
+except ImportError:  # imported loose, with the plugin folder on sys.path
+    from palms_lang import t as _t
+
 BYTES_PER_MB = 1024.0 * 1024.0
 
 
@@ -222,9 +227,11 @@ def describe(width, height, window_radius, windows_per_batch, n_classes=4,
         "   TOTAL               {:>8.0f} MB".format(entero["total"]),
     ]
     if total:
-        lineas.append("Memoria del sistema: {:.0f} MB libres de {:.0f} MB".format(libre, total))
+        lineas.append(_t("Memoria del sistema: {:.0f} MB libres de {:.0f} MB",
+                         "System memory: {:.0f} MB free of {:.0f} MB").format(libre, total))
     else:
-        lineas.append("Memoria del sistema: no se pudo consultar")
+        lineas.append(_t("Memoria del sistema: no se pudo consultar",
+                         "System memory: could not be read"))
     if budget_mb > 0:
-        lineas.append("Presupuesto de trabajo: {:.0f} MB".format(budget_mb))
+        lineas.append(_t("Presupuesto de trabajo: {:.0f} MB", "Working budget: {:.0f} MB").format(budget_mb))
     return lineas, entero, libre, total

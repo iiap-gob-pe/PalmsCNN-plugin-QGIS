@@ -1,7 +1,7 @@
 # Entrada, parámetros y salidas { #input-parameters-and-outputs }
 
 !!! note
-    La interfaz y los mensajes del complemento están en español. En este manual, las etiquetas se citan tal como aparecen en pantalla.
+    La interfaz y los mensajes del complemento siguen el idioma de QGIS: español cuando QGIS está en español, inglés en cualquier otro idioma. Esta página cita la interfaz en español; la versión en inglés del manual cita la interfaz en inglés.
 
 ## Ráster de entrada { #input-raster }
 
@@ -51,6 +51,9 @@ Todas se escriben en la carpeta de salida. Los rásteres y las capas vectoriales
 | Cobertura | Copas | Polígonos y centroides |
 |---|---|---|
 | ![Cobertura](images/examples/madre_de_dios_coverage.jpg) | ![Copas](images/examples/madre_de_dios_individuals.jpg) | ![Polígonos](images/examples/madre_de_dios_polygons.jpg) |
+
+!!! note "Colores en QGIS"
+    Los colores de las figuras se añadieron para esta página. El complemento escribe `detected_coverage.tif` y `detected_individuals.tif` como rásteres de una banda sin estilo, por lo que QGIS los muestra en escala de grises. Para colorearlos, abra **Propiedades de la capa → Simbología**, elija **Paleta/Valores únicos** y pulse **Clasificar**: los valores son 1, 2 y 3 en el ráster de cobertura y 15, 25 y 35 en el de copas (*M. flexuosa*, *E. precatoria* y *O. bataua*).
 
 ### Atributos de las copas { #crown-attributes }
 

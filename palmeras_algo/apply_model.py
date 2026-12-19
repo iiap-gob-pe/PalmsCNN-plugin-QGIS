@@ -20,6 +20,15 @@ except (ImportError, ValueError):
             _sys.path.insert(0, _raiz)
         import memory_budget
 
+try:
+    from ..palms_lang import t as _t
+except (ImportError, ValueError):  # run loose, in the isolated environment
+    import sys as _sys
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+    from palms_lang import t as _t
+
 ### Helper Functions ###
 
 # Tipo que ONNX Runtime exige en la entrada. No es una eleccion nuestra: viene
@@ -238,12 +247,14 @@ def load_and_preprocess_tiff_improved(img_path, bands=3):
     """
     dataset = gdal.Open(img_path)
     if dataset is None:
-        raise ValueError(f"No se pudo abrir la imagen TIFF: {img_path}")
+        raise ValueError(_t(f"No se pudo abrir la imagen TIFF: {img_path}",
+                            f"Could not open the TIFF image: {img_path}"))
     
     # Detectar tipo de datos
     data_type = dataset.GetRasterBand(1).DataType
     data_type_name = gdal.GetDataTypeName(data_type)
-    print(f"Tipo de datos de la imagen: {data_type} ({data_type_name})")
+    print(_t(f"Tipo de datos de la imagen: {data_type} ({data_type_name})",
+             f"Data type of the image: {data_type} ({data_type_name})"))
     
     height, width = dataset.RasterYSize, dataset.RasterXSize
     img = np.zeros((height, width, bands), dtype=np.float32)
@@ -253,7 +264,8 @@ def load_and_preprocess_tiff_improved(img_path, bands=3):
         img_data = band.ReadAsArray()
         img[..., i] = img_data
     
-    print(f"Valores de la imagen (min, max, mean): {img.min():.2f}, {img.max():.2f}, {img.mean():.2f}")
+    print(_t(f"Valores de la imagen (min, max, mean): {img.min():.2f}, {img.max():.2f}, {img.mean():.2f}",
+             f"Image values (min, max, mean): {img.min():.2f}, {img.max():.2f}, {img.mean():.2f}"))
     
     # Manejo de valores no válidos
     nodata_count = 0
@@ -263,8 +275,10 @@ def load_and_preprocess_tiff_improved(img_path, bands=3):
         # Reemplazar nodata con 0
         for i in range(bands):
             img[img[..., i] == nodata_val, i] = 0
-        print(f"Valor nodata original: {nodata_val}")
-        print(f"Pixeles con valor nodata: {nodata_count}")
+        print(_t(f"Valor nodata original: {nodata_val}",
+                 f"Original nodata value: {nodata_val}"))
+        print(_t(f"Pixeles con valor nodata: {nodata_count}",
+                 f"Pixels with the nodata value: {nodata_count}"))
     
     img[np.isnan(img)] = 0
     img[np.isinf(img)] = 0
@@ -299,8 +313,10 @@ def save_tiff_mask(mask, output_path, reference_dataset):
     out_dataset.FlushCache()
     out_dataset = None
     
-    print(f"✓ Máscara guardada: {mask.shape[1]}x{mask.shape[0]} pixels")
-    print(f"✓ Geotransform aplicado: {geotransform}")
+    print(_t(f"✓ Máscara guardada: {mask.shape[1]}x{mask.shape[0]} pixels",
+             f"✓ Mask saved: {mask.shape[1]}x{mask.shape[0]} pixels"))
+    print(_t(f"✓ Geotransform aplicado: {geotransform}",
+             f"✓ Geotransform applied: {geotransform}"))
 
 def postprocess_segmentation_mask(mask, min_region_size=20):
     """
@@ -323,7 +339,8 @@ def postprocess_segmentation_mask(mask, min_region_size=20):
                     
         return cleaned_mask
     except ImportError:
-        print("ADVERTENCIA: skimage no disponible, saltando postprocesamiento")
+        print(_t("ADVERTENCIA: skimage no disponible, saltando postprocesamiento",
+                 "WARNING: skimage not available, skipping post-processing"))
         return mask
 
 def window_centers(size, window_radius, internal_window_radius):
@@ -377,8 +394,10 @@ def segment_in_blocks(dataset, session, input_name, output_name, model_dtype,
 
     for y0, y1, r0, r1, filas in bloques:
         alto = r1 - r0
-        print(f"Bloque filas {y0}-{y1} (leidas {r0}-{r1}, {len(filas)} centros) "
-              f"· {alto * width * bands * 4 / 1048576:.0f} MB de imagen")
+        print(_t(f"Bloque filas {y0}-{y1} (leidas {r0}-{r1}, {len(filas)} centros) "
+              f"· {alto * width * bands * 4 / 1048576:.0f} MB de imagen",
+                 f"Block of rows {y0}-{y1} (read {r0}-{r1}, {len(filas)} centres) "
+                 f"· {alto * width * bands * 4 / 1048576:.0f} MB of image"))
 
         block = np.zeros((alto, width, bands), dtype=np.float32)
         # El nodata de la banda 1 se pone a 0 en todas, como en la ruta normal
@@ -473,14 +492,17 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
     output_name = session.get_outputs()[0].name
 
     # Verificación del modelo
-    print("=== VERIFICACIÓN MODELO ONNX ===")
-    print(f"Nombre de entrada: {input_name}")
-    print(f"Forma de entrada: {session.get_inputs()[0].shape}")
-    print(f"Nombre de salida: {output_name}")
-    print(f"Forma de salida: {session.get_outputs()[0].shape}")
+    print(_t("=== VERIFICACIÓN MODELO ONNX ===", "=== ONNX MODEL CHECK ==="))
+    print(_t(f"Nombre de entrada: {input_name}", f"Input name: {input_name}"))
+    print(_t(f"Forma de entrada: {session.get_inputs()[0].shape}",
+             f"Input shape: {session.get_inputs()[0].shape}"))
+    print(_t(f"Nombre de salida: {output_name}", f"Output name: {output_name}"))
+    print(_t(f"Forma de salida: {session.get_outputs()[0].shape}",
+             f"Output shape: {session.get_outputs()[0].shape}"))
 
     model_dtype = _ORT_TO_NUMPY.get(session.get_inputs()[0].type, np.float32)
-    print(f"Tipo de entrada: {session.get_inputs()[0].type} -> numpy {np.dtype(model_dtype).name}")
+    print(_t(f"Tipo de entrada: {session.get_inputs()[0].type} -> numpy {np.dtype(model_dtype).name}",
+             f"Input dtype: {session.get_inputs()[0].type} -> numpy {np.dtype(model_dtype).name}"))
 
     # Si el modelo declara un tamano espacial fijo, un window_radius distinto haria
     # fallar session.run() con un error de dimensiones dificil de leer. Se comprueba
@@ -489,8 +511,10 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
     _spatial = [d for d in _in_shape[1:3] if isinstance(d, int) and d > 0]
     if _spatial and any(d != window_radius * 2 for d in _spatial):
         raise ValueError(
-            "El modelo ONNX espera ventanas de {0} x {0} px, pero window_radius={1} "
-            "produce ventanas de {2} x {2}. Usa window_radius={3} con este modelo."
+            _t("El modelo ONNX espera ventanas de {0} x {0} px, pero window_radius={1} "
+            "produce ventanas de {2} x {2}. Usa window_radius={3} con este modelo.",
+               "The ONNX model expects windows of {0} x {0} px, but window_radius={1} "
+               "gives windows of {2} x {2}. Use window_radius={3} with this model.")
             .format(_spatial[0], window_radius, window_radius * 2, _spatial[0] // 2))
 
     name_saved = None
@@ -498,7 +522,8 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
         # --- Proyeccion de memoria antes de reservar nada ---------------------
         probe = gdal.Open(img_path)
         if probe is None:
-            raise ValueError(f"No se pudo abrir la imagen TIFF: {img_path}")
+            raise ValueError(_t(f"No se pudo abrir la imagen TIFF: {img_path}",
+                                f"Could not open the TIFF image: {img_path}"))
         p_height, p_width = probe.RasterYSize, probe.RasterXSize
         p_rows = window_centers(p_height, window_radius, internal_window_radius)
         p_cols = window_centers(p_width, window_radius, internal_window_radius)
@@ -520,39 +545,50 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
                 bloque = memory_budget.estimate_semantic(
                     p_width, p_height, block_rows + window_radius * 4,
                     window_radius, por_lote, blend=blend_seams)
-                print(f"No cabe entero en {presupuesto:.0f} MB: se procesara en "
-                      f"franjas de {block_rows} filas (~{bloque['total']:.0f} MB cada una)")
+                print(_t(f"No cabe entero en {presupuesto:.0f} MB: se procesara en "
+                      f"franjas de {block_rows} filas (~{bloque['total']:.0f} MB cada una)",
+                         f"Does not fit whole in {presupuesto:.0f} MB: it will be processed in "
+                         f"strips of {block_rows} rows (~{bloque['total']:.0f} MB each)"))
             else:
-                print("Cabe entero en el presupuesto: no hace falta trocear")
+                print(_t("Cabe entero en el presupuesto: no hace falta trocear",
+                         "Fits whole in the budget: no need to split it"))
         probe = None
 
         if block_rows:
             dataset = gdal.Open(img_path)
             if scaling == 'unit':
                 limits = unit_divisors(dataset, bands=3)
-                print(f"Escalado a [0, 1]: divisor por banda {limits}")
+                print(_t(f"Escalado a [0, 1]: divisor por banda {limits}",
+                         f"Scaled to [0, 1]: divisor per band {limits}"))
             else:
-                print("Percentiles de cada banda leyendo por bloques...")
+                print(_t("Percentiles de cada banda leyendo por bloques...",
+                         "Percentiles of each band, reading in blocks..."))
                 limits = band_percentiles(dataset, bands=3)
                 for b, (lo, hi) in enumerate(limits):
-                    print(f"   banda {b + 1}: p1 {lo:.2f} · p99 {hi:.2f}")
+                    print(_t(f"   banda {b + 1}: p1 {lo:.2f} · p99 {hi:.2f}",
+                             f"   band {b + 1}: p1 {lo:.2f} · p99 {hi:.2f}"))
             collist = p_cols
             rowlist = p_rows
-            print(f"Número de ventanas: {len(rowlist)} filas x {len(collist)} columnas")
+            print(_t(f"Número de ventanas: {len(rowlist)} filas x {len(collist)} columnas",
+                     f"Number of windows: {len(rowlist)} rows x {len(collist)} columns"))
             output_mask, window_count = segment_in_blocks(
                 dataset, session, input_name, output_name, model_dtype,
                 window_radius, internal_window_radius, collist, rowlist,
                 batch_size, blend_seams, background_bias, limits, block_rows,
                 scaling=scaling)
-            print(f"Total de ventanas procesadas: {window_count}")
+            print(_t(f"Total de ventanas procesadas: {window_count}",
+                     f"Windows processed in total: {window_count}"))
 
-            print("Aplicando postprocesamiento...")
-            print(f"Antes postprocesamiento - Clases: {np.unique(output_mask, return_counts=True)}")
+            print(_t("Aplicando postprocesamiento...", "Applying post-processing..."))
+            print(_t(f"Antes postprocesamiento - Clases: {np.unique(output_mask, return_counts=True)}",
+                     f"Before post-processing - Classes: {np.unique(output_mask, return_counts=True)}"))
             output_mask_processed = postprocess_segmentation_mask(output_mask,
                                                                  min_region_size=20)
             del output_mask
-            print(f"Despues postprocesamiento - Clases: "
-                  f"{np.unique(output_mask_processed, return_counts=True)}")
+            print(_t(f"Despues postprocesamiento - Clases: "
+                  f"{np.unique(output_mask_processed, return_counts=True)}",
+                     f"After post-processing - Classes: "
+                     f"{np.unique(output_mask_processed, return_counts=True)}"))
 
             base_name = os.path.basename(img_path).split('.')[0]
             name_saved = f"{base_name}_argmax.tif"
@@ -560,19 +596,22 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
                 save_tiff_mask(output_mask_processed,
                                os.path.join(output_folder, name_saved), dataset)
             del output_mask_processed
-            print(f"Predicción completada para {img_path}")
+            print(_t(f"Predicción completada para {img_path}",
+                     f"Prediction completed for {img_path}"))
             dataset = None
             continue
 
         # Cargar con preprocesamiento mejorado
         img, dataset, original_nodata = load_and_preprocess_tiff_improved(img_path)
         height, width = img.shape[:2]
-        print(f"Tamaño de la imagen TIFF: {height}x{width}")
+        print(_t(f"Tamaño de la imagen TIFF: {height}x{width}",
+                 f"Size of the TIFF image: {height}x{width}"))
 
         # Aplicar preprocesamiento según el tipo de escalado
         if scaling == 'unit':
             divisores = unit_divisors(dataset, bands=3)
-            print(f"Escalado a [0, 1]: divisor por banda {divisores}")
+            print(_t(f"Escalado a [0, 1]: divisor por banda {divisores}",
+                     f"Scaled to [0, 1]: divisor per band {divisores}"))
             img = scale_to_unit(img, divisores)
         elif scaling == 'mean_std':
             img = scale_image_mean_std(img)
@@ -594,7 +633,8 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
         rowlist = list(range(window_radius, height - window_radius + 1, internal_window_radius * 2))
         if rowlist and rowlist[-1] < height - window_radius:
             rowlist.append(height - window_radius)
-        print(f"Número de ventanas: {len(rowlist)} filas x {len(collist)} columnas")
+        print(_t(f"Número de ventanas: {len(rowlist)} filas x {len(collist)} columnas",
+                 f"Number of windows: {len(rowlist)} rows x {len(collist)} columns"))
 
         window_count = 0
         win_size = window_radius * 2
@@ -603,8 +643,10 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
         # columna entera, que es lo que se hacia siempre.
         step = batch_size if batch_size and batch_size > 0 else max(1, len(rowlist))
         window_mb = win_size * win_size * bands * np.dtype(model_dtype).itemsize / 1048576
-        print(f"Lote: hasta {step} ventanas x {window_mb:.2f} MB = "
-              f"{step * window_mb:.1f} MB por inferencia")
+        print(_t(f"Lote: hasta {step} ventanas x {window_mb:.2f} MB = "
+              f"{step * window_mb:.1f} MB por inferencia",
+                 f"Batch: up to {step} windows x {window_mb:.2f} MB = "
+                 f"{step * window_mb:.1f} MB per inference"))
 
         for col_idx, col in enumerate(collist):
             # Se descartan filas por aritmetica en vez de recortar la ventana para mirar
@@ -613,7 +655,8 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
                             if row - window_radius >= 0 and row + window_radius <= height]
             if not rows_for_col:
                 continue
-            print(f"Procesando {len(rows_for_col)} ventanas en columna {col}")
+            print(_t(f"Procesando {len(rows_for_col)} ventanas en columna {col}",
+                     f"Processing {len(rows_for_col)} windows in column {col}"))
             print(f"PROGRESO fase=semantica hechas={col_idx + 1} de={len(collist)}")
 
             for start in range(0, len(rows_for_col), step):
@@ -631,7 +674,8 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
                 # Verificar rango de datos antes de predicción
                 lo_esperado = 0.0 if scaling == 'unit' else -1.0
                 if batch.min() < lo_esperado - 0.1 or batch.max() > 1.1:
-                    print(f"ADVERTENCIA: Rango de ventana inusual - Min: {batch.min():.3f}, Max: {batch.max():.3f}")
+                    print(_t(f"ADVERTENCIA: Rango de ventana inusual - Min: {batch.min():.3f}, Max: {batch.max():.3f}",
+                             f"WARNING: Unusual window range - Min: {batch.min():.3f}, Max: {batch.max():.3f}"))
 
                 pred = session.run([output_name], {input_name: batch})[0]
                 del batch
@@ -654,8 +698,10 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
                         # Solo cuenta como cubierto lo que recibe un peso apreciable: el
                         # borde de la ventana, donde el peso se apaga, no debe decidir.
                         core = weight > 0.05
-                        print(f"Acumulador de puntuaciones: {height}x{width}x{n_classes} "
-                              f"float32 = {scores.nbytes / 1048576:.0f} MB")
+                        print(_t(f"Acumulador de puntuaciones: {height}x{width}x{n_classes} "
+                              f"float32 = {scores.nbytes / 1048576:.0f} MB",
+                                 f"Score accumulator: {height}x{width}x{n_classes} "
+                                 f"float32 = {scores.nbytes / 1048576:.0f} MB"))
                     for i, row in enumerate(chunk_rows):
                         # Se suma la ventana ENTERA, no solo su nucleo: el solape deja de
                         # descartarse y pasa a votar.
@@ -677,26 +723,31 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
             # Un unico argmax sobre la evidencia sumada. Donde dos ventanas discrepaban,
             # antes ganaba la ultima en escribirse; ahora gana la suma de los votos, y
             # las costuras rectas del mosaico desaparecen.
-            print("Combinando ventanas solapadas (argmax sobre la suma de puntuaciones)")
+            print(_t("Combinando ventanas solapadas (argmax sobre la suma de puntuaciones)",
+                     "Combining overlapping windows (argmax over the sum of scores)"))
             output_mask = np.argmax(scores, axis=-1).astype(np.uint8)
             output_mask[~covered] = 0                     # sin ninguna ventana encima
-            print(f"Cubierto por alguna ventana: {covered.mean() * 100:.1f} % del raster")
+            print(_t(f"Cubierto por alguna ventana: {covered.mean() * 100:.1f} % del raster",
+                     f"Covered by some window: {covered.mean() * 100:.1f} % of the raster"))
             del scores, covered
 
-        print(f"Total de ventanas procesadas: {window_count}")
+        print(_t(f"Total de ventanas procesadas: {window_count}",
+                 f"Windows processed in total: {window_count}"))
         
         # Aplicar máscara de píxeles válidos
         output_mask[img[..., 0] == 0] = 0
         
         # APLICAR POSTPROCESAMIENTO MEJORADO
-        print("Aplicando postprocesamiento...")
+        print(_t("Aplicando postprocesamiento...", "Applying post-processing..."))
         original_stats = np.unique(output_mask, return_counts=True)
-        print(f"Antes postprocesamiento - Clases: {original_stats}")
+        print(_t(f"Antes postprocesamiento - Clases: {original_stats}",
+                 f"Before post-processing - Classes: {original_stats}"))
         
         output_mask_processed = postprocess_segmentation_mask(output_mask, min_region_size=20)
         
         final_stats = np.unique(output_mask_processed, return_counts=True)
-        print(f"Despues postprocesamiento - Clases: {final_stats}")
+        print(_t(f"Despues postprocesamiento - Clases: {final_stats}",
+                 f"After post-processing - Classes: {final_stats}"))
 
         base_name = os.path.basename(img_path).split('.')[0]
         name_saved = f"{base_name}_argmax.tif"
@@ -704,7 +755,8 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
             tif_output_path = os.path.join(output_folder, name_saved)
             save_tiff_mask(output_mask_processed, tif_output_path, dataset)
 
-        print(f"Predicción completada para {img_path}")
+        print(_t(f"Predicción completada para {img_path}",
+                 f"Prediction completed for {img_path}"))
         dataset = None
 
     return name_saved

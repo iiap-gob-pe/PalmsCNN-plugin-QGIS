@@ -9,6 +9,11 @@ Nothing here reads pixel data: it only reports the grid a given pair of radii
 produces, so the algorithm can log it before spending minutes on the models.
 """
 
+try:
+    from .palms_lang import t as _t
+except ImportError:  # imported loose, with the plugin folder on sys.path
+    from palms_lang import t as _t
+
 
 def resolve_internal_radius(window_radius, internal_window_radius=None, factor=0.75):
     """Return the effective internal_window_radius, clamped to [1, window_radius].
@@ -92,16 +97,24 @@ def describe_geometry(geo, width, height):
     """Readable summary of the grid, for the Processing log."""
     wr, iwr = geo['window_radius'], geo['internal_window_radius']
     lines = [
-        'Ráster: {} x {} px'.format(width, height),
-        'window_radius = {} px  ->  ventana de {} x {} px',
-        'internal_window_radius = {} px  ->  núcleo de {} x {} px',
-        'margen descartado = {} px por lado',
-        'paso = {} px, traslape entre ventanas = {} px',
-        'rejilla: {} filas x {} columnas = {} ventanas',
-        'inferencias (una por columna): {}',
-        'lote por inferencia: {} ventanas, {:.1f} MB como float32',
-        'ráster normalizado en memoria: {:.0f} MB (float32, cargado completo)',
-        'cobertura del núcleo: {:.1f} % del ráster',
+        _t('Ráster: {} x {} px', 'Raster: {} x {} px').format(width, height),
+        _t('window_radius = {} px  ->  ventana de {} x {} px',
+           'window_radius = {} px  ->  window of {} x {} px'),
+        _t('internal_window_radius = {} px  ->  núcleo de {} x {} px',
+           'internal_window_radius = {} px  ->  core of {} x {} px'),
+        _t('margen descartado = {} px por lado',
+           'discarded margin = {} px per side'),
+        _t('paso = {} px, traslape entre ventanas = {} px',
+           'stride = {} px, overlap between windows = {} px'),
+        _t('rejilla: {} filas x {} columnas = {} ventanas',
+           'grid: {} rows x {} columns = {} windows'),
+        _t('inferencias (una por columna): {}', 'inferences (one per column): {}'),
+        _t('lote por inferencia: {} ventanas, {:.1f} MB como float32',
+           'batch per inference: {} windows, {:.1f} MB as float32'),
+        _t('ráster normalizado en memoria: {:.0f} MB (float32, cargado completo)',
+           'normalised raster held in memory: {:.0f} MB (float32, loaded whole)'),
+        _t('cobertura del núcleo: {:.1f} % del ráster',
+           'core coverage: {:.1f} % of the raster'),
     ]
     lines[1] = lines[1].format(wr, wr * 2, wr * 2)
     lines[2] = lines[2].format(iwr, iwr * 2, iwr * 2)
@@ -114,6 +127,8 @@ def describe_geometry(geo, width, height):
     lines[9] = lines[9].format(geo['coverage'])
 
     if not geo['collist'] or not geo['rowlist']:
-        lines.append('ADVERTENCIA: 2 x window_radius es mayor que el ráster; '
-                     'no se produciría ninguna ventana.')
+        lines.append(_t('ADVERTENCIA: 2 x window_radius es mayor que el ráster; '
+                     'no se produciría ninguna ventana.',
+                        'WARNING: 2 x window_radius is larger than the raster; '
+                     'no window would be produced.'))
     return lines

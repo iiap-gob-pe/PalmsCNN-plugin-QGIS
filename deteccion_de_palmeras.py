@@ -40,6 +40,7 @@ from qgis.PyQt.QtGui import QIcon#icon
 import processing #icon
 from qgis.core import QgsProcessingAlgorithm, QgsApplication
 from .deteccion_de_palmeras_provider import DeteccionDePalmerasProvider
+from .palms_lang import t as _t
 
 cmd_folder = os.path.split(inspect.getfile(inspect.currentframe()))[0]
 
@@ -64,7 +65,7 @@ class DeteccionDePalmerasPlugin(object):
         icon = os.path.join(os.path.join(cmd_folder, 'logo.png'))#icon
         self.action = QAction(
             QIcon(icon),
-            u"Detección de palmeras", self.iface.mainWindow())#icon
+            _t(u"Detección de palmeras", u"Palm detection"), self.iface.mainWindow())#icon
         self.action.triggered.connect(self.run)#icon
         self.iface.addPluginToMenu(u"&Palmeras", self.action)#icon
         self.iface.addToolBarIcon(self.action)#icon
@@ -102,7 +103,8 @@ class DeteccionDePalmerasPlugin(object):
             from qgis.PyQt.QtWidgets import QMessageBox
             QMessageBox.critical(
                 self.iface.mainWindow(),
-                "Error de dependencias",
-                "No se pudieron verificar las dependencias necesarias.\n\n" +
+                _t("Error de dependencias", "Dependency error"),
+                _t("No se pudieron verificar las dependencias necesarias.\n\n",
+                   "The required dependencies could not be verified.\n\n") +
                 str(e)
             )

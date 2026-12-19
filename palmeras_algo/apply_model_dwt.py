@@ -9,6 +9,15 @@ import os
 import onnxruntime as ort
 from osgeo import gdal
 
+try:
+    from ..palms_lang import t as _t
+except (ImportError, ValueError):  # run loose, in the isolated environment
+    import sys as _sys
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+    from palms_lang import t as _t
+
 # CONSTANTES MEJORADAS basadas en el aplicativo que funciona
 CLASS_TO_SS = {"mauritia": -128, "euterpe": -96, "oenocarpus": -64}
 CLASS_TO_CITYSCAPES = {"mauritia": 15, "euterpe": 25, "oenocarpus": 35}
@@ -802,13 +811,16 @@ def save_tiff_mask_final(mask, output_path, reference_dataset):
         # Con nodata = 0, un raster sin ninguna copa detectada no tiene un solo pixel
         # valido y GDAL no puede muestrear nada. Es un resultado legitimo -en esa zona
         # no hay palmeras- y no debe tumbar la ejecucion entera.
-        print(f"Sin píxeles válidos, se omiten las estadísticas: {err}")
+        print(_t(f"Sin píxeles válidos, se omiten las estadísticas: {err}",
+                 f"No valid pixels, statistics skipped: {err}"))
     
     out_dataset.FlushCache()
     out_dataset = None
     
-    print(f"✓ Raster final guardado: {mask.shape[1]}x{mask.shape[0]}")
-    print(f"✓ Geotransform aplicada: {new_gt}")
+    print(_t(f"✓ Raster final guardado: {mask.shape[1]}x{mask.shape[0]}",
+             f"✓ Final raster saved: {mask.shape[1]}x{mask.shape[0]}"))
+    print(_t(f"✓ Geotransform aplicada: {new_gt}",
+             f"✓ Geotransform applied: {new_gt}"))
 
 def apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path2,
                         window_radius, internal_window_radius, make_tif=True,
@@ -845,10 +857,13 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
     session = ort.InferenceSession(model_path2, providers=providers, sess_options=session_options)
     input_names = [inp.name for inp in session.get_inputs()]
     
-    print("=== CONFIGURACIÓN INSTANCIAS ONNX ===")
-    print(f"Entradas del modelo: {input_names}")
-    print(f"Radio de ventana: {window_radius}")
-    print(f"Radio interno de ventana: {internal_window_radius}")
+    print(_t("=== CONFIGURACIÓN INSTANCIAS ONNX ===",
+             "=== ONNX INSTANCE SETTINGS ==="))
+    print(_t(f"Entradas del modelo: {input_names}",
+             f"Model inputs: {input_names}"))
+    print(_t(f"Radio de ventana: {window_radius}", f"Window radius: {window_radius}"))
+    print(_t(f"Radio interno de ventana: {internal_window_radius}",
+             f"Internal window radius: {internal_window_radius}"))
 
     dataset = gdal.Open(image_path, gdal.GA_ReadOnly)
     datasetresponse = gdal.Open(mask_path, gdal.GA_ReadOnly)
@@ -877,7 +892,8 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
             memoria.SetProjection(datasetresponse.GetProjection())
             memoria.GetRasterBand(1).WriteArray(rellena)
             datasetresponse = memoria
-        print("Huecos rellenados en la mascara antes del DWT: {} px".format(anadidos))
+        print(_t("Huecos rellenados en la mascara antes del DWT: {} px",
+                 "Holes filled in the mask before the DWT: {} px").format(anadidos))
         del clases, rellena
 
     # Tamano de pixel del raster: con el, la separacion entre copas se fija en metros
@@ -886,13 +902,17 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
     if geotransform:
         pixel_size = abs(geotransform[1])
     if pixel_size >= MIN_PIXEL_SIZE_M:
-        print(f"Tamaño de píxel: {pixel_size * 100:.2f} cm")
+        print(_t(f"Tamaño de píxel: {pixel_size * 100:.2f} cm",
+                 f"Pixel size: {pixel_size * 100:.2f} cm"))
         for _cls, _m in sorted(MIN_CROWN_SPACING_M.items()):
-            print("   {:11s} separacion minima {:.1f} m = {} px".format(
+            print(_t("   {:11s} separacion minima {:.1f} m = {} px",
+                     "   {:11s} minimum spacing {:.1f} m = {} px").format(
                 _cls, _m, max(3, int(round(_m / pixel_size)))))
     else:
-        print("Tamaño de píxel desconocido o no metrico: la separacion se estimara "
-              "del tamano aparente de las copas en cada ventana.")
+        print(_t("Tamaño de píxel desconocido o no metrico: la separacion se estimara "
+              "del tamano aparente de las copas en cada ventana.",
+                 "Pixel size unknown or not in metres: the spacing will be estimated "
+              "from the apparent size of the crowns in each window."))
 
     bandas = min(dataset.RasterCount, 3)
 
@@ -905,7 +925,8 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
     # son -128, -96 y -64- y ahorra tres cuartas partes frente a float32.
     raw_depth = np.zeros((dataset.RasterYSize, dataset.RasterXSize), dtype=np.uint8)
     raw_ss = np.zeros((dataset.RasterYSize, dataset.RasterXSize), dtype=np.int8)
-    print("Mosaico del DWT: {:.0f} MB (profundidad + mascara)".format(
+    print(_t("Mosaico del DWT: {:.0f} MB (profundidad + mascara)",
+             "DWT mosaic: {:.0f} MB (depth + mask)").format(
         (raw_depth.nbytes + raw_ss.nbytes) / 1048576))
 
     cr = [0, dataset.RasterXSize]
@@ -921,8 +942,10 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
 
     win_size = window_radius * 2
 
-    print(f"Procesando {len(rowlist)} filas x {len(collist)} columnas")
-    print(f"Tamaño de ventana: {win_size}x{win_size}")
+    print(_t(f"Procesando {len(rowlist)} filas x {len(collist)} columnas",
+             f"Processing {len(rowlist)} rows x {len(collist)} columns"))
+    print(_t(f"Tamaño de ventana: {win_size}x{win_size}",
+             f"Window size: {win_size}x{win_size}"))
 
     for col_idx, col in enumerate(collist):
         print(f"PROGRESO fase=instancias hechas={col_idx + 1} de={len(collist)}")
@@ -982,7 +1005,8 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
 
             if input_j.shape != (win_size, win_size, 4):
                 raise ValueError(
-                    "Ventana de instancias con forma inesperada: {}".format(input_j.shape))
+                    _t("Ventana de instancias con forma inesperada: {}",
+                       "Instance window with an unexpected shape: {}").format(input_j.shape))
 
             outputs = session.run(None, {
                 input_names[0]: input_j[np.newaxis, ...],
@@ -990,7 +1014,8 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
             })
             tmp_output = outputs[0][0]
             outputBatch[j] = tmp_output.astype(np.uint8)
-            print(f"Ventana {j} procesada exitosamente")
+            print(_t(f"Ventana {j} procesada exitosamente",
+                     f"Window {j} processed successfully"))
 
         mm = 0
         if internal_window_radius < window_radius:
@@ -1031,9 +1056,11 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
                              base + '_dwt_crudo_ssmask.tif', dataset)
         save_tiff_mask_final(crown_filter(raw_depth, raw_ss, pixel_size),
                              base + '_dwt_filtrado.tif', dataset)
-        print(f"Depuracion: rasteres del DWT junto a {base}")
+        print(_t(f"Depuracion: rasteres del DWT junto a {base}",
+                 f"Debugging: DWT rasters next to {base}"))
 
-    print("Separando copas sobre el mosaico completo...")
+    print(_t("Separando copas sobre el mosaico completo...",
+             "Separating crowns over the whole mosaic..."))
     # Sin try/except: si la separacion falla, la ejecucion falla. Antes el error se
     # anotaba y se seguia con el raster vacio, y el informe salia con 0 palmeras.
     output = watershed_cut(raw_depth, raw_ss, crown_separation,
@@ -1046,20 +1073,25 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
     # 5 px son 22 cm a 4,5 cm/px y 10 cm a 2 cm/px.
     if crown_dilation and pixel_size and pixel_size >= MIN_PIXEL_SIZE_M:
         dilation_px = int(round(crown_dilation / pixel_size))
-        verbo = "erosion" if dilation_px < 0 else "dilatacion"
-        print(f"Ajuste de copa: {crown_dilation} m = {dilation_px} px ({verbo})")
+        verbo = ("erosion" if dilation_px < 0
+                 else _t("dilatacion", "dilation"))
+        print(_t(f"Ajuste de copa: {crown_dilation} m = {dilation_px} px ({verbo})",
+                 f"Crown adjustment: {crown_dilation} m = {dilation_px} px ({verbo})"))
     else:
         dilation_px = int(round(crown_dilation))
         if crown_dilation:
-            print(f"Dilatación de copa: {dilation_px} px (sin tamaño de píxel conocido)")
+            print(_t(f"Dilatación de copa: {dilation_px} px (sin tamaño de píxel conocido)",
+                     f"Crown dilation: {dilation_px} px (pixel size unknown)"))
 
     if separation_report:
-        unit = ("separación mínima entre copas, px" if crown_separation < 0
-                else "radio de erosión, px")
-        print(f"Separación de copas usada ({unit}):")
+        unit = (_t("separación mínima entre copas, px", "minimum crown spacing, px") if crown_separation < 0
+                else _t("radio de erosión, px", "erosion radius, px"))
+        print(_t(f"Separación de copas usada ({unit}):",
+                 f"Crown separation actually used ({unit}):"))
         for semClass in sorted(separation_report):
             values = separation_report[semClass]
-            print("   {:11s} mediana {:.0f} (mín {:.0f}, máx {:.0f}, {} ventanas)".format(
+            print(_t("   {:11s} mediana {:.0f} (mín {:.0f}, máx {:.0f}, {} ventanas)",
+                     "   {:11s} median {:.0f} (min {:.0f}, max {:.0f}, {} windows)").format(
                 semClass, float(np.median(values)), min(values), max(values), len(values)))
 
     # La mascara semantica completa: 1 byte por pixel, y evita que la dilatacion se
@@ -1079,7 +1111,7 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
     if make_tif:
         # USAR LA NUEVA FUNCIÓN DE GUARDADO
         save_tiff_mask_final(output, out_path, dataset)
-        print(f"Archivo TIFF guardado: {out_path}")
+        print(_t(f"Archivo TIFF guardado: {out_path}", f"TIFF file saved: {out_path}"))
 
     mau = quantification['mauritia']
     eut = quantification['euterpe']

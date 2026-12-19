@@ -16,6 +16,7 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.PyQt.QtCore import Qt, QThread
 from ._env_core import EnvCore, ModelDownloadWorker
+from .palms_lang import t as _t
 
 _env = EnvCore(plugin_name="deteccion_de_palmeras_env")
 
@@ -26,7 +27,7 @@ class DependenciesDialog(QDialog):
     """
     def __init__(self, iface=None, parent=None):
         super().__init__(parent or (iface.mainWindow() if iface else None))
-        self.setWindowTitle("Dependencias de palmeras")
+        self.setWindowTitle(_t("Dependencias de palmeras", "Palm dependencies"))
         self.setWindowModality(Qt.WindowModality.ApplicationModal)
         self.resize(780, 520)
         self.ok_when_closed = False
@@ -34,16 +35,19 @@ class DependenciesDialog(QDialog):
         w = QWidget(self)
         v = QVBoxLayout(w)
 
-        v.addWidget(QLabel("<b>Preparar el entorno virtual (venv) del complemento</b>"))
+        v.addWidget(QLabel(_t("<b>Preparar el entorno virtual (venv) del complemento</b>",
+                              "<b>Prepare virtual environment (venv) for the plugin</b>")))
         info = QLabel(
-            "Se creará un entorno virtual aislado con las dependencias necesarias "
-            "para ejecutar el modelo de detección de palmeras (NumPy 2, scikit-image, onnxruntime)."
+            _t("Se creará un entorno virtual aislado con las dependencias necesarias "
+            "para ejecutar el modelo de detección de palmeras (NumPy 2, scikit-image, onnxruntime).",
+               "An isolated virtual environment will be created with the dependencies needed "
+            "to run the palm tree detection model (NumPy 2, scikit-image, onnxruntime).")
         )
         info.setWordWrap(True)
         v.addWidget(info)
 
-        self.btn_prep = QPushButton("Preparar entorno")
-        self.btn_close = QPushButton("Cerrar")
+        self.btn_prep = QPushButton(_t("Preparar entorno", "Prepare environment"))
+        self.btn_close = QPushButton(_t("Cerrar", "Close"))
         hb = QHBoxLayout()
         hb.addWidget(self.btn_prep)
         hb.addWidget(self.btn_close)
@@ -56,7 +60,7 @@ class DependenciesDialog(QDialog):
 
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
-        self.log.setPlaceholderText("Salida del proceso...")
+        self.log.setPlaceholderText(_t("Salida del proceso...", "Output of the process..."))
         v.addWidget(self.log, 1)
 
         # Trabajo en curso: secuencia de procesos (venv + pip) e hilo de modelos
@@ -68,21 +72,28 @@ class DependenciesDialog(QDialog):
         _mismatch = _env.numpy_mismatch()
         if _mismatch:
             self.log.appendPlainText(
-                "⚠️ El entorno tiene numpy {} pero esta versión de QGIS trae numpy {}. "
+                _t("⚠️ El entorno tiene numpy {} pero esta versión de QGIS trae numpy {}. "
                 "Su GDAL no se puede cargar con esa diferencia. Pulse «Preparar entorno» "
-                "para reinstalar las bibliotecas con la versión correspondiente."
+                "para reinstalar las bibliotecas con la versión correspondiente.",
+                   "⚠️ The environment has numpy {} but this QGIS build ships numpy {}. "
+                "Its GDAL cannot be loaded across that gap. Click ‘Prepare environment’ "
+                "to reinstall the stack with the matching version.")
                 .format(_mismatch[0], _mismatch[1])
             )
         elif _env.venv_exists() and _env.models_ready():
             self.btn_prep.setEnabled(False)
-            self.log.appendPlainText(f"✅ Entorno detectado: {_env.venv_python}")
+            self.log.appendPlainText(_t(f"✅ Entorno detectado: {_env.venv_python}",
+                                        f"✅ Environment detected: {_env.venv_python}"))
         elif _env.venv_exists():
             self.log.appendPlainText(
-                "⚠️ Entorno detectado, pero faltan los modelos. "
-                "Pulse «Preparar entorno» para descargarlos."
+                _t("⚠️ Entorno detectado, pero faltan los modelos. "
+                "Pulse «Preparar entorno» para descargarlos.",
+                   "⚠️ Environment detected, but the models are missing. "
+                "Click ‘Prepare environment’ to download them.")
             )
         else:
-            self.log.appendPlainText("⚠️ No se encontró el entorno. Pulse «Preparar entorno» para crearlo.")
+            self.log.appendPlainText(_t("⚠️ No se encontró el entorno. Pulse «Preparar entorno» para crearlo.",
+                                        "⚠️ Environment not found. Click ‘Prepare environment’ to create it."))
         
         # Conexiones
         self.btn_prep.clicked.connect(self._on_prepare)
@@ -101,7 +112,8 @@ class DependenciesDialog(QDialog):
             # El venv esta completo pero con el numpy equivocado: se reinstala el
             # stack en su sitio, sin rehacer el entorno entero.
             self._append(
-                "Reinstalando las bibliotecas con {} para que coincidan con QGIS."
+                _t("Reinstalando las bibliotecas con {} para que coincidan con QGIS.",
+                   "Reinstalling the dependency stack with {} to match QGIS.")
                 .format(_env.numpy_requirement())
             )
             cmds = _env.repair_numpy_commands()
@@ -110,37 +122,43 @@ class DependenciesDialog(QDialog):
             self._start_models()
             return
         else:
-            self._append("numpy fijado en {} (QGIS trae numpy {})."
+            self._append(_t("numpy fijado en {} (QGIS trae numpy {}).",
+                            "numpy pinned to {} (QGIS ships numpy {}).")
                          .format(_env.numpy_requirement(),
-                                 _env.qgis_numpy_version() or "desconocido"))
+                                 _env.qgis_numpy_version() or _t("desconocido", "unknown")))
             cmds = _env.dependency_stack_commands()
         self._runner = _env.make_seq_runner(parent=self, log_slot=self._append)
 
         def finished(rc: int):
             self._runner = None
             if rc == 0:
-                self._append("✅ Entorno configurado correctamente.")
+                self._append(_t("✅ Entorno configurado correctamente.",
+                                "✅ Environment set up correctly."))
                 self._start_models()
                 return
             self._set_cancel_button(False)
             self.btn_prep.setEnabled(True)
             if rc == -1:                      # cancelado por el usuario
-                self._append("🛑 Preparación cancelada. El entorno está incompleto; "
-                             "pulse «Preparar entorno» para terminarlo.")
+                self._append(_t("🛑 Preparación cancelada. El entorno está incompleto; "
+                             "pulse «Preparar entorno» para terminarlo.",
+                                "🛑 Preparation cancelled. The environment is incomplete; "
+                             "press ‘Prepare environment’ to finish it."))
             else:
-                self._append(f"❌ Error durante la preparación (salida {rc}).")
+                self._append(_t(f"❌ Error durante la preparación (salida {rc}).",
+                                f"❌ Error during preparation (exit {rc})."))
                 QMessageBox.warning(self, "Error",
-                                    "No se pudo crear el entorno. Revise el registro de arriba.")
+                                    _t("No se pudo crear el entorno. Revise el registro de arriba.",
+                                       "Could not create the environment. Check the log above."))
 
         self._runner.finished.connect(finished)
-        self._append("⏳ Creando el entorno…")
+        self._append(_t("⏳ Creando el entorno…", "⏳ Starting to create the environment…"))
         self._set_cancel_button(True)
         self._runner.start(cmds)
 
     # ---------------- estado ocupado / cancelacion ----------------
 
     def _set_cancel_button(self, busy: bool):
-        self.btn_close.setText("Cancelar" if busy else "Cerrar")
+        self.btn_close.setText(_t("Cancelar", "Cancel") if busy else _t("Cerrar", "Close"))
 
     def _runner_running(self) -> bool:
         return self._runner is not None and self._runner.is_running()
@@ -151,7 +169,7 @@ class DependenciesDialog(QDialog):
     def _stop_all(self):
         """Cancela lo que esté corriendo y espera a que termine de verdad."""
         if self._runner_running():
-            self._append("🛑 Cancelando…")
+            self._append(_t("🛑 Cancelando…", "🛑 Cancelling…"))
             self._runner.cancel()
         self._stop_models()
 
@@ -165,10 +183,11 @@ class DependenciesDialog(QDialog):
         Lanza la verificación/descarga de los modelos en un QThread. Antes corría en el
         hilo de la GUI y el diálogo quedaba congelado durante toda la descarga.
         """
-        self._append("⏳ Verificando/descargando los modelos…")
+        self._append(_t("⏳ Verificando/descargando los modelos…",
+                        "⏳ Verifying/downloading models…"))
         self.progress.setVisible(True)
         self.progress.setRange(0, 0)          # indeterminada hasta conocer el tamaño
-        self.progress.setFormat("Iniciando…")
+        self.progress.setFormat(_t("Iniciando…", "Starting…"))
         self._set_cancel_button(True)
 
         self._thread = QThread(self)
@@ -197,18 +216,20 @@ class DependenciesDialog(QDialog):
         self.progress.setVisible(False)
         self._set_cancel_button(False)
         if ok:
-            self._append("✅ Entorno y modelos listos.")
+            self._append(_t("✅ Entorno y modelos listos.", "✅ Environment and models ready."))
             self.ok_when_closed = True
         else:
-            self._append("⚠️ Los modelos no están listos. Puede pulsar "
-                         "«Preparar entorno» para reintentar la descarga.")
+            self._append(_t("⚠️ Los modelos no están listos. Puede pulsar "
+                         "«Preparar entorno» para reintentar la descarga.",
+                            "⚠️ The models are not ready. You can press "
+                         "‘Prepare environment’ to retry the download."))
             self.btn_prep.setEnabled(True)
 
     def _stop_models(self):
         """Pide la cancelación al worker y espera a que el hilo termine de verdad."""
         if not self._models_running():
             return
-        self._append("🛑 Cancelando…")
+        self._append(_t("🛑 Cancelando…", "🛑 Cancelling…"))
         if self._worker is not None:
             self._worker.cancel()
         self._thread.quit()
@@ -227,7 +248,8 @@ class DependenciesDialog(QDialog):
         if self._busy():
             self._stop_all()
             if self._busy():
-                self._append("⚠️ Esperando a que se detenga el paso en curso…")
+                self._append(_t("⚠️ Esperando a que se detenga el paso en curso…",
+                                "⚠️ Waiting for the current step to stop…"))
                 event.ignore()
                 return
         super().closeEvent(event)

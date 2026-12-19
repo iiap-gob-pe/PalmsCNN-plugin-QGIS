@@ -18,11 +18,11 @@ The three examples were run the same way:
 
 | Parameter | Value |
 |---|---|
-| Ráster de entrada (*Input raster*) | `orthomosaic.tif` of the folder |
-| Radio de ventana (*Window radius*) | 256 (default) |
-| Radio interno de ventana (*Internal window radius*) | 192 (default) |
-| Optimizar el uso de memoria (*Optimise memory use*) | off (default) |
-| Carpeta de salida (*Output folder*) | an empty folder |
+| Input raster | `orthomosaic.tif` of the folder |
+| Window radius | 256 (default) |
+| Internal window radius | 192 (default) |
+| Optimise memory use | off (default) |
+| Output folder | an empty folder |
 
 ## Loreto
 

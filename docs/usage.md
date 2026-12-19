@@ -1,7 +1,7 @@
 # Input, parameters and outputs
 
 !!! note
-    The interface and the messages of the plugin are in Spanish, the language of the forestry agencies that use it. This manual quotes each label as it appears on screen and gives its English meaning in parentheses.
+    The interface and the messages of the plugin follow the language of QGIS: Spanish when QGIS runs in Spanish, English in any other language. This page quotes the English interface; the Spanish version of the manual quotes the Spanish one.
 
 ## Input raster
 
@@ -24,11 +24,11 @@ An RGB orthomosaic (`.tif`) acquired with an RPA.
 
 | Parameter | Default | What it does |
 |---|---|---|
-| **Ráster de entrada** (*Input raster*) | | The orthomosaic |
-| **Radio de ventana** (*Window radius*; advanced) | 256 | Half the side of the sliding window, in pixels: 512 px windows, the size the model was trained with |
-| **Radio interno de ventana** (*Internal window radius*; advanced) | 192 | Half the side of the part of each window that is kept: 384 px, so neighbouring windows overlap by 128 px. 0 means automatic, 75 % of the window radius |
-| **Optimizar el uso de memoria** (*Optimise memory use*; advanced) | off | Processes the raster in strips instead of holding it whole. Use it for a large orthomosaic. The result is the same |
-| **Carpeta de salida** (*Output folder*) | | Where every output is written, with fixed names |
+| **Input raster** | | The orthomosaic |
+| **Window radius** (advanced) | 256 | Half the side of the sliding window, in pixels: 512 px windows, the size the model was trained with |
+| **Internal window radius** (advanced) | 192 | Half the side of the part of each window that is kept: 384 px, so neighbouring windows overlap by 128 px. 0 means automatic, 75 % of the window radius |
+| **Optimise memory use** (advanced) | off | Processes the raster in strips instead of holding it whole. Use it for a large orthomosaic. The result is the same |
+| **Output folder** | | Where every output is written, with fixed names |
 
 The raster never enters the models whole: it is read in overlapping windows, and the predictions of overlapping windows are combined by score, so no seams appear between them. Before any model runs, the log reports the number of windows and the memory each batch needs, and warns if that is likely to be too much.
 
@@ -51,6 +51,9 @@ All are written to the output folder. The rasters and the vector layers are also
 | Cover | Crowns | Polygons and centroids |
 |---|---|---|
 | ![Cover](images/examples/madre_de_dios_coverage.jpg) | ![Crowns](images/examples/madre_de_dios_individuals.jpg) | ![Polygons](images/examples/madre_de_dios_polygons.jpg) |
+
+!!! note "Colours in QGIS"
+    The colours in the figures were added for this page. The plugin writes `detected_coverage.tif` and `detected_individuals.tif` as single-band rasters without a style, so QGIS shows them in greyscale. To colour them, open **Layer Properties → Symbology**, choose **Paletted/Unique values** and click **Classify**: the values are 1, 2 and 3 in the cover raster and 15, 25 and 35 in the crowns raster (*M. flexuosa*, *E. precatoria* and *O. bataua*).
 
 ### Crown attributes
 
