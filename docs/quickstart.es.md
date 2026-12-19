@@ -32,9 +32,9 @@ Haga clic en **Run**. La pestaña **Log** muestra el avance de cada etapa y, al 
 
 ```text
 RESULTADOS DE LA DETECCIÓN DE PALMERAS
-Mauritia flexuosa: 22 individuos, área: 0.09 ha
-Euterpe precatoria: 2 individuos, área: 0.00 ha
-Oenocarpus bataua: 6 individuos, área: 0.01 ha
+Mauritia flexuosa: 22 individuos, área: 0.0908 ha
+Euterpe precatoria: 2 individuos, área: 0.0017 ha
+Oenocarpus bataua: 6 individuos, área: 0.0100 ha
 TOTAL DETECTADO: 30 palmeras
 ```
 

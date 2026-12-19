@@ -80,14 +80,14 @@ ID,CLASE,ESPECIE,ÁREA(m2),UTM(ESTE),UTM(NORTE)
 
 ```text
 ESPECIE,CANTIDAD DE INDIVIDUOS,AREA TOTAL(ha)
-Mauritia flexuosa,22,0.09081414302273015
-Euterpe precatoria,2,0.0016802446900719588
-Oenocarpus bataua,6,0.010006030861155158
-TOTAL,30,0.10250041857395727
+Mauritia flexuosa,22,0.0908
+Euterpe precatoria,2,0.0017
+Oenocarpus bataua,6,0.01
+TOTAL,30,0.1025
 ```
 
 - `CANTIDAD DE INDIVIDUOS` es el número de polígonos de copa, por lo que el informe siempre coincide con la tabla de atributos.
-- `AREA TOTAL(ha)` es el área de los polígonos de cobertura, en hectáreas.
+- `AREA TOTAL(ha)` es el área de los polígonos de cobertura, en hectáreas, con cuatro decimales (0.0001 ha es 1 m²).
 
 ### Cómo interpretar las áreas { #reading-the-areas }
 

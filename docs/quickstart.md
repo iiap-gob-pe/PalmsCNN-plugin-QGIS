@@ -32,9 +32,9 @@ Click **Run**. The **Log** tab shows the progress of each stage and, at the end,
 
 ```text
 PALM DETECTION RESULTS
-Mauritia flexuosa: 22 individuals, area: 0.09 ha
-Euterpe precatoria: 2 individuals, area: 0.00 ha
-Oenocarpus bataua: 6 individuals, area: 0.01 ha
+Mauritia flexuosa: 22 individuals, area: 0.0908 ha
+Euterpe precatoria: 2 individuals, area: 0.0017 ha
+Oenocarpus bataua: 6 individuals, area: 0.0100 ha
 TOTAL DETECTED: 30 palms
 ```
 

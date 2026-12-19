@@ -184,10 +184,11 @@ class OutputGenerationTest(unittest.TestCase):
         total = 0.0
         for cls, returned in ((1, self.ha1), (2, self.ha2), (3, self.ha3)):
             expected = int((coverage == cls).sum()) * PIXEL_AREA / 10000.0
-            self.assertAlmostEqual(returned, expected, places=9)
-            self.assertAlmostEqual(areas[SPECIES[cls]], expected, places=9)
+            # Areas are reported with four decimals: 0.0001 ha is 1 m2.
+            self.assertAlmostEqual(returned, round(expected, 4), places=9)
+            self.assertAlmostEqual(areas[SPECIES[cls]], round(expected, 4), places=9)
             total += expected
-        self.assertAlmostEqual(areas['TOTAL'], total, places=9)
+        self.assertAlmostEqual(areas['TOTAL'], round(total, 4), places=9)
 
     def test_rasters_without_palms_give_empty_outputs(self):
         folder = os.path.join(self.tmp, 'empty')

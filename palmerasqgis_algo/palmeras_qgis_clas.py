@@ -2,6 +2,9 @@ import csv
 
 from ._vectorize import base_path, polygonize, SPECIES_NAMES
 
+# Decimals of the areas in hectares: 0.0001 ha is 1 m2.
+AREA_DECIMALS = 4
+
 
 def apply_toolsqgis(OUTPUT_RASTER, name_mask_clas, c1, c2, c3):
     """Poligonos de cobertura y reporte resumen por especie.
@@ -15,7 +18,8 @@ def apply_toolsqgis(OUTPUT_RASTER, name_mask_clas, c1, c2, c3):
     OUTPUT_REPORT = base_path(OUTPUT_RASTER) + '_report.csv'
 
     _vec, _counts, areas = polygonize(name_mask_clas, OUTPUT_VEC, {1: 1, 2: 2, 3: 3})
-    ha = {clase: areas[clase] / 10000.0 for clase in areas}
+    ha = {clase: round(areas[clase] / 10000.0, AREA_DECIMALS) for clase in areas}
+    total_ha = round(sum(areas[clase] for clase in (1, 2, 3)) / 10000.0, AREA_DECIMALS)
     counts = {1: c1, 2: c2, 3: c3}
 
     with open(OUTPUT_REPORT, 'w', newline='', encoding='utf-8-sig') as output_file:
@@ -23,6 +27,6 @@ def apply_toolsqgis(OUTPUT_RASTER, name_mask_clas, c1, c2, c3):
         writer.writerow(['ESPECIE', 'CANTIDAD DE INDIVIDUOS', 'AREA TOTAL(ha)'])
         for clase in (1, 2, 3):
             writer.writerow([SPECIES_NAMES[clase], counts[clase], ha[clase]])
-        writer.writerow(['TOTAL', c1 + c2 + c3, ha[1] + ha[2] + ha[3]])
+        writer.writerow(['TOTAL', c1 + c2 + c3, total_ha])
 
     return ha[1], ha[2], ha[3], OUTPUT_REPORT

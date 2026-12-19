@@ -80,14 +80,14 @@ ID,CLASE,ESPECIE,ÁREA(m2),UTM(ESTE),UTM(NORTE)
 
 ```text
 ESPECIE,CANTIDAD DE INDIVIDUOS,AREA TOTAL(ha)
-Mauritia flexuosa,22,0.09081414302273015
-Euterpe precatoria,2,0.0016802446900719588
-Oenocarpus bataua,6,0.010006030861155158
-TOTAL,30,0.10250041857395727
+Mauritia flexuosa,22,0.0908
+Euterpe precatoria,2,0.0017
+Oenocarpus bataua,6,0.01
+TOTAL,30,0.1025
 ```
 
 - `CANTIDAD DE INDIVIDUOS` is the number of crown polygons, so the report always matches the attribute table.
-- `AREA TOTAL(ha)` is the area of the cover polygons, in hectares.
+- `AREA TOTAL(ha)` is the area of the cover polygons, in hectares, with four decimals (0.0001 ha is 1 m²).
 
 ### Reading the areas
 

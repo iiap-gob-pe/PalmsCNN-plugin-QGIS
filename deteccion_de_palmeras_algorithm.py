@@ -761,12 +761,12 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         feedback.pushInfo("═" * 50)
         feedback.pushInfo(_t("RESULTADOS DE LA DETECCIÓN DE PALMERAS", "PALM DETECTION RESULTS"))
         feedback.pushInfo("═" * 50)
-        feedback.pushInfo(_t(f"Mauritia flexuosa: {c1} individuos, área: {ca1:.2f} ha",
-                             f"Mauritia flexuosa: {c1} individuals, area: {ca1:.2f} ha"))
-        feedback.pushInfo(_t(f"Euterpe precatoria: {c2} individuos, área: {ca2:.2f} ha",
-                             f"Euterpe precatoria: {c2} individuals, area: {ca2:.2f} ha"))
-        feedback.pushInfo(_t(f"Oenocarpus bataua: {c3} individuos, área: {ca3:.2f} ha",
-                             f"Oenocarpus bataua: {c3} individuals, area: {ca3:.2f} ha"))
+        feedback.pushInfo(_t(f"Mauritia flexuosa: {c1} individuos, área: {ca1:.4f} ha",
+                             f"Mauritia flexuosa: {c1} individuals, area: {ca1:.4f} ha"))
+        feedback.pushInfo(_t(f"Euterpe precatoria: {c2} individuos, área: {ca2:.4f} ha",
+                             f"Euterpe precatoria: {c2} individuals, area: {ca2:.4f} ha"))
+        feedback.pushInfo(_t(f"Oenocarpus bataua: {c3} individuos, área: {ca3:.4f} ha",
+                             f"Oenocarpus bataua: {c3} individuals, area: {ca3:.4f} ha"))
         feedback.pushInfo("═" * 50)
         feedback.pushInfo(_t(f"TOTAL DETECTADO: {c1 + c2 + c3} palmeras",
                              f"TOTAL DETECTED: {c1 + c2 + c3} palms"))
