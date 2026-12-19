@@ -4,7 +4,7 @@ site_url: https://iiap-gob-pe.github.io/PalmsCNN-plugin-QGIS/
 repo_url: https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS
 repo_name: iiap-gob-pe/PalmsCNN-plugin-QGIS
 edit_uri: edit/main/docs/
-copyright: "&copy; 2025-2026 Instituto de Investigaciones de la Amazonía Peruana (IIAP). GPL v2 or later."
+copyright: "&copy; 2025-2026 Instituto de Investigaciones de la Amazonía Peruana (IIAP). GPL v3 or later."
 
 theme:
   name: material
