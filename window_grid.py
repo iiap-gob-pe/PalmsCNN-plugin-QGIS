@@ -92,16 +92,16 @@ def describe_geometry(geo, width, height):
     """Readable summary of the grid, for the Processing log."""
     wr, iwr = geo['window_radius'], geo['internal_window_radius']
     lines = [
-        'Raster: {} x {} px'.format(width, height),
-        'window_radius = {} px  ->  window of {} x {} px',
-        'internal_window_radius = {} px  ->  core of {} x {} px',
-        'discarded margin = {} px per side',
-        'stride = {} px, overlap between windows = {} px',
-        'grid: {} rows x {} columns = {} windows',
-        'inferences (one per column): {}',
-        'batch per inference: {} windows, {:.1f} MB as float32',
-        'normalised raster held in memory: {:.0f} MB (float32, loaded whole)',
-        'core coverage: {:.1f} % of the raster',
+        'Ráster: {} x {} px'.format(width, height),
+        'window_radius = {} px  ->  ventana de {} x {} px',
+        'internal_window_radius = {} px  ->  núcleo de {} x {} px',
+        'margen descartado = {} px por lado',
+        'paso = {} px, traslape entre ventanas = {} px',
+        'rejilla: {} filas x {} columnas = {} ventanas',
+        'inferencias (una por columna): {}',
+        'lote por inferencia: {} ventanas, {:.1f} MB como float32',
+        'ráster normalizado en memoria: {:.0f} MB (float32, cargado completo)',
+        'cobertura del núcleo: {:.1f} % del ráster',
     ]
     lines[1] = lines[1].format(wr, wr * 2, wr * 2)
     lines[2] = lines[2].format(iwr, iwr * 2, iwr * 2)
@@ -114,6 +114,6 @@ def describe_geometry(geo, width, height):
     lines[9] = lines[9].format(geo['coverage'])
 
     if not geo['collist'] or not geo['rowlist']:
-        lines.append('WARNING: 2 x window_radius is larger than the raster; '
-                     'no window would be produced.')
+        lines.append('ADVERTENCIA: 2 x window_radius es mayor que el ráster; '
+                     'no se produciría ninguna ventana.')
     return lines

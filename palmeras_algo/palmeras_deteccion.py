@@ -232,7 +232,7 @@ def oversized_crowns(individuals, pixel_size):
         big = np.bincount(labels.ravel(), minlength=count + 1) > limit
         big[0] = False
         if big.any():
-            print("Oversized crowns of {}: {} (more than {:.0f} m2)".format(
+            print("Copas desmesuradas de {}: {} (más de {:.0f} m2)".format(
                 sem_class, int(big.sum()), limit * pixel_size ** 2))
             found = big[labels] if found is None else (found | big[labels])
         del labels
@@ -291,7 +291,7 @@ def refine_oversized(image_path, mask_path, result_path, output_folder, model_pa
     scale = SECOND_PASS_PIXEL_M / pixel if coarse else 1.0
     windows = second_pass_windows(giant, int(np.ceil(window_radius * scale)))
     area = sum((r1 - r0) * (c1 - c0) for r0, r1, c0, c1 in windows)
-    print("Second pass on {} area(s), {:.0f} % of the image".format(
+    print("Segundo pase sobre {} área(s), {:.0f} % de la imagen".format(
         len(windows), 100.0 * area / (width * height)))
 
     # The oversized crowns go out and the crowns of the second pass that lie mostly
@@ -314,15 +314,15 @@ def refine_oversized(image_path, mask_path, result_path, output_folder, model_pa
                       height=new_height, resampleAlg='average', creationOptions=options)
             gdal.Warp(mask, mask_path, outputBounds=bounds, width=new_width,
                       height=new_height, resampleAlg='mode', creationOptions=options)
-            print("Area {}: {} x {} px at {:.1f} cm, because the pixel, {:.2f} cm, is "
-                  "finer than {:.1f} cm".format(number + 1, new_width, new_height,
-                                                SECOND_PASS_PIXEL_M * 100, pixel * 100,
-                                                SECOND_PASS_BELOW_M * 100))
+            print("Área {}: {} x {} px a {:.1f} cm, porque el píxel, {:.2f} cm, es "
+                  "más fino que {:.1f} cm".format(number + 1, new_width, new_height,
+                                                  SECOND_PASS_PIXEL_M * 100, pixel * 100,
+                                                  SECOND_PASS_BELOW_M * 100))
         else:
             window = [c0, r0, cols, rows]
             gdal.Translate(image, image_path, srcWin=window, creationOptions=options)
             gdal.Translate(mask, mask_path, srcWin=window, creationOptions=options)
-            print("Area {}: {} x {} px at the resolution of the image".format(
+            print("Área {}: {} x {} px a la resolución de la imagen".format(
                 number + 1, cols, rows))
 
         name, _mau, _eut, _oeno = apply_model_dwt.apply_instance_onnx(
@@ -367,7 +367,7 @@ def refine_oversized(image_path, mask_path, result_path, output_folder, model_pa
     apply_model_dwt.save_tiff_mask_final(first, result_path, reference)
     reference = None
     shutil.rmtree(folder, ignore_errors=True)
-    print("Crowns after the second pass: {}".format(counts))
+    print("Copas después del segundo pase: {}".format(counts))
     return counts
 
 
@@ -417,8 +417,8 @@ def apply_palmeras(INPUT_RASTER, OUTPUT_RASTER,
     print("=== CONFIGURACIÓN DE MODELOS ===")
     print(f"Modelo segmentación: {model_path}")
     print(f"Modelo instancias: {model_path2}")
-    print(f"Window radius: {window_radius}")
-    print(f"Internal window radius: {internal_window_radius}")
+    print(f"Radio de ventana: {window_radius}")
+    print(f"Radio interno de ventana: {internal_window_radius}")
 
     ### Verificar si los modelos existen
     if not os.path.exists(model_path):
@@ -456,10 +456,10 @@ def apply_palmeras(INPUT_RASTER, OUTPUT_RASTER,
     roi = []
 
     print("=== PROCESANDO INSTANCIAS ===")
-    print(f"Window radius instancias: {window_radius_instances}")
-    print(f"Internal window radius instancias: {internal_window_radius_instances}")
-    print(f"Crown dilation: {crown_dilation} m")
-    print(f"Crown separation: {crown_separation} px")
+    print(f"Radio de ventana de instancias: {window_radius_instances}")
+    print(f"Radio interno de ventana de instancias: {internal_window_radius_instances}")
+    print(f"Dilatación de copa: {crown_dilation} m")
+    print(f"Separación de copas: {crown_separation} px")
 
     name_saved_final, mau, eut, oeno = apply_model_dwt.apply_instance_onnx(
         feature_file_list,
@@ -507,16 +507,16 @@ def apply_palmeras(INPUT_RASTER, OUTPUT_RASTER,
     if os.path.abspath(individuos) != os.path.abspath(OUTPUT_RASTER):
         shutil.copyfile(individuos, OUTPUT_RASTER)
 
-    print("=== FINAL RESULTS ===")
-    print(f"Detected individuals: {individuos}")
-    print("   Float32, nodata 0 (transparent). Pixel values: "
+    print("=== RESULTADOS FINALES ===")
+    print(f"Individuos detectados: {individuos}")
+    print("   Float32, nodata 0 (transparente). Valores de píxel: "
           "15 = Mauritia flexuosa, 25 = Euterpe precatoria, 35 = Oenocarpus bataua")
-    print(f"Detected coverage: {cobertura}")
-    print("   Byte, nodata 0. Pixel values: 0 = background, 1 = Mauritia flexuosa, "
+    print(f"Cobertura detectada: {cobertura}")
+    print("   Byte, nodata 0. Valores de píxel: 0 = fondo, 1 = Mauritia flexuosa, "
           "2 = Euterpe precatoria, 3 = Oenocarpus bataua")
-    print(f"Processing destination: {OUTPUT_RASTER}")
-    print(f"Mauritia flexuosa: {mau} palms")
-    print(f"Euterpe precatoria: {eut} palms")
-    print(f"Oenocarpus bataua: {oeno} palms")
+    print(f"Destino del procesamiento: {OUTPUT_RASTER}")
+    print(f"Mauritia flexuosa: {mau} palmeras")
+    print(f"Euterpe precatoria: {eut} palmeras")
+    print(f"Oenocarpus bataua: {oeno} palmeras")
 
     return OUTPUT_RASTER, cobertura, mau, eut, oeno

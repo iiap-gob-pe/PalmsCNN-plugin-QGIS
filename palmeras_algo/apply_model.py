@@ -474,13 +474,13 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
 
     # Verificación del modelo
     print("=== VERIFICACIÓN MODELO ONNX ===")
-    print(f"Input name: {input_name}")
-    print(f"Input shape: {session.get_inputs()[0].shape}")
-    print(f"Output name: {output_name}")
-    print(f"Output shape: {session.get_outputs()[0].shape}")
+    print(f"Nombre de entrada: {input_name}")
+    print(f"Forma de entrada: {session.get_inputs()[0].shape}")
+    print(f"Nombre de salida: {output_name}")
+    print(f"Forma de salida: {session.get_outputs()[0].shape}")
 
     model_dtype = _ORT_TO_NUMPY.get(session.get_inputs()[0].type, np.float32)
-    print(f"Input dtype: {session.get_inputs()[0].type} -> numpy {np.dtype(model_dtype).name}")
+    print(f"Tipo de entrada: {session.get_inputs()[0].type} -> numpy {np.dtype(model_dtype).name}")
 
     # Si el modelo declara un tamano espacial fijo, un window_radius distinto haria
     # fallar session.run() con un error de dimensiones dificil de leer. Se comprueba

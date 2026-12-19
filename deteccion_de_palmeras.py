@@ -64,7 +64,7 @@ class DeteccionDePalmerasPlugin(object):
         icon = os.path.join(os.path.join(cmd_folder, 'logo.png'))#icon
         self.action = QAction(
             QIcon(icon),
-            u"Palm detection", self.iface.mainWindow())#icon
+            u"Detección de palmeras", self.iface.mainWindow())#icon
         self.action.triggered.connect(self.run)#icon
         self.iface.addPluginToMenu(u"&Palmeras", self.action)#icon
         self.iface.addToolBarIcon(self.action)#icon
@@ -102,7 +102,7 @@ class DeteccionDePalmerasPlugin(object):
             from qgis.PyQt.QtWidgets import QMessageBox
             QMessageBox.critical(
                 self.iface.mainWindow(),
-                "Dependency error",
-                "The required dependencies could not be verified.\n\n" +
+                "Error de dependencias",
+                "No se pudieron verificar las dependencias necesarias.\n\n" +
                 str(e)
             )

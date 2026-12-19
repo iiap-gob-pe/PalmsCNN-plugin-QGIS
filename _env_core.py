@@ -25,7 +25,7 @@ name = "python%d.%d" % sys.version_info[:2]
 own = os.path.join(bin_dir, name)
 real = os.path.realpath(os.path.join(bin_dir, "python"))
 if os.path.realpath(bin_dir) == os.path.dirname(real):
-    print("The environment already has its own Python:", real)
+    print("El entorno ya tiene su propio Python:", real)
     sys.exit(0)
 def is_script(path):
     with open(path, "rb") as stream:
@@ -34,7 +34,7 @@ if is_script(real):
     # Contents/MacOS/python is a script that starts the program next to it.
     real = os.path.join(os.path.dirname(real), name)
     if not os.path.isfile(real) or is_script(real):
-        sys.exit("Program of Python not found next to the script of QGIS: " + real)
+        sys.exit("No se encontró el programa de Python junto al script de QGIS: " + real)
 for link in ("python", "python3", name):
     path = os.path.join(bin_dir, link)
     if os.path.islink(path) or os.path.exists(path):
@@ -44,7 +44,7 @@ os.chmod(own, 0o755)
 for link in ("python", "python3"):
     if link != name:
         os.symlink(name, os.path.join(bin_dir, link))
-print("Copied", real, "to", own)
+print("Se copió", real, "en", own)
 try:
     done = subprocess.run(["install_name_tool", "-add_rpath", frameworks, own],
                           capture_output=True, text=True)
@@ -52,7 +52,7 @@ try:
 except OSError as error:
     # Without the command line tools of Xcode the library of Python is still found
     # through DYLD_FALLBACK_LIBRARY_PATH, which the plugin sets.
-    print("install_name_tool not available:", error)
+    print("install_name_tool no está disponible:", error)
 done = subprocess.run(["codesign", "--force", "--sign", "-", own],
                       capture_output=True, text=True)
 print("codesign:", done.returncode, (done.stdout + done.stderr).strip())
@@ -63,9 +63,9 @@ sys.exit(done.returncode)
 def _safe_urlopen(url, timeout=60):
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme not in _ALLOWED_URL_SCHEMES:
-        raise ValueError(f"Rejected URL scheme: {parsed.scheme!r}")
+        raise ValueError(f"Esquema de URL rechazado: {parsed.scheme!r}")
     if parsed.hostname not in _ALLOWED_URL_HOSTS:
-        raise ValueError(f"Rejected URL host: {parsed.hostname!r}")
+        raise ValueError(f"Servidor de URL rechazado: {parsed.hostname!r}")
     req = urllib.request.Request(url, method="GET")
     return urllib.request.urlopen(req, timeout=timeout)  # nosec B310 - scheme/host validated above
 
@@ -120,17 +120,17 @@ class _SeqRunner(QObject):
         p=self._p
         if p is not None and p.state()!=QProcess.ProcessState.NotRunning:
             p.kill(); p.waitForFinished(5000)
-        self.log.emit("[cancelled]")
+        self.log.emit("[cancelado]")
         self.finished.emit(-1)
     def _error(self,p,err):
         # FailedToStart no emite finished(): hay que cortar la secuencia a mano.
         if err==QProcess.ProcessError.FailedToStart and not self._aborted:
             self._aborted=True; self._active=False
-            self.log.emit(f"[could not start: {p.program()}]")
+            self.log.emit(f"[no se pudo iniciar: {p.program()}]")
             self.finished.emit(1)
     def _done(self,p,rc):
         if self._aborted: return
-        self.log.emit(f"[exit code: {rc}]")
+        self.log.emit(f"[código de salida: {rc}]")
         if rc!=0:
             self._aborted=True; self._active=False; self.finished.emit(rc)
         else: QTimer.singleShot(10, self._next)
@@ -188,7 +188,7 @@ class EnvCore:
             "os.path.exists(stale) and os.remove(stale);"
             "pth = os.path.join(venv_sp, 'osgeo_qgis.pth');"
             "open(pth,'w',encoding='utf-8').write(qgis_sp + '\\n');"
-            "print('Wrote', pth)"
+            "print('Se escribió', pth)"
         )
         test_import = "import importlib; importlib.import_module('osgeo.gdal'); print('osgeo.gdal OK')"
         return [
@@ -405,19 +405,19 @@ class EnvCore:
                         break
                     h.update(chunk)
                     done += len(chunk)
-                    progress("Verifying " + label, done, total)
+                    progress("Verificando " + label, done, total)
             return h.hexdigest()
 
         def _download(url, dest, label):
             """Descarga a un .part y devuelve el SHA-256 calculado al vuelo."""
             tmp = dest + ".part"
-            log(f"⬇️  Downloading model from:\n{url}")
+            log(f"⬇️  Descargando el modelo desde:\n{url}")
             h = hashlib.sha256()
             try:
                 with _safe_urlopen(url) as r, open(tmp, "wb") as f:
                     total = int(r.headers.get("Content-Length") or 0)
                     done = 0
-                    progress("Downloading " + label, 0, total)
+                    progress("Descargando " + label, 0, total)
                     while True:
                         if cancelled():
                             raise _Cancelled()
@@ -427,7 +427,7 @@ class EnvCore:
                         f.write(chunk)
                         h.update(chunk)
                         done += len(chunk)
-                        progress("Downloading " + label, done, total)
+                        progress("Descargando " + label, done, total)
                 os.replace(tmp, dest)
                 return h.hexdigest()
             except Exception as e:
@@ -438,7 +438,7 @@ class EnvCore:
                     pass
                 if isinstance(e, _Cancelled):
                     raise
-                log(f"❌ Error downloading model: {e}")
+                log(f"❌ Error al descargar el modelo: {e}")
                 raise
 
         all_ok = True
@@ -450,9 +450,9 @@ class EnvCore:
                 # Si ya existe y el hash coincide -> OK
                 if os.path.exists(dst):
                     if _sha256(dst, label).lower() == m["sha256"].lower():
-                        log(f"✅ Model '{label}' verified.")
+                        log(f"✅ Modelo '{label}' verificado.")
                         continue
-                    log(f"⚠️  Hash does not match for {label}; will be re-downloaded.")
+                    log(f"⚠️  El hash de {label} no coincide; se descargará de nuevo.")
                     try:
                         os.remove(dst)
                     except OSError:
@@ -477,7 +477,7 @@ class EnvCore:
 
                 # Verificacion final
                 if os.path.exists(dst) and digest.lower() == m["sha256"].lower():
-                    log(f"✅ Model '{label}' downloaded and verified correctly.")
+                    log(f"✅ Modelo '{label}' descargado y verificado correctamente.")
                 else:
                     all_ok = False
                     try:
@@ -485,12 +485,12 @@ class EnvCore:
                             os.remove(dst)
                     except OSError:
                         pass
-                    log(f"❌ SHA-256 verification failed for {label}")
+                    log(f"❌ Falló la verificación SHA-256 de {label}")
         except _Cancelled:
-            log("🛑 Model download cancelled by the user.")
+            log("🛑 Descarga de modelos cancelada por el usuario.")
             return False
 
-        log("📦 Model verification completed.")
+        log("📦 Verificación de modelos completada.")
         return all_ok
 
     def dll_snippet(self):
@@ -633,9 +633,9 @@ class EnvCore:
             # macOS without the Python of QGIS: stop with the reason, and do not
             # build an environment on a Python of another version.
             want = "%d.%d" % sys.version_info[:2]
-            message = ("Python {v} not found. QGIS runs on Python {v} and the "
-                       "environment needs the same version. Looked inside the QGIS "
-                       "application ({exe}) and for python{v} on the PATH.").format(
+            message = ("No se encontró Python {v}. QGIS funciona con Python {v} y el "
+                       "entorno necesita la misma versión. Se buscó dentro de la aplicación "
+                       "QGIS ({exe}) y python{v} en el PATH.").format(
                            v=want, exe=sys.executable)
             return [[shutil.which("python3") or "/usr/bin/python3", "-c",
                      "import sys; sys.exit({!r})".format(message)]]
@@ -720,6 +720,6 @@ class ModelDownloadWorker(QObject):
                 cancel_cb=lambda: self._cancel,
             )
         except Exception as e:
-            self.log.emit(f"❌ Model step reported an error: {e}")
+            self.log.emit(f"❌ El paso de los modelos informó un error: {e}")
             ok = False
         self.finished.emit(bool(ok))

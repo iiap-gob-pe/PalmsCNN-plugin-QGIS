@@ -846,9 +846,9 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
     input_names = [inp.name for inp in session.get_inputs()]
     
     print("=== CONFIGURACIÓN INSTANCIAS ONNX ===")
-    print(f"Inputs del modelo: {input_names}")
-    print(f"Window radius: {window_radius}")
-    print(f"Internal window radius: {internal_window_radius}")
+    print(f"Entradas del modelo: {input_names}")
+    print(f"Radio de ventana: {window_radius}")
+    print(f"Radio interno de ventana: {internal_window_radius}")
 
     dataset = gdal.Open(image_path, gdal.GA_ReadOnly)
     datasetresponse = gdal.Open(mask_path, gdal.GA_ReadOnly)
@@ -886,12 +886,12 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
     if geotransform:
         pixel_size = abs(geotransform[1])
     if pixel_size >= MIN_PIXEL_SIZE_M:
-        print(f"Pixel size: {pixel_size * 100:.2f} cm")
+        print(f"Tamaño de píxel: {pixel_size * 100:.2f} cm")
         for _cls, _m in sorted(MIN_CROWN_SPACING_M.items()):
             print("   {:11s} separacion minima {:.1f} m = {} px".format(
                 _cls, _m, max(3, int(round(_m / pixel_size)))))
     else:
-        print("Pixel size desconocido o no metrico: la separacion se estimara "
+        print("Tamaño de píxel desconocido o no metrico: la separacion se estimara "
               "del tamano aparente de las copas en cada ventana.")
 
     bandas = min(dataset.RasterCount, 3)
@@ -1047,19 +1047,19 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
     if crown_dilation and pixel_size and pixel_size >= MIN_PIXEL_SIZE_M:
         dilation_px = int(round(crown_dilation / pixel_size))
         verbo = "erosion" if dilation_px < 0 else "dilatacion"
-        print(f"Crown adjustment: {crown_dilation} m = {dilation_px} px ({verbo})")
+        print(f"Ajuste de copa: {crown_dilation} m = {dilation_px} px ({verbo})")
     else:
         dilation_px = int(round(crown_dilation))
         if crown_dilation:
-            print(f"Crown dilation: {dilation_px} px (sin tamaño de píxel conocido)")
+            print(f"Dilatación de copa: {dilation_px} px (sin tamaño de píxel conocido)")
 
     if separation_report:
-        unit = ("minimum crown spacing, px" if crown_separation < 0
-                else "erosion radius, px")
-        print(f"Crown separation actually used ({unit}):")
+        unit = ("separación mínima entre copas, px" if crown_separation < 0
+                else "radio de erosión, px")
+        print(f"Separación de copas usada ({unit}):")
         for semClass in sorted(separation_report):
             values = separation_report[semClass]
-            print("   {:11s} median {:.0f} (min {:.0f}, max {:.0f}, {} windows)".format(
+            print("   {:11s} mediana {:.0f} (mín {:.0f}, máx {:.0f}, {} ventanas)".format(
                 semClass, float(np.median(values)), min(values), max(values), len(values)))
 
     # La mascara semantica completa: 1 byte por pixel, y evita que la dilatacion se
