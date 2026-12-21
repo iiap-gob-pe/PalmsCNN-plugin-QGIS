@@ -1030,7 +1030,7 @@ El ráster es más pequeño que una ventana (512 px con los valores predetermina
 <tr>
 <td><em>Ese acumulador necesita X GB...</em> o <em>Cada inferencia moverá un lote de X MB...</em></td>
 <td>La ejecución puede necesitar más memoria de la que tiene la computadora</td>
-<td>Marque <strong>Optimizar el uso de memoria</strong></td>
+<td>Nada: si no cabe, el complemento pasa por su cuenta al modo de poca memoria. También puede marcar <strong>Optimizar el uso de memoria</strong></td>
 </tr>
 <tr>
 <td><em>N ventanas: X veces las que producirían los valores por defecto</em></td>
@@ -1051,7 +1051,11 @@ El ráster es más pequeño que una ventana (512 px con los valores predetermina
 </table>
 <h2 id="during-or-after-a-run">Durante o después de una ejecución<a class="headerlink" href="#during-or-after-a-run" title="Permanent link">&para;</a></h2>
 <p><strong>QGIS se queda sin memoria, o la ejecución se detiene con "Los modelos fallaron en el entorno aislado" y un <code>MemoryError</code>.</strong>
-Marque <strong>Optimizar el uso de memoria</strong> en los parámetros avanzados. El resultado es el mismo. Cierre otros programas, o procese el ortomosaico por teselas.</p>
+Marque <strong>Optimizar el uso de memoria</strong> en los parámetros avanzados. El resultado es el mismo. Cierre otros programas, o procese el ortomosaico por teselas. El complemento comprueba la memoria antes de empezar y pasa a ese modo por su cuenta, pero no puede prever la memoria que otros programas ocupen durante la ejecución. Las líneas <em>Pico de memoria tras ...</em> del registro indican en qué etapa se agotó la memoria.</p>
+<p><strong>La ejecución se detiene con "No hay memoria suficiente para este ortomosaico" o "No hay espacio suficiente en la carpeta de salida".</strong>
+La comprobación previa encontró que ni una franja cabe en la memoria libre, o que la carpeta de salida no tiene espacio para los ráster y los archivos temporales. Cierre otros programas, libere espacio o elija otra carpeta de salida, o divida el ortomosaico en partes.</p>
+<p><strong>La ejecución se detiene con "No hay memoria suficiente para separar las copas".</strong>
+En el modo de poca memoria las copas se separan parche por parche, de modo que la memoria depende del parche continuo de palmeras más grande. Un rodal continuo puede ser un solo parche casi tan grande como el ortomosaico, y separarlo necesita unos 120 bytes por píxel de su recuadro. El mensaje indica el tamaño del parche y la memoria que necesita. Cierre otros programas, o divida el ortomosaico en partes de modo que el rodal quede dividido.</p>
 <p><strong>La ejecución es lenta.</strong>
 El tiempo aumenta con el área. Los modelos se ejecutan en la CPU y no se usa una GPU. El registro muestra el número de ventanas antes de que los modelos comiencen. Recorte el ortomosaico al área de interés y mantenga los parámetros de ventana predeterminados.</p>
 <p><strong>No se detectan palmeras.</strong>

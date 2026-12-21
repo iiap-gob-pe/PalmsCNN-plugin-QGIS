@@ -1030,7 +1030,7 @@ The raster is smaller than one window (512 px with the defaults). Use a larger r
 <tr>
 <td><em>That accumulator needs X GB...</em> or <em>Each inference will move a X MB batch...</em></td>
 <td>The run may need more memory than the computer has</td>
-<td>Tick <strong>Optimise memory use</strong></td>
+<td>Nothing: if it does not fit, the plugin switches to low-memory mode by itself. You can also tick <strong>Optimise memory use</strong></td>
 </tr>
 <tr>
 <td><em>N windows: X times as many as the defaults would produce</em></td>
@@ -1051,7 +1051,11 @@ The raster is smaller than one window (512 px with the defaults). Use a larger r
 </table>
 <h2 id="during-or-after-a-run">During or after a run<a class="headerlink" href="#during-or-after-a-run" title="Permanent link">&para;</a></h2>
 <p><strong>QGIS runs out of memory, or the run stops with "The models failed in the isolated environment" and a <code>MemoryError</code>.</strong>
-Tick <strong>Optimise memory use</strong> in the advanced parameters. The result is the same. Close other programs, or process the orthomosaic in tiles.</p>
+Tick <strong>Optimise memory use</strong> in the advanced parameters. The result is the same. Close other programs, or process the orthomosaic in tiles. The plugin checks the memory before it starts and switches to that mode by itself, but it cannot foresee memory that other programs take during the run. The lines <em>Peak memory after ...</em> of the log tell at which stage the memory ran out.</p>
+<p><strong>The run stops with "Not enough memory for this orthomosaic" or "Not enough room in the output folder".</strong>
+The check before the run found that not even one strip fits in the free memory, or that the output folder has no room for the rasters and the temporary files. Close other programs, free space or choose another output folder, or split the orthomosaic into parts.</p>
+<p><strong>The run stops with "Not enough memory to separate the crowns".</strong>
+In low-memory mode the crowns are separated one patch of palms at a time, so the memory follows the largest continuous patch. A continuous stand can be a single patch almost as large as the orthomosaic, and cutting it needs about 120 bytes per pixel of its bounding box. The message gives the size of the patch and the memory it needs. Close other programs, or split the orthomosaic into parts so that the stand is divided.</p>
 <p><strong>The run is slow.</strong>
 Time grows with the area. The models run on the CPU, and a GPU is not used. The log shows the number of windows before the models start. Clip the orthomosaic to the area of interest and keep the default window parameters.</p>
 <p><strong>No palms are detected.</strong>

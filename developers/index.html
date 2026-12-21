@@ -2335,13 +2335,18 @@ DeteccionDePalmerasAlgorithm.processAlgorithm()
 <tbody>
 <tr>
 <td><code>test/test_inference.py</code> → <code>test/inference_cases.py</code></td>
-<td>Core inference (<code>palmeras_algo</code>): scaling of the image, sliding window, blending, low-memory strips, NoData rule, crown separation, counts, and the two rasters written to disk.</td>
+<td>Core inference (<code>palmeras_algo</code>): scaling of the image, sliding window, blending, low-memory strips, the low-memory mode against the normal one, NoData rule, crown separation, counts, and the two rasters written to disk.</td>
 <td>The isolated environment. No models, no imagery.</td>
 </tr>
 <tr>
 <td><code>test/test_output_generation.py</code></td>
 <td>Output generation (<code>palmerasqgis_algo</code>): polygons, centroids, attribute table, summary report, areas and coordinates; and the checks on the CRS, bands and pixel size of the input raster.</td>
 <td>QGIS only.</td>
+</tr>
+<tr>
+<td><code>test/test_memory_plan.py</code></td>
+<td>The memory check before the run (<code>memory_budget</code>): switching to low-memory mode when the whole raster does not fit, stopping with the reason when not even a strip or the largest patch of palms fits, or when the output folder has no room.</td>
+<td>Nothing: the free memory is simulated.</td>
 </tr>
 <tr>
 <td><code>test/test_init.py</code></td>

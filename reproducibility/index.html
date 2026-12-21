@@ -1001,13 +1001,18 @@
 <tbody>
 <tr>
 <td><code>test/test_inference.py</code></td>
-<td>Core inference: scaling of the image, sliding window, blending, low-memory strips, the NoData rule, crown separation, counts, and the two rasters written to disk</td>
+<td>Core inference: scaling of the image, sliding window, blending, low-memory strips, the low-memory mode against the normal one, the NoData rule, crown separation, counts, and the two rasters written to disk</td>
 <td>The isolated environment. No models and no imagery</td>
 </tr>
 <tr>
 <td><code>test/test_output_generation.py</code></td>
 <td>Output generation: polygons, centroids, attribute table, summary report, areas and coordinates; and the checks on the CRS, bands and pixel size of the input</td>
 <td>QGIS only</td>
+</tr>
+<tr>
+<td><code>test/test_memory_plan.py</code></td>
+<td>The memory check before the run: switching to low-memory mode, and stopping with the reason when the run cannot fit</td>
+<td>Nothing: the free memory is simulated</td>
 </tr>
 <tr>
 <td><code>test/test_init.py</code></td>

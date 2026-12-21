@@ -2335,13 +2335,18 @@ DeteccionDePalmerasAlgorithm.processAlgorithm()
 <tbody>
 <tr>
 <td><code>test/test_inference.py</code> → <code>test/inference_cases.py</code></td>
-<td>Inferencia principal (<code>palmeras_algo</code>): escalado de la imagen, ventana deslizante, fusión (blending), franjas del modo de poca memoria, regla de NoData, separación de copas, conteos y los dos rásteres escritos en disco.</td>
+<td>Inferencia principal (<code>palmeras_algo</code>): escalado de la imagen, ventana deslizante, fusión (blending), franjas del modo de poca memoria, el modo de poca memoria frente al normal, regla de NoData, separación de copas, conteos y los dos rásteres escritos en disco.</td>
 <td>El entorno aislado. Ni modelos ni imágenes.</td>
 </tr>
 <tr>
 <td><code>test/test_output_generation.py</code></td>
 <td>Generación de salidas (<code>palmerasqgis_algo</code>): polígonos, centroides, tabla de atributos, reporte resumen, áreas y coordenadas; y las comprobaciones del SRC, las bandas y el tamaño de píxel del ráster de entrada.</td>
 <td>Solo QGIS.</td>
+</tr>
+<tr>
+<td><code>test/test_memory_plan.py</code></td>
+<td>La comprobación de memoria previa a la ejecución (<code>memory_budget</code>): el paso al modo de poca memoria cuando el ráster entero no cabe, y la parada con el motivo cuando no cabe ni una franja o el parche de palmeras más grande, o cuando la carpeta de salida no tiene espacio.</td>
+<td>Nada: la memoria libre se simula.</td>
 </tr>
 <tr>
 <td><code>test/test_init.py</code></td>

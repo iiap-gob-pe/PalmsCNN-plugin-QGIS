@@ -1042,7 +1042,7 @@
 <tr>
 <td><strong>Optimizar el uso de memoria</strong> (avanzado)</td>
 <td>desactivado</td>
-<td>Procesa el ráster por franjas en lugar de mantenerlo completo en memoria. Úselo para un ortomosaico grande. El resultado es el mismo</td>
+<td>Procesa el ráster por franjas, y las copas parche por parche, en lugar de mantenerlo completo en memoria. Es más lento. El complemento lo activa por su cuenta cuando el ráster entero no cabe en la memoria libre. El resultado es el mismo</td>
 </tr>
 <tr>
 <td><strong>Carpeta de salida</strong></td>
@@ -1052,6 +1052,7 @@
 </tbody>
 </table>
 <p>El ráster nunca entra completo a los modelos: se lee en ventanas traslapadas, y las predicciones de las ventanas traslapadas se combinan según su puntaje, de modo que no aparecen costuras entre ellas. Antes de que se ejecute cualquier modelo, el registro informa el número de ventanas y la memoria que necesita cada lote, y advierte si es probable que sea demasiada.</p>
+<p><strong>Comprobación de memoria.</strong> Antes de procesar, el complemento estima la memoria que necesita la ejecución y la compara con la que la computadora tiene libre. Si el ráster entero no cabe, pasa por su cuenta a <em>Optimizar el uso de memoria</em> y lo indica en el registro. Si no cabe ni una franja, o la carpeta de salida no tiene espacio para los archivos de la ejecución, se detiene ahí con el motivo, en lugar de dejar la computadora sin memoria. En el modo de poca memoria los ráster intermedios se guardan en archivos temporales (<code>palms_*.tmp</code>) en la carpeta de salida y se borran al terminar, por lo que la carpeta necesita un espacio libre de unos 12 bytes por píxel del ortomosaico. La memoria depende entonces del parche continuo de palmeras más grande, no del tamaño del ortomosaico. El registro informa el pico de memoria tras cada etapa (<em>Pico de memoria tras ...</em>).</p>
 <p>Deje los parámetros de ventana en sus valores predeterminados, a menos que tenga un motivo para cambiarlos.</p>
 <h2 id="outputs">Salidas<a class="headerlink" href="#outputs" title="Permanent link">&para;</a></h2>
 <p>Todas se escriben en la carpeta de salida. Los rásteres y las capas vectoriales también se agregan al mapa.</p>

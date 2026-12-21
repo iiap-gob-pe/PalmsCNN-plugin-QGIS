@@ -1001,13 +1001,18 @@
 <tbody>
 <tr>
 <td><code>test/test_inference.py</code></td>
-<td>Inferencia central: escalado de la imagen, ventana deslizante, mezcla, franjas del modo de poca memoria, la regla de NoData, separación de copas, conteos y los dos ráster escritos en disco</td>
+<td>Inferencia central: escalado de la imagen, ventana deslizante, mezcla, franjas del modo de poca memoria, el modo de poca memoria frente al normal, la regla de NoData, separación de copas, conteos y los dos ráster escritos en disco</td>
 <td>El entorno aislado. Ni modelos ni imágenes</td>
 </tr>
 <tr>
 <td><code>test/test_output_generation.py</code></td>
 <td>Generación de salidas: polígonos, centroides, tabla de atributos, reporte resumen, áreas y coordenadas; y las comprobaciones del SRC, las bandas y el tamaño de píxel de la entrada</td>
 <td>Solo QGIS</td>
+</tr>
+<tr>
+<td><code>test/test_memory_plan.py</code></td>
+<td>La comprobación de memoria previa a la ejecución: el paso al modo de poca memoria y la parada con el motivo cuando la ejecución no cabe</td>
+<td>Nada: la memoria libre se simula</td>
 </tr>
 <tr>
 <td><code>test/test_init.py</code></td>
