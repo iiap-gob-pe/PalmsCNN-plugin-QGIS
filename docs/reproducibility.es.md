@@ -25,8 +25,9 @@ Las pruebas están en la carpeta `test/` del repositorio. No forman parte del co
 
 | Módulo | Qué verifica | Requiere |
 |---|---|---|
-| `test/test_inference.py` | Inferencia central: escalado de la imagen, ventana deslizante, mezcla, franjas del modo de poca memoria, la regla de NoData, separación de copas, conteos y los dos ráster escritos en disco | El entorno aislado. Ni modelos ni imágenes |
+| `test/test_inference.py` | Inferencia central: escalado de la imagen, ventana deslizante, mezcla, franjas del modo de poca memoria, el modo de poca memoria frente al normal, la regla de NoData, separación de copas, conteos y los dos ráster escritos en disco | El entorno aislado. Ni modelos ni imágenes |
 | `test/test_output_generation.py` | Generación de salidas: polígonos, centroides, tabla de atributos, reporte resumen, áreas y coordenadas; y las comprobaciones del SRC, las bandas y el tamaño de píxel de la entrada | Solo QGIS |
+| `test/test_memory_plan.py` | La comprobación de memoria previa a la ejecución: el paso al modo de poca memoria y la parada con el motivo cuando la ejecución no cabe | Nada: la memoria libre se simula |
 | `test/test_init.py` | Los campos obligatorios de `metadata.txt` y el archivo `LICENSE` | Solo QGIS |
 | `test/regression/test_pipeline_regression.py` | El algoritmo completo sobre imágenes reales, comparado con las salidas esperadas almacenadas | El entorno aislado y los modelos |
 

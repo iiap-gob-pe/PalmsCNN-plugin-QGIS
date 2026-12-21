@@ -13,6 +13,7 @@ from skimage import morphology
 
 from . import apply_model
 from . import apply_model_dwt
+from . import strips
 try:
     from ..palms_lang import t as _t
 except (ImportError, ValueError):  # run loose, in the isolated environment
@@ -53,34 +54,38 @@ def diagnostic_image_analysis(img_path):
     
     # Analizar estadísticas por banda
     band_stats = []
+    width, height = dataset.RasterXSize, dataset.RasterYSize
+    rows = strips.strip_rows(width)
     for i in range(1, min(4, dataset.RasterCount + 1)):
         band = dataset.GetRasterBand(i)
-        data = band.ReadAsArray()
         nodata = band.GetNoDataValue()
-        
-        # Crear máscara de datos válidos
-        if nodata is not None:
-            valid_mask = data != nodata
-        else:
-            valid_mask = np.ones_like(data, dtype=bool)
-        
-        valid_data = data[valid_mask]
-        
+        # Strip by strip: the statistics of a band used to need ten times its size.
+        count, total, squares, skipped = 0, 0.0, 0.0, 0
+        low, high = None, None
+        for top in range(0, height, rows):
+            data = band.ReadAsArray(0, top, width, min(rows, height - top))
+            valid = data[data != nodata] if nodata is not None else data.ravel()
+            skipped += data.size - valid.size
+            if valid.size:
+                values = valid.astype(np.float64)
+                count += int(values.size)
+                total += float(values.sum())
+                squares += float((values * values).sum())
+                low = float(values.min()) if low is None else min(low, float(values.min()))
+                high = float(values.max()) if high is None else max(high, float(values.max()))
+            del data, valid
+        mean = total / count if count else 0
         stats = {
             'band': i,
-            'min': np.min(valid_data) if len(valid_data) > 0 else 0,
-            'max': np.max(valid_data) if len(valid_data) > 0 else 0,
-            'mean': np.mean(valid_data) if len(valid_data) > 0 else 0,
-            'std': np.std(valid_data) if len(valid_data) > 0 else 0,
+            'min': low if count else 0,
+            'max': high if count else 0,
+            'mean': mean,
+            'std': max(0.0, squares / count - mean * mean) ** 0.5 if count else 0,
             'nodata_value': nodata,
-            'nodata_pixels': np.sum(~valid_mask),
-            'data_range': None
+            'nodata_pixels': skipped,
+            'data_range': (high - low) if count else None
         }
-        
-        # Calcular rango de datos
-        if len(valid_data) > 0:
-            stats['data_range'] = stats['max'] - stats['min']
-            
+
         band_stats.append(stats)
     
     dataset = None
@@ -255,18 +260,15 @@ def oversized_crowns(individuals, pixel_size):
     return found
 
 
-def second_pass_windows(giant, margin):
-    """Rectangles (row0, row1, col0, col1) around the oversized crowns.
+def join_windows(boxes, margin, height, width):
+    """Rectangles (row0, row1, col0, col1) around boxes (row0, col0, row1, col1).
 
-    Each crown gets margin pixels on every side, cut at the edge of the raster, and
+    Each box gets margin pixels on every side, cut at the edge of the raster, and
     rectangles that overlap are joined, so no part of the image is processed twice.
     """
-    height, width = giant.shape
-    labels, _count = ndimage.label(giant, structure=EIGHT_CONNECTED, output=np.int32)
-    windows = [[max(rows.start - margin, 0), min(rows.stop + margin, height),
-                max(cols.start - margin, 0), min(cols.stop + margin, width)]
-               for rows, cols in ndimage.find_objects(labels)]
-    del labels
+    windows = [[max(y0 - margin, 0), min(y1 + margin, height),
+                max(x0 - margin, 0), min(x1 + margin, width)]
+               for y0, x0, y1, x1 in boxes]
     joined = True
     while joined:
         joined = False
@@ -281,31 +283,133 @@ def second_pass_windows(giant, margin):
     return [tuple(window) for window in windows]
 
 
+def second_pass_windows(giant, margin):
+    """Rectangles (row0, row1, col0, col1) around the oversized crowns."""
+    height, width = giant.shape
+    labels, _count = ndimage.label(giant, structure=EIGHT_CONNECTED, output=np.int32)
+    boxes = [(rows.start, cols.start, rows.stop, cols.stop)
+             for rows, cols in ndimage.find_objects(labels)]
+    del labels
+    return join_windows(boxes, margin, height, width)
+
+
+def oversized_in_strips(first, pixel_size, scratch):
+    """oversized_crowns on a raster that is not in memory.
+
+    Takes the oversized crowns out of first and returns (raster of bytes that marks
+    them, their boxes), or None when there is none.
+    """
+    height, width = first.shape
+    giant, boxes = None, []
+    for sem_class, code in apply_model_dwt.CLASS_TO_CITYSCAPES.items():
+        spacing = apply_model_dwt.MIN_CROWN_SPACING_M.get(sem_class, 2.0)
+        limit = OVERSIZED_CROWNS * np.pi * spacing ** 2 / pixel_size ** 2
+        crowns = strips.components(lambda a, b: first[a:b] == code, height, width, 2)
+        big = crowns.area > limit
+        if not big.any():
+            continue
+        print(_t("Copas desmesuradas de {}: {} (más de {:.0f} m2)",
+                 "Oversized crowns of {}: {} (more than {:.0f} m2)").format(
+            sem_class, int(big.sum()), limit * pixel_size ** 2))
+        if giant is None:
+            giant = scratch.array(first.shape, np.uint8)
+        read = lambda y0, x0, y1, x1: first[y0:y1, x0:x1] == code
+        for _index, (y0, x0, y1, x1), crown in strips.each_object(crowns, read, 2, big):
+            giant[y0:y1, x0:x1][crown] = 1
+            first[y0:y1, x0:x1][crown] = 0
+            boxes.append((y0, x0, y1, x1))
+    return None if giant is None else (giant, boxes)
+
+
+def paste_in_strips(first, giant, second_path, window, folder):
+    """Bring in the crowns of the second pass of one window, object by object.
+
+    The same rule as in memory: a crown comes in, whole, when it lies mostly inside
+    the oversized crowns, and one pixel stays free around the crowns that were there.
+    """
+    r0, r1, c0, c1 = window
+    rows, cols = r1 - r0, c1 - c0
+    scratch = strips.Scratch(folder)
+    dataset = gdal.Open(second_path, gdal.GA_ReadOnly)
+    second = scratch.from_band(dataset.GetRasterBand(1), np.uint8)
+    dataset = None
+    incoming = scratch.array((rows, cols), np.uint8)
+    for code in apply_model_dwt.CLASS_TO_CITYSCAPES.values():
+        crowns = strips.components(lambda a, b: second[a:b] == code, rows, cols, 2)
+        read = lambda y0, x0, y1, x1: second[y0:y1, x0:x1] == code
+        for index, (y0, x0, y1, x1), crown in strips.each_object(crowns, read, 2):
+            inside = int(np.count_nonzero(
+                crown & (np.asarray(giant[r0 + y0:r0 + y1, c0 + x0:c0 + x1]) > 0)))
+            if inside <= SECOND_PASS_MOSTLY_INSIDE * int(crowns.area[index]):
+                continue
+            # One more pixel on each side, without leaving the window.
+            ey0, ex0 = max(y0 - 1, 0), max(x0 - 1, 0)
+            ey1, ex1 = min(y1 + 1, rows), min(x1 + 1, cols)
+            taken = ndimage.binary_dilation(
+                np.asarray(first[r0 + ey0:r0 + ey1, c0 + ex0:c0 + ex1]) > 0,
+                structure=EIGHT_CONNECTED)
+            free = ~taken[y0 - ey0:y0 - ey0 + (y1 - y0), x0 - ex0:x0 - ex0 + (x1 - x0)]
+            piece = incoming[y0:y1, x0:x1]
+            piece[crown & free] = code
+        del crowns
+    # The crowns that come in are written at the end: until then, "free" is judged
+    # against the crowns of the first pass only, as in memory.
+    step = strips.strip_rows(cols)
+    for top in range(0, rows, step):
+        part = np.asarray(incoming[top:top + step])
+        chosen = part > 0
+        if chosen.any():
+            target = first[r0 + top:r0 + top + part.shape[0], c0:c1]
+            target[chosen] = part[chosen]
+    del second, incoming
+    scratch.close()
+
+
 def refine_oversized(image_path, mask_path, result_path, output_folder, model_path,
                      window_radius, internal_window_radius, crown_dilation,
-                     crown_separation, fill_holes):
+                     crown_separation, fill_holes, low_memory=False):
     """Separate again the oversized crowns of result_path, which is rewritten.
 
     Only the surroundings of those crowns go through the instance model again.
     Returns the crowns per species after the second pass, or None when the first pass
     left no oversized crown and nothing was done.
+
+    With low_memory the rasters stay in files and every step works on one crown at a
+    time (see strips.py); the result is the same.
     """
     gt, _bounds, width, height = raster_grid(image_path)
     pixel = abs(gt[1])
     if pixel < apply_model_dwt.MIN_PIXEL_SIZE_M or gt[2] or gt[4] or gt[5] >= 0:
         return None
+    scratch = strips.Scratch(output_folder) if low_memory else None
     dataset = gdal.Open(result_path, gdal.GA_ReadOnly)
-    first = dataset.GetRasterBand(1).ReadAsArray()
-    dataset = None
-    giant = oversized_crowns(first, pixel)
-    if giant is None:
-        return None
+    boxes = None
+    if scratch is not None:
+        first = scratch.from_band(dataset.GetRasterBand(1), np.uint8)
+        dataset = None
+        found = oversized_in_strips(first, pixel, scratch)
+        if found is None:
+            del first
+            scratch.close()
+            return None
+        giant, boxes = found
+        del found
+    else:
+        first = dataset.GetRasterBand(1).ReadAsArray()
+        dataset = None
+        giant = oversized_crowns(first, pixel)
+        if giant is None:
+            return None
 
     # Half a window of the instance model around each crown: the model sees the
     # neighbouring crowns, and the border it leaves unprocessed stays outside.
     coarse = pixel < SECOND_PASS_BELOW_M
     scale = SECOND_PASS_PIXEL_M / pixel if coarse else 1.0
-    windows = second_pass_windows(giant, int(np.ceil(window_radius * scale)))
+    margin = int(np.ceil(window_radius * scale))
+    if boxes is not None:
+        windows = join_windows(boxes, margin, height, width)
+    else:
+        windows = second_pass_windows(giant, margin)
     area = sum((r1 - r0) * (c1 - c0) for r0, r1, c0, c1 in windows)
     print(_t("Segundo pase sobre {} área(s), {:.0f} % de la imagen",
              "Second pass on {} area(s), {:.0f} % of the image").format(
@@ -314,7 +418,8 @@ def refine_oversized(image_path, mask_path, result_path, output_folder, model_pa
     # The oversized crowns go out and the crowns of the second pass that lie mostly
     # inside them come in, whole. One pixel is left free around the crowns that stay,
     # so that a crown that comes in does not merge with a neighbour.
-    first[giant] = 0
+    if boxes is None:
+        first[giant] = 0
     folder = os.path.join(output_folder, 'second_pass')
     options = ['COMPRESS=LZW', 'BIGTIFF=IF_SAFER']
     for number, (r0, r1, c0, c1) in enumerate(windows):
@@ -349,7 +454,16 @@ def refine_oversized(image_path, mask_path, result_path, output_folder, model_pa
             [image], [mask], [], part, model_path, window_radius,
             internal_window_radius, make_tif=True, make_png=False,
             crown_dilation=crown_dilation, crown_separation=crown_separation,
-            fill_holes=fill_holes, piecewise=True)
+            fill_holes=fill_holes, piecewise=True, low_memory=low_memory)
+        if scratch is not None:
+            # Nearest neighbour keeps the crown codes and the gaps between crowns.
+            second_path = os.path.join(part, 'second.tif')
+            gdal.Warp(second_path, os.path.join(part, name), outputBounds=bounds,
+                      width=cols, height=rows, resampleAlg='near',
+                      creationOptions=options)
+            paste_in_strips(first, giant, second_path, (r0, r1, c0, c1), part)
+            shutil.rmtree(part, ignore_errors=True)
+            continue
         # Nearest neighbour keeps the crown codes and the gaps between crowns.
         warped = gdal.Warp('', os.path.join(part, name), format='MEM',
                            outputBounds=bounds, width=cols, height=rows,
@@ -376,9 +490,20 @@ def refine_oversized(image_path, mask_path, result_path, output_folder, model_pa
 
     counts = {}
     for sem_class, code in apply_model_dwt.CLASS_TO_CITYSCAPES.items():
-        crowns = morphology.remove_small_objects(
-            first == code, min_size=apply_model_dwt.min_crown_size(sem_class, pixel),
-            connectivity=2)
+        minimum = apply_model_dwt.min_crown_size(sem_class, pixel)
+        if scratch is not None:
+            crowns = strips.components(lambda a, b: first[a:b] == code, height, width, 2)
+            read = lambda y0, x0, y1, x1: first[y0:y1, x0:x1] == code
+            small = crowns.area <= strips.largest_removed(
+                morphology.remove_small_objects, 'min_size', minimum)
+            for _index, (y0, x0, y1, x1), crown in strips.each_object(crowns, read, 2,
+                                                                      small):
+                first[y0:y1, x0:x1][crown] = 0
+            counts[sem_class] = int(len(crowns) - small.sum())
+            del crowns
+            continue
+        crowns = morphology.remove_small_objects(first == code, min_size=minimum,
+                                                 connectivity=2)
         first[(first == code) & ~crowns] = 0
         counts[sem_class] = int(ndimage.label(crowns, structure=EIGHT_CONNECTED)[1])
         del crowns
@@ -386,6 +511,9 @@ def refine_oversized(image_path, mask_path, result_path, output_folder, model_pa
     reference = gdal.Open(image_path, gdal.GA_ReadOnly)
     apply_model_dwt.save_tiff_mask_final(first, result_path, reference)
     reference = None
+    del first
+    if scratch is not None:
+        scratch.close()
     shutil.rmtree(folder, ignore_errors=True)
     print(_t("Copas después del segundo pase: {}",
              "Crowns after the second pass: {}").format(counts))
@@ -458,6 +586,18 @@ def apply_palmeras(INPUT_RASTER, OUTPUT_RASTER,
     print(_t("=== EJECUTANDO DIAGNÓSTICO DE IMAGEN ===",
              "=== RUNNING THE IMAGE DIAGNOSIS ==="))
     info, band_stats = diagnostic_image_analysis(INPUT_RASTER)
+
+    # What the run needs against what this machine has, before reserving anything.
+    if info:
+        _width, _height = info['size']
+        _rows = apply_model.window_centers(_height, window_radius,
+                                           internal_window_radius)
+        _per_batch = batch_size if batch_size and batch_size > 0 else max(1, len(_rows))
+        low_memory, _lines = apply_model.memory_budget.plan(
+            _width, _height, window_radius, _per_batch, blend_seams, low_memory,
+            output_folder)
+        for _line in _lines:
+            print(_line)
     
     ### Semantic segmentation con configuración mejorada
     name_saved = apply_model.apply_semantic_segmentation_onnx(
@@ -473,6 +613,9 @@ def apply_palmeras(INPUT_RASTER, OUTPUT_RASTER,
         low_memory=low_memory,
         memory_budget_mb=memory_budget_mb
     )
+
+    apply_model.memory_budget.report_peak(
+        _t("la segmentación semántica", "the semantic segmentation"))
 
     ### Procesamiento de instancias
     window_radius_instances = 350  
@@ -503,18 +646,23 @@ def apply_palmeras(INPUT_RASTER, OUTPUT_RASTER,
         make_png=False,
         crown_dilation=crown_dilation,
         crown_separation=crown_separation,
-        fill_holes=fill_holes
+        fill_holes=fill_holes,
+        low_memory=low_memory
     )
+    apply_model.memory_budget.report_peak(
+        _t("la separación de copas", "the crown separation"))
 
     if crown_separation < 0:
         refined = refine_oversized(
             INPUT_RASTER, name_mask_clas, os.path.join(output_folder, name_saved_final),
             output_folder, model_path2, window_radius_instances,
             internal_window_radius_instances, crown_dilation, crown_separation,
-            fill_holes)
+            fill_holes, low_memory=low_memory)
         if refined:
             mau, eut, oeno = (refined['mauritia'], refined['euterpe'],
                               refined['oenocarpus'])
+        apply_model.memory_budget.report_peak(
+            _t("el segundo pase", "the second pass"))
 
     # Salidas con nombre propio junto al destino elegido en Processing. El raster de
     # instancias se copia ademas a OUTPUT_RASTER porque ese es el destino que QGIS

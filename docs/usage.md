@@ -27,10 +27,12 @@ An RGB orthomosaic (`.tif`) acquired with an RPA.
 | **Input raster** | | The orthomosaic |
 | **Window radius** (advanced) | 256 | Half the side of the sliding window, in pixels: 512 px windows, the size the model was trained with |
 | **Internal window radius** (advanced) | 192 | Half the side of the part of each window that is kept: 384 px, so neighbouring windows overlap by 128 px. 0 means automatic, 75 % of the window radius |
-| **Optimise memory use** (advanced) | off | Processes the raster in strips instead of holding it whole. Use it for a large orthomosaic. The result is the same |
+| **Optimise memory use** (advanced) | off | Processes the raster in strips, and the crowns one patch at a time, instead of holding it whole in memory. Slower. The plugin turns it on by itself when the whole raster does not fit in the free memory. The result is the same |
 | **Output folder** | | Where every output is written, with fixed names |
 
 The raster never enters the models whole: it is read in overlapping windows, and the predictions of overlapping windows are combined by score, so no seams appear between them. Before any model runs, the log reports the number of windows and the memory each batch needs, and warns if that is likely to be too much.
+
+**Memory check.** Before processing, the plugin estimates the memory the run needs and compares it with what the computer has free. If the whole raster does not fit, it switches to *Optimise memory use* by itself and says so in the log. If not even a strip fits, or the output folder does not have room for the files of the run, it stops there with the reason, instead of running the computer out of memory. In low-memory mode the intermediate rasters are kept in temporary files (`palms_*.tmp`) in the output folder and removed at the end, so the folder needs free space of about 12 bytes per pixel of the orthomosaic. The memory then depends on the largest continuous patch of palms, not on the size of the orthomosaic. The log reports the peak memory after each stage (*Peak memory after ...*).
 
 Leave the window parameters at their defaults unless you have a reason to change them.
 

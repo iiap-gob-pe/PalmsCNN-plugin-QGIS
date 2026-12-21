@@ -32,7 +32,8 @@ from unittest import mock
 
 import numpy as np
 from osgeo import gdal
-from scipy.ndimage import distance_transform_edt, label
+from scipy.ndimage import (binary_fill_holes, distance_transform_edt, gaussian_filter,
+                           label)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN_DIR = os.path.dirname(HERE)
@@ -40,6 +41,7 @@ if PLUGIN_DIR not in sys.path:
     sys.path.insert(0, PLUGIN_DIR)
 
 from palmeras_algo import apply_model, apply_model_dwt, palmeras_deteccion  # noqa: E402
+from palmeras_algo import strips  # noqa: E402
 import window_grid  # noqa: E402
 
 from test import synthetic  # noqa: E402
@@ -400,6 +402,163 @@ class PublishedModelsTest(_TempDirCase):
         self.assertTrue(set(np.unique(synthetic.read_band(coverage)).tolist()) <= {0, 1, 2, 3})
         self.assertTrue(set(np.unique(synthetic.read_band(individuals)).tolist())
                         <= {0.0, 15.0, 25.0, 35.0})
+
+
+def random_classes(seed, shape=(260, 310), smooth=4):
+    """A cover raster with patches of the three classes, holes and specks."""
+    rng = np.random.default_rng(seed)
+    field = gaussian_filter(rng.random(shape), smooth)
+    low, high = np.percentile(field, [35, 70])
+    classes = np.zeros(shape, dtype=np.uint8)
+    classes[field > high] = 1
+    classes[field < low] = 2
+    other = gaussian_filter(rng.random(shape), smooth * 1.5)
+    classes[other > np.percentile(other, 85)] = 3
+    specks = rng.random(shape) < 0.03
+    classes[specks] = rng.integers(0, 4, size=int(specks.sum()))
+    return classes
+
+
+def small_strips(width):
+    """Strips of 64 rows, so that objects cross from one strip to the next."""
+    return mock.patch.object(strips, 'STRIP_PIXELS', width * 64)
+
+
+class LowMemoryStepsTest(_TempDirCase):
+    """Low-memory mode works on one object at a time. Each step must give what the
+    same step gives with the whole raster in memory."""
+
+    def test_objects_are_those_of_labelling_the_whole_raster(self):
+        mask = random_classes(1) == 1
+        height, width = mask.shape
+        for connectivity, structure in ((1, strips.FOUR_CONNECTED),
+                                        (2, strips.EIGHT_CONNECTED)):
+            labels, count = label(mask, structure=structure)
+            for rows in (7, 64, 1000):
+                found = strips.components(lambda a, b: mask[a:b], height, width,
+                                          connectivity, rows=rows)
+                self.assertEqual(len(found), count)
+                seen = set()
+                for index, box, piece in strips.each_object(
+                        found, lambda y0, x0, y1, x1: mask[y0:y1, x0:x1], connectivity):
+                    number = int(labels[found.seed(index)])
+                    self.assertGreater(number, 0)
+                    seen.add(number)
+                    ys, xs = np.nonzero(labels == number)
+                    y0, x0, y1, x1 = box
+                    self.assertEqual(box, (ys.min(), xs.min(), ys.max() + 1, xs.max() + 1))
+                    np.testing.assert_array_equal(piece, labels[y0:y1, x0:x1] == number)
+                    self.assertEqual(int(found.area[index]), ys.size)
+                    on_edge = bool(ys.min() == 0 or xs.min() == 0
+                                   or ys.max() == height - 1 or xs.max() == width - 1)
+                    self.assertEqual(bool(found.edge[index]), on_edge)
+                self.assertEqual(len(seen), count)
+
+    def test_cover_clean_up_is_the_same(self):
+        for seed in (2, 3):
+            classes = random_classes(seed)
+            expected = apply_model.postprocess_segmentation_mask(classes, min_region_size=20)
+            scratch = strips.Scratch(os.path.join(self.tmp, 'clean{}'.format(seed)))
+            with small_strips(classes.shape[1]):
+                cleaned = np.array(apply_model.postprocess_in_strips(classes, scratch, 20))
+            scratch.close()
+            np.testing.assert_array_equal(cleaned, expected)
+
+    def test_holes_of_the_cover_are_filled_the_same(self):
+        classes = random_classes(4)
+        path = os.path.join(self.tmp, 'cover.tif')
+        synthetic.write_raster(path, classes, gdal.GDT_Byte, nodata=0)
+        expected, added = classes.copy(), 0
+        for value in sorted(apply_model_dwt.CLASS_TO_SEMANTIC.values()):
+            layer = classes == value
+            new = binary_fill_holes(layer) & ~layer
+            expected[new] = value
+            added += int(new.sum())
+        self.assertGreater(added, 0)
+        dataset = gdal.Open(path)
+        scratch = strips.Scratch(os.path.join(self.tmp, 'holes'))
+        with small_strips(classes.shape[1]):
+            filled, found = apply_model_dwt.fill_mask_holes_in_strips(
+                dataset.GetRasterBand(1), scratch)
+        filled = np.array(filled)
+        scratch.close()
+        np.testing.assert_array_equal(filled, expected)
+        self.assertEqual(found, added)
+
+    def test_crowns_are_separated_the_same(self):
+        pixel = synthetic.PIXEL_SIZE
+        for seed, piecewise in ((5, False), (6, False), (7, True)):
+            classes = random_classes(seed, (700, 820), smooth=14)
+            mask = np.zeros(classes.shape, dtype=np.int8)
+            depth = np.zeros(classes.shape, dtype=np.float32)
+            for name, value in apply_model_dwt.CLASS_TO_SEMANTIC.items():
+                mask[classes == value] = apply_model_dwt.CLASS_TO_SS[name]
+                depth += np.minimum(13, distance_transform_edt(classes == value))
+            depth = depth.astype(np.uint8)
+            with mock.patch.object(apply_model_dwt, 'PIECEWISE_CUTS', piecewise):
+                report = {}
+                expected = apply_model_dwt.watershed_cut(depth, mask, -1, report, pixel)
+                expected, counts = apply_model_dwt.process_instances_raster(
+                    expected, 0, None, pixel)
+                self.assertGreater(sum(counts.values()), 10)
+                scratch = strips.Scratch(os.path.join(self.tmp, 'cut{}'.format(seed)))
+                with small_strips(classes.shape[1]):
+                    out = scratch.array(depth.shape, np.uint8)
+                    strip_report = {}
+                    apply_model_dwt.separate_in_strips(depth, mask, pixel, strip_report, out)
+                    strip_counts = apply_model_dwt.count_in_strips(out, pixel)
+                result = np.array(out)
+                del out
+                scratch.close()
+            np.testing.assert_array_equal(result, expected.astype(np.uint8))
+            self.assertEqual(strip_counts, counts)
+            self.assertEqual(strip_report, report)
+
+
+class LowMemoryPipelineTest(_TempDirCase):
+    """The whole run in low-memory mode, on a raster with a stand that needs the
+    second pass, against the same run with the raster in memory."""
+
+    # Twelve Mauritia crowns that overlap into one patch of about 190 m2, and four
+    # loose crowns.
+    STAND = [(1, x, y, 70) for y in (200, 300, 400) for x in (200, 300, 400, 500)]
+    LOOSE = [(2, 800, 200, 40), (3, 950, 520, 50), (1, 300, 800, 70), (2, 700, 800, 40)]
+
+    def run_mode(self, name, low_memory):
+        out_dir = os.path.join(self.tmp, name)
+        os.makedirs(out_dir)
+        with patch_sessions(), \
+                mock.patch.object(palmeras_deteccion, 'pluginPath', self.models):
+            result = palmeras_deteccion.apply_palmeras(
+                self.image, os.path.join(out_dir, 'detected_individuals.tif'),
+                window_radius=256, internal_window_radius=192, crown_dilation=0.0,
+                crown_separation=-1, blend_seams=True, low_memory=low_memory,
+                fill_holes=True, memory_budget_mb=1 if low_memory else 0)
+        return out_dir, result
+
+    def test_low_memory_mode_gives_the_same_rasters_and_counts(self):
+        classes = synthetic.paint_crowns(RASTER_SHAPE, self.STAND + self.LOOSE)
+        self.image = os.path.join(self.tmp, 'stand.tif')
+        synthetic.write_raster(self.image, synthetic.orthomosaic_from_classes(classes),
+                               gdal.GDT_Byte)
+        self.models = os.path.join(self.tmp, 'models')
+        os.makedirs(self.models)
+        for name in (SEMANTIC_MODEL, INSTANCE_MODEL):
+            open(os.path.join(self.models, name), 'wb').close()
+
+        _folder, whole = self.run_mode('whole', False)
+        with small_strips(RASTER_SHAPE[1]):
+            folder, in_strips = self.run_mode('strips', True)
+
+        self.assertEqual(in_strips[2:], whole[2:])
+        for index in (0, 1):
+            np.testing.assert_array_equal(synthetic.read_band(in_strips[index]),
+                                          synthetic.read_band(whole[index]))
+        # The stand went through the second pass: it is no longer one crown.
+        crowns, count = label(synthetic.read_band(whole[0]) == 15, structure=np.ones((3, 3)))
+        self.assertGreater(count, 2)
+        leftovers = [name for name in os.listdir(folder) if name.endswith('.tmp')]
+        self.assertEqual(leftovers, [])
 
 
 if __name__ == '__main__':

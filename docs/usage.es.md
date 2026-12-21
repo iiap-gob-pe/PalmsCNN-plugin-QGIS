@@ -27,10 +27,12 @@ Un ortomosaico RGB (`.tif`) adquirido con una RPA.
 | **Ráster de entrada** | | El ortomosaico |
 | **Radio de ventana** (avanzado) | 256 | La mitad del lado de la ventana deslizante, en píxeles: ventanas de 512 px, el tamaño con el que se entrenó el modelo |
 | **Radio interno de ventana** (avanzado) | 192 | La mitad del lado de la parte de cada ventana que se conserva: 384 px, de modo que las ventanas vecinas se traslapan 128 px. 0 significa automático, 75 % del radio de la ventana |
-| **Optimizar el uso de memoria** (avanzado) | desactivado | Procesa el ráster por franjas en lugar de mantenerlo completo en memoria. Úselo para un ortomosaico grande. El resultado es el mismo |
+| **Optimizar el uso de memoria** (avanzado) | desactivado | Procesa el ráster por franjas, y las copas parche por parche, en lugar de mantenerlo completo en memoria. Es más lento. El complemento lo activa por su cuenta cuando el ráster entero no cabe en la memoria libre. El resultado es el mismo |
 | **Carpeta de salida** | | Donde se escriben todas las salidas, con nombres fijos |
 
 El ráster nunca entra completo a los modelos: se lee en ventanas traslapadas, y las predicciones de las ventanas traslapadas se combinan según su puntaje, de modo que no aparecen costuras entre ellas. Antes de que se ejecute cualquier modelo, el registro informa el número de ventanas y la memoria que necesita cada lote, y advierte si es probable que sea demasiada.
+
+**Comprobación de memoria.** Antes de procesar, el complemento estima la memoria que necesita la ejecución y la compara con la que la computadora tiene libre. Si el ráster entero no cabe, pasa por su cuenta a *Optimizar el uso de memoria* y lo indica en el registro. Si no cabe ni una franja, o la carpeta de salida no tiene espacio para los archivos de la ejecución, se detiene ahí con el motivo, en lugar de dejar la computadora sin memoria. En el modo de poca memoria los ráster intermedios se guardan en archivos temporales (`palms_*.tmp`) en la carpeta de salida y se borran al terminar, por lo que la carpeta necesita un espacio libre de unos 12 bytes por píxel del ortomosaico. La memoria depende entonces del parche continuo de palmeras más grande, no del tamaño del ortomosaico. El registro informa el pico de memoria tras cada etapa (*Pico de memoria tras ...*).
 
 Deje los parámetros de ventana en sus valores predeterminados, a menos que tenga un motivo para cambiarlos.
 

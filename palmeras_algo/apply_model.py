@@ -21,6 +21,15 @@ except (ImportError, ValueError):
         import memory_budget
 
 try:
+    from . import strips
+except ImportError:  # loaded loose
+    import sys as _sys
+    _here = os.path.dirname(os.path.abspath(__file__))
+    if _here not in _sys.path:
+        _sys.path.insert(0, _here)
+    import strips
+
+try:
     from ..palms_lang import t as _t
 except (ImportError, ValueError):  # run loose, in the isolated environment
     import sys as _sys
@@ -304,7 +313,7 @@ def save_tiff_mask(mask, output_path, reference_dataset):
 
     band = out_dataset.GetRasterBand(1)
     band.SetNoDataValue(0)
-    band.WriteArray(mask)
+    strips.write_band(band, mask)
 
     # Configuración adicional para visualización consistente en QGIS
     band.SetMetadataItem('AREA_OR_POINT', 'Area')
@@ -343,6 +352,42 @@ def postprocess_segmentation_mask(mask, min_region_size=20):
                  "WARNING: skimage not available, skipping post-processing"))
         return mask
 
+def postprocess_in_strips(mask, scratch, min_region_size=20):
+    """postprocess_segmentation_mask without labelling the whole raster.
+
+    Same steps and same order, class by class: the patches below the minimum size go
+    out, and the holes below it are closed. Each patch and each hole is found strip by
+    strip and changed inside its own bounding box (see strips.py).
+    """
+    height, width = mask.shape
+    cleaned = scratch.copy_of(mask)
+    small_patch = strips.largest_removed(morphology.remove_small_objects,
+                                         'min_size', min_region_size)
+    small_hole = strips.largest_removed(morphology.remove_small_holes,
+                                        'area_threshold', min_region_size)
+    for class_id in (1, 2, 3):
+        if not strips.any_in_strips(lambda a, b: mask[a:b] == class_id, height, width):
+            continue
+        patches = strips.components(lambda a, b: mask[a:b] == class_id,
+                                    height, width, connectivity=1)
+        read = lambda y0, x0, y1, x1: mask[y0:y1, x0:x1] == class_id
+        for _index, (y0, x0, y1, x1), patch in strips.each_object(
+                patches, read, 1, patches.area <= small_patch):
+            window = cleaned[y0:y1, x0:x1]
+            window[patch] = 0
+        del patches
+        # What is left of the class is exactly the pixels that still carry its value.
+        holes = strips.components(lambda a, b: cleaned[a:b] != class_id,
+                                  height, width, connectivity=1)
+        read = lambda y0, x0, y1, x1: cleaned[y0:y1, x0:x1] != class_id
+        for _index, (y0, x0, y1, x1), hole in strips.each_object(
+                holes, read, 1, holes.area <= small_hole):
+            window = cleaned[y0:y1, x0:x1]
+            window[hole] = class_id
+        del holes
+    return cleaned
+
+
 def window_centers(size, window_radius, internal_window_radius):
     """Centros de ventana sobre un eje. Misma aritmetica que el camino normal."""
     centers = list(range(window_radius, size - window_radius + 1,
@@ -355,7 +400,8 @@ def window_centers(size, window_radius, internal_window_radius):
 def segment_in_blocks(dataset, session, input_name, output_name, model_dtype,
                       window_radius, internal_window_radius, collist, rowlist,
                       batch_size, blend_seams, background_bias, limits,
-                      block_rows, bands=3, nodata_value=0, scaling='unit'):
+                      block_rows, bands=3, nodata_value=0, scaling='unit',
+                      scratch=None):
     """Segmenta por franjas de filas, liberando cada una antes de leer la siguiente.
 
     Cada franja se lee con un margen de 2 x window_radius arriba y abajo. Ese margen
@@ -365,10 +411,14 @@ def segment_in_blocks(dataset, session, input_name, output_name, model_dtype,
     recibirian menos votos que en el proceso de una sola pieza y se verian costuras
     horizontales, justo lo que acabamos de quitar.
 
-    Solo la mascara de salida (1 byte por pixel) vive durante todo el proceso.
+    Solo la mascara de salida (1 byte por pixel) vive durante todo el proceso; con
+    scratch, en un archivo de la carpeta de salida y no en memoria.
     """
     height, width = dataset.RasterYSize, dataset.RasterXSize
-    output_mask = np.zeros((height, width), dtype=np.uint8)
+    if scratch is not None:
+        output_mask = scratch.array((height, width), np.uint8)
+    else:
+        output_mask = np.zeros((height, width), dtype=np.uint8)
     win_size = window_radius * 2
     mm = rint(window_radius - internal_window_radius)
     weight = window_weight(win_size, mm)
@@ -571,24 +621,25 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
             rowlist = p_rows
             print(_t(f"Número de ventanas: {len(rowlist)} filas x {len(collist)} columnas",
                      f"Number of windows: {len(rowlist)} rows x {len(collist)} columns"))
+            scratch = strips.Scratch(output_folder)
             output_mask, window_count = segment_in_blocks(
                 dataset, session, input_name, output_name, model_dtype,
                 window_radius, internal_window_radius, collist, rowlist,
                 batch_size, blend_seams, background_bias, limits, block_rows,
-                scaling=scaling)
+                scaling=scaling, scratch=scratch)
             print(_t(f"Total de ventanas procesadas: {window_count}",
                      f"Windows processed in total: {window_count}"))
 
             print(_t("Aplicando postprocesamiento...", "Applying post-processing..."))
-            print(_t(f"Antes postprocesamiento - Clases: {np.unique(output_mask, return_counts=True)}",
-                     f"Before post-processing - Classes: {np.unique(output_mask, return_counts=True)}"))
-            output_mask_processed = postprocess_segmentation_mask(output_mask,
-                                                                 min_region_size=20)
+            print(_t(f"Antes postprocesamiento - Clases: {strips.value_counts(output_mask)}",
+                     f"Before post-processing - Classes: {strips.value_counts(output_mask)}"))
+            output_mask_processed = postprocess_in_strips(output_mask, scratch,
+                                                          min_region_size=20)
             del output_mask
             print(_t(f"Despues postprocesamiento - Clases: "
-                  f"{np.unique(output_mask_processed, return_counts=True)}",
+                  f"{strips.value_counts(output_mask_processed)}",
                      f"After post-processing - Classes: "
-                     f"{np.unique(output_mask_processed, return_counts=True)}"))
+                     f"{strips.value_counts(output_mask_processed)}"))
 
             base_name = os.path.basename(img_path).split('.')[0]
             name_saved = f"{base_name}_argmax.tif"
@@ -596,6 +647,7 @@ def apply_semantic_segmentation_onnx(input_file_list, output_folder, model_path,
                 save_tiff_mask(output_mask_processed,
                                os.path.join(output_folder, name_saved), dataset)
             del output_mask_processed
+            scratch.close()
             print(_t(f"Predicción completada para {img_path}",
                      f"Prediction completed for {img_path}"))
             dataset = None

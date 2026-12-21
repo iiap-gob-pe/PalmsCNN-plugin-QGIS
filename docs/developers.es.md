@@ -492,8 +492,9 @@ Las pruebas cubren las dos mitades del flujo de trabajo y su totalidad:
 
 | Módulo | Qué comprueba | Requiere |
 |---|---|---|
-| `test/test_inference.py` → `test/inference_cases.py` | Inferencia principal (`palmeras_algo`): escalado de la imagen, ventana deslizante, fusión (blending), franjas del modo de poca memoria, regla de NoData, separación de copas, conteos y los dos rásteres escritos en disco. | El entorno aislado. Ni modelos ni imágenes. |
+| `test/test_inference.py` → `test/inference_cases.py` | Inferencia principal (`palmeras_algo`): escalado de la imagen, ventana deslizante, fusión (blending), franjas del modo de poca memoria, el modo de poca memoria frente al normal, regla de NoData, separación de copas, conteos y los dos rásteres escritos en disco. | El entorno aislado. Ni modelos ni imágenes. |
 | `test/test_output_generation.py` | Generación de salidas (`palmerasqgis_algo`): polígonos, centroides, tabla de atributos, reporte resumen, áreas y coordenadas; y las comprobaciones del SRC, las bandas y el tamaño de píxel del ráster de entrada. | Solo QGIS. |
+| `test/test_memory_plan.py` | La comprobación de memoria previa a la ejecución (`memory_budget`): el paso al modo de poca memoria cuando el ráster entero no cabe, y la parada con el motivo cuando no cabe ni una franja o el parche de palmeras más grande, o cuando la carpeta de salida no tiene espacio. | Nada: la memoria libre se simula. |
 | `test/test_init.py` | Los campos obligatorios de `metadata.txt` y el archivo `LICENSE`. | Solo QGIS. |
 | `test/regression/test_pipeline_regression.py` | El algoritmo de Procesos completo sobre ortomosaicos reales, comparado con las salidas esperadas almacenadas. | El entorno aislado y los modelos. Usa `example/loreto`; también `test3.tif` cuando está disponible. |
 

@@ -492,8 +492,9 @@ The tests cover the two halves of the workflow and the whole of it:
 
 | Module | What it checks | Needs |
 |---|---|---|
-| `test/test_inference.py` → `test/inference_cases.py` | Core inference (`palmeras_algo`): scaling of the image, sliding window, blending, low-memory strips, NoData rule, crown separation, counts, and the two rasters written to disk. | The isolated environment. No models, no imagery. |
+| `test/test_inference.py` → `test/inference_cases.py` | Core inference (`palmeras_algo`): scaling of the image, sliding window, blending, low-memory strips, the low-memory mode against the normal one, NoData rule, crown separation, counts, and the two rasters written to disk. | The isolated environment. No models, no imagery. |
 | `test/test_output_generation.py` | Output generation (`palmerasqgis_algo`): polygons, centroids, attribute table, summary report, areas and coordinates; and the checks on the CRS, bands and pixel size of the input raster. | QGIS only. |
+| `test/test_memory_plan.py` | The memory check before the run (`memory_budget`): switching to low-memory mode when the whole raster does not fit, stopping with the reason when not even a strip or the largest patch of palms fits, or when the output folder has no room. | Nothing: the free memory is simulated. |
 | `test/test_init.py` | The mandatory fields of `metadata.txt` and the `LICENSE` file. | QGIS only. |
 | `test/regression/test_pipeline_regression.py` | The whole Processing algorithm on real orthomosaics, against stored expected outputs. | The isolated environment and the models. Uses `example/loreto`; also `test3.tif` when available. |
 

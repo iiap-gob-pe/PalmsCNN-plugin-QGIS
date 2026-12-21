@@ -68,7 +68,7 @@ A warning does not stop the run.
 |---|---|---|
 | *Pixel size is X cm, outside the supported 1-5 cm range* | The models were trained at about 4 cm | Resample the orthomosaic to about 4 cm for reliable results |
 | *The CRS is projected in metres but is not UTM* | Areas are valid; the `UTM(ESTE)` and `UTM(NORTE)` fields hold coordinates in that CRS | Nothing, if that is the CRS you want |
-| *That accumulator needs X GB...* or *Each inference will move a X MB batch...* | The run may need more memory than the computer has | Tick **Optimise memory use** |
+| *That accumulator needs X GB...* or *Each inference will move a X MB batch...* | The run may need more memory than the computer has | Nothing: if it does not fit, the plugin switches to low-memory mode by itself. You can also tick **Optimise memory use** |
 | *N windows: X times as many as the defaults would produce* | The window parameters make the run slower | Go back to the defaults (256 and 192) |
 | *Window radius is X px instead of the 256 px the model was trained with* | The model may reject that window size | Go back to 256 |
 | *Crown polygons differ from the model count* | A few crowns were merged or dropped when vectorizing. The report uses the polygons | Nothing; the report, the table and the layers agree |
@@ -76,7 +76,13 @@ A warning does not stop the run.
 ## During or after a run
 
 **QGIS runs out of memory, or the run stops with "The models failed in the isolated environment" and a `MemoryError`.**
-Tick **Optimise memory use** in the advanced parameters. The result is the same. Close other programs, or process the orthomosaic in tiles.
+Tick **Optimise memory use** in the advanced parameters. The result is the same. Close other programs, or process the orthomosaic in tiles. The plugin checks the memory before it starts and switches to that mode by itself, but it cannot foresee memory that other programs take during the run. The lines *Peak memory after ...* of the log tell at which stage the memory ran out.
+
+**The run stops with "Not enough memory for this orthomosaic" or "Not enough room in the output folder".**
+The check before the run found that not even one strip fits in the free memory, or that the output folder has no room for the rasters and the temporary files. Close other programs, free space or choose another output folder, or split the orthomosaic into parts.
+
+**The run stops with "Not enough memory to separate the crowns".**
+In low-memory mode the crowns are separated one patch of palms at a time, so the memory follows the largest continuous patch. A continuous stand can be a single patch almost as large as the orthomosaic, and cutting it needs about 120 bytes per pixel of its bounding box. The message gives the size of the patch and the memory it needs. Close other programs, or split the orthomosaic into parts so that the stand is divided.
 
 **The run is slow.**
 Time grows with the area. The models run on the CPU, and a GPU is not used. The log shows the number of windows before the models start. Clip the orthomosaic to the area of interest and keep the default window parameters.

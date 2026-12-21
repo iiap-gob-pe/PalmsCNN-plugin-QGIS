@@ -204,36 +204,38 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             defaultValue=False
         )
         low_memory.setHelp(self.tr(
-            _t('Calcula cuánto va a costar la segmentación semántica antes de reservar '
-            'nada y, si no cabe en el presupuesto, procesa el ráster en franjas '
-            'horizontales que se liberan una tras otra en lugar de mantenerlo entero.\n\n'
-            'Desactivado, todo el ráster se normaliza en float32 y a su lado se mantiene '
-            'un acumulador de puntajes de la misma extensión: alrededor de 1.3 GB para '
-            'un ráster de 6500 x 6500. Activado, eso baja a unos pocos cientos de MB sea '
-            'cual sea el tamaño, a costa de leer el ráster dos veces más para obtener '
-            'los percentiles exactos que necesita la normalización.\n\n'
+            _t('Procesa el ráster por partes en lugar de mantenerlo entero en memoria: '
+            'la segmentación en franjas horizontales que se liberan una tras otra, y la '
+            'separación de copas, el conteo y el segundo pase objeto por objeto. Los '
+            'ráster intermedios del tamaño del ortomosaico se guardan en archivos '
+            'temporales de la carpeta de salida, que se borran al terminar.\n\n'
+            'Desactivado, la memoria que hace falta crece con el tamaño del ortomosaico. '
+            'Activado, depende del tamaño de las franjas y del parche de palmeras más '
+            'grande, a costa de más lecturas de disco y de más tiempo.\n\n'
             'El resultado es el mismo en ambos casos: las franjas se traslapan el doble '
-            'del radio de ventana, de modo que las filas del borde de una franja reciben '
-            'los mismos votos que habrían recibido en una sola pieza, y los percentiles '
-            'se obtienen de todo el ráster, no de cada franja.\n\n'
-            'Actívelo para ortomosaicos grandes, o en un equipo donde QGIS compite por '
-            'la memoria con otros trabajos. El registro informa la estimación en ambos '
-            'casos.',
-               'Works out what the semantic segmentation is going to cost before it '
-            'reserves anything, and if it does not fit in the budget, processes the '
-            'raster in horizontal strips that are freed one after another instead of '
-            'holding it whole.\n\n'
-            'Off, the whole raster is normalised in float32 and a score accumulator of '
-            'the same footprint is kept beside it: about 1.3 GB for a 6500 x 6500 '
-            'raster. On, that drops to a few hundred MB whatever the size, at the cost '
-            'of reading the raster twice more to get the exact percentiles the '
-            'normalisation needs.\n\n'
+            'del radio de ventana y la escala de la imagen se obtiene de todo el ráster, '
+            'no de cada franja.\n\n'
+            'Antes de procesar, el complemento estima la memoria que hará falta y la '
+            'compara con la que el equipo tiene libre: si el ráster entero no cabe, '
+            'activa este modo por su cuenta y lo indica en el registro; si no cabe ni '
+            'por franjas, o falta espacio en la carpeta de salida, se detiene con el '
+            'motivo. El registro informa el pico de memoria tras cada etapa.',
+               'Processes the raster in parts instead of holding it whole in memory: the '
+            'segmentation in horizontal strips that are freed one after another, and '
+            'the crown separation, the counting and the second pass object by object. '
+            'The intermediate rasters of the size of the orthomosaic are kept in '
+            'temporary files in the output folder, removed at the end.\n\n'
+            'Off, the memory needed grows with the size of the orthomosaic. On, it '
+            'depends on the size of the strips and of the largest patch of palms, at '
+            'the cost of more disk reads and more time.\n\n'
             'The result is the same either way: the strips overlap by twice the window '
-            'radius so the rows at a strip edge get the same votes they would have got '
-            'in one piece, and the percentiles come from the whole raster, not from '
-            'each strip.\n\n'
-            'Turn it on for large orthomosaics, or on a machine where QGIS is competing '
-            'with other work for memory. The log reports the projection either way.')))
+            'radius, and the scaling of the image comes from the whole raster, not '
+            'from each strip.\n\n'
+            'Before processing, the plugin estimates the memory the run needs and '
+            'compares it with what the machine has free: if the whole raster does not '
+            'fit, it turns this mode on by itself and says so in the log; if not even '
+            'the strips fit, or the output folder is short of room, it stops with the '
+            'reason. The log reports the peak memory after each stage.')))
         self.addParameter(low_memory)
 
 
@@ -470,11 +472,11 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         if _blend_mb > 1024 and not LOW_MEMORY:
             feedback.pushWarning(
                 _t('Ese acumulador necesita {:.1f} GB además del ráster normalizado. '
-                'Marque "Optimizar el uso de memoria" para procesar el ráster en franjas '
-                'en lugar de mantenerlo entero; el resultado es el mismo.',
+                'Si no cabe en la memoria libre, el ráster se procesará en franjas '
+                '(como con "Optimizar el uso de memoria"); el resultado es el mismo.',
                    'That accumulator needs {:.1f} GB on top of the normalised raster. '
-                'Tick "Optimise memory use" to process the raster in strips instead '
-                'of holding it whole; the result is the same.')
+                'If it does not fit in the free memory, the raster will be processed '
+                'in strips (as with "Optimise memory use"); the result is the same.')
                 .format(_blend_mb / 1024.0))
 
         if _geo['batch_mb'] > 512:
@@ -632,6 +634,10 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
                             feedback.setProgress(55 + 33.0 * _frac)
                         else:
                             feedback.setProgress(5 + 50.0 * _frac)
+                elif line.startswith(('Pico de memoria', 'Peak memory', 'Memoria: ',
+                                      'Memory: ', 'No cabe: ', 'It does not fit: ')):
+                    # Shown in the log of the algorithm, not only in the console.
+                    feedback.pushInfo(line)
                 elif 'PROCESANDO INSTANCIAS' in line or 'PROCESSING INSTANCES' in line:
                     _progress['stage'] = 1
                     _progress['done'] = 0

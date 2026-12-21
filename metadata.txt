@@ -30,6 +30,16 @@ changelog=1.2.0
   - A failure while separating the crowns (usually lack of memory on a large raster)
     now stops the run with an error. Before, it was only logged: the result came out
     with fewer palms than there are, or with none, and the run ended as successful.
+  - Memory check before the run: the plugin estimates the memory the run needs and
+    compares it with what the machine has free. If the whole raster does not fit it
+    switches to "Optimise memory use" by itself; if not even a strip fits, or the
+    output folder is short of room, it stops with the reason before reserving
+    anything. The log reports the peak memory after each stage.
+  - "Optimise memory use" now bounds the memory of the whole run, not only of the
+    semantic segmentation: crown separation, counting, hole filling and the second
+    pass work one patch of palms at a time, and the intermediate rasters of the size
+    of the orthomosaic are kept in temporary files in the output folder. The result
+    is identical to the normal mode, pixel by pixel.
   - "Optimise memory use" reads the memory limit of a container (Docker, a cluster
     job) instead of the memory of the whole machine.
   - Linux support: the isolated environment is now created on Linux too (tested on

@@ -25,8 +25,9 @@ The tests are in the `test/` folder of the repository. They are not part of the 
 
 | Module | What it checks | Needs |
 |---|---|---|
-| `test/test_inference.py` | Core inference: scaling of the image, sliding window, blending, low-memory strips, the NoData rule, crown separation, counts, and the two rasters written to disk | The isolated environment. No models and no imagery |
+| `test/test_inference.py` | Core inference: scaling of the image, sliding window, blending, low-memory strips, the low-memory mode against the normal one, the NoData rule, crown separation, counts, and the two rasters written to disk | The isolated environment. No models and no imagery |
 | `test/test_output_generation.py` | Output generation: polygons, centroids, attribute table, summary report, areas and coordinates; and the checks on the CRS, bands and pixel size of the input | QGIS only |
+| `test/test_memory_plan.py` | The memory check before the run: switching to low-memory mode, and stopping with the reason when the run cannot fit | Nothing: the free memory is simulated |
 | `test/test_init.py` | The mandatory fields of `metadata.txt` and the `LICENSE` file | QGIS only |
 | `test/regression/test_pipeline_regression.py` | The whole algorithm on real imagery, against stored expected outputs | The isolated environment and the models |
 

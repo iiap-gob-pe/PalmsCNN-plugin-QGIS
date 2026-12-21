@@ -68,7 +68,7 @@ Una advertencia no detiene la ejecución.
 |---|---|---|
 | *El tamaño de píxel es de X cm, fuera del rango admitido de 1-5 cm* | Los modelos se entrenaron a unos 4 cm | Remuestree el ortomosaico a unos 4 cm para obtener resultados confiables |
 | *El SRC (...) está proyectado en metros pero no es UTM* | Las áreas son válidas; los campos `UTM(ESTE)` y `UTM(NORTE)` contienen coordenadas en ese SRC | Nada, si ese es el SRC que desea |
-| *Ese acumulador necesita X GB...* o *Cada inferencia moverá un lote de X MB...* | La ejecución puede necesitar más memoria de la que tiene la computadora | Marque **Optimizar el uso de memoria** |
+| *Ese acumulador necesita X GB...* o *Cada inferencia moverá un lote de X MB...* | La ejecución puede necesitar más memoria de la que tiene la computadora | Nada: si no cabe, el complemento pasa por su cuenta al modo de poca memoria. También puede marcar **Optimizar el uso de memoria** |
 | *N ventanas: X veces las que producirían los valores por defecto* | Los parámetros de ventana hacen más lenta la ejecución | Vuelva a los valores predeterminados (256 y 192) |
 | *El radio de ventana es de X px en lugar de los 256 px con los que se entrenó el modelo* | El modelo puede rechazar ese tamaño de ventana | Vuelva a 256 |
 | *Los polígonos de copas (...) difieren del conteo del modelo* | Algunas copas se fusionaron o se descartaron al vectorizar. El reporte usa los polígonos | Nada; el reporte, la tabla y las capas coinciden |
@@ -76,7 +76,13 @@ Una advertencia no detiene la ejecución.
 ## Durante o después de una ejecución { #during-or-after-a-run }
 
 **QGIS se queda sin memoria, o la ejecución se detiene con "Los modelos fallaron en el entorno aislado" y un `MemoryError`.**
-Marque **Optimizar el uso de memoria** en los parámetros avanzados. El resultado es el mismo. Cierre otros programas, o procese el ortomosaico por teselas.
+Marque **Optimizar el uso de memoria** en los parámetros avanzados. El resultado es el mismo. Cierre otros programas, o procese el ortomosaico por teselas. El complemento comprueba la memoria antes de empezar y pasa a ese modo por su cuenta, pero no puede prever la memoria que otros programas ocupen durante la ejecución. Las líneas *Pico de memoria tras ...* del registro indican en qué etapa se agotó la memoria.
+
+**La ejecución se detiene con "No hay memoria suficiente para este ortomosaico" o "No hay espacio suficiente en la carpeta de salida".**
+La comprobación previa encontró que ni una franja cabe en la memoria libre, o que la carpeta de salida no tiene espacio para los ráster y los archivos temporales. Cierre otros programas, libere espacio o elija otra carpeta de salida, o divida el ortomosaico en partes.
+
+**La ejecución se detiene con "No hay memoria suficiente para separar las copas".**
+En el modo de poca memoria las copas se separan parche por parche, de modo que la memoria depende del parche continuo de palmeras más grande. Un rodal continuo puede ser un solo parche casi tan grande como el ortomosaico, y separarlo necesita unos 120 bytes por píxel de su recuadro. El mensaje indica el tamaño del parche y la memoria que necesita. Cierre otros programas, o divida el ortomosaico en partes de modo que el rodal quede dividido.
 
 **La ejecución es lenta.**
 El tiempo aumenta con el área. Los modelos se ejecutan en la CPU y no se usa una GPU. El registro muestra el número de ventanas antes de que los modelos comiencen. Recorte el ortomosaico al área de interés y mantenga los parámetros de ventana predeterminados.

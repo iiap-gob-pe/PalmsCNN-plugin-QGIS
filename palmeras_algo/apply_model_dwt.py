@@ -9,6 +9,9 @@ import os
 import onnxruntime as ort
 from osgeo import gdal
 
+from .apply_model import memory_budget
+from . import strips
+
 try:
     from ..palms_lang import t as _t
 except (ImportError, ValueError):  # run loose, in the isolated environment
@@ -536,74 +539,174 @@ def crown_markers(depthImage, region, spacing, pixel_size):
     nxt = 1
     for prop in regionprops(blobs):
         y0, x0, y1, x1 = prop.bbox
-        local = prop.image
-        minor = max(1.0, prop.axis_minor_length)
-        elongation = prop.axis_major_length / minor
-        compact = elongation < BLOB_ELONGATED
-        large = prop.area >= BLOB_SINGLE_CROWN * typical and compact
-        cores = (depthImage[y0:y1, x0:x1]
-                 >= (CORE_DEPTH_LARGE if large else CORE_DEPTH_SMALL)) & local
-        if compact and not large:
-            # Compacta y sin area para dos copas: es UNA copa, aunque mida 8 o 10 m.
-            #
-            # Pero manda el filtrado. Si el umbral ya ha dejado dos nucleos separados y
-            # creibles -tamano de copa y centros a mas de la separacion minima- marcar
-            # la mancha entera los volveria a soldar, y salian unidas en la salida dos
-            # copas que en el filtrado estaban sueltas.
-            pieces = skimage.morphology.label(cores)
-            if pieces.max() < 2 or not justified_cut(pieces, typical, spacing):
-                # Se marca la mancha entera, pero pasandola igualmente por el corte:
-                # un brazo fino que une dos copas dentro de la misma mancha tiene que
-                # cortarse tambien aqui. Sin esto, estas manchas se saltaban el corte
-                # por completo y sus conexiones quedaban intactas.
-                whole = local.copy()
-                if CORE_EROSION_PX > 0:
-                    whole = distance_transform_edt(whole) > CORE_EROSION_PX
-                    if not whole.any():
-                        whole = local.copy()
-                whole = cut_necks(whole, spacing, typical)
-                whole = cut_oversized(whole, spacing, typical)
-                sub = skimage.morphology.label(whole)
-                if sub.max() == 0:
-                    markers[y0:y1, x0:x1][local] = nxt
-                    nxt += 1
-                    continue
-                sub[sub > 0] += nxt - 1
-                window = markers[y0:y1, x0:x1]
-                window[sub > 0] = sub[sub > 0]
-                nxt = int(sub.max()) + 1
-                continue
-        elif cores.any():
-            # Una erosion pequena antes de cortar: adelgaza los cuellos y deja que el
-            # corte los encuentre. 'distancia > r' es la erosion por un disco de r.
-            if CORE_EROSION_PX > 0:
-                eroded = distance_transform_edt(cores) > CORE_EROSION_PX
-                if eroded.any():
-                    cores = eroded
-                del eroded
-            # Cortar las uniones, y una segunda pasada sobre lo que siga dando para
-            # dos copas. Nada mas.
-            #
-            # Hubo un paso de relleno de huecos del nucleo y salio peor, en los dos
-            # ordenes posibles. Rellenando ANTES de cortar, el relleno tapa el propio
-            # cuello que separa dos copas -queda rodeado por las dos- y las suelda:
-            # 45 aciertos y 4 fusiones. Rellenando DESPUES, 47 y 2, pero aparecia una
-            # copa partida porque el hueco tapado creaba un maximo de distancia falso.
-            # Sin rellenar nada: 48 aciertos, 2 fusiones y ninguna copa partida.
-            cores = cut_necks(cores, spacing, typical)
-            cores = cut_oversized(cores, spacing, typical)
-        if not cores.any():
-            cores = None
-        if cores is None:
-            markers[y0:y1, x0:x1][local] = nxt
-            nxt += 1
-            continue
-        sub = skimage.morphology.label(cores)
-        sub[sub > 0] += nxt - 1
-        window = markers[y0:y1, x0:x1]
-        window[sub > 0] = sub[sub > 0]
-        nxt += int(sub.max()) - (nxt - 1)
+        marked = blob_markers(depthImage[y0:y1, x0:x1], prop.image, spacing, typical,
+                              prop.area, prop.axis_major_length,
+                              prop.axis_minor_length)
+        # Only "marker or not" is read afterwards, so one number per patch is enough.
+        markers[y0:y1, x0:x1][marked] = nxt
+        nxt += 1
     return markers
+
+
+def blob_markers(depth, local, spacing, typical, area=None, major=None, minor=None):
+    """The markers of ONE patch of the mask, inside its bounding box.
+
+    depth is the depth map in that box and local the pixels of the patch. area, major
+    and minor are its area and axis lengths; when they are not given they are measured
+    from local, which gives the same numbers.
+    """
+    if area is None:
+        prop = regionprops(local.astype(np.uint8))[0]
+        area, major, minor = prop.area, prop.axis_major_length, prop.axis_minor_length
+    minor = max(1.0, minor)
+    elongation = major / minor
+    compact = elongation < BLOB_ELONGATED
+    large = area >= BLOB_SINGLE_CROWN * typical and compact
+    cores = (depth >= (CORE_DEPTH_LARGE if large else CORE_DEPTH_SMALL)) & local
+    if compact and not large:
+        # Compacta y sin area para dos copas: es UNA copa, aunque mida 8 o 10 m.
+        #
+        # Pero manda el filtrado. Si el umbral ya ha dejado dos nucleos separados y
+        # creibles -tamano de copa y centros a mas de la separacion minima- marcar
+        # la mancha entera los volveria a soldar, y salian unidas en la salida dos
+        # copas que en el filtrado estaban sueltas.
+        pieces = skimage.morphology.label(cores)
+        if pieces.max() < 2 or not justified_cut(pieces, typical, spacing):
+            # Se marca la mancha entera, pero pasandola igualmente por el corte:
+            # un brazo fino que une dos copas dentro de la misma mancha tiene que
+            # cortarse tambien aqui. Sin esto, estas manchas se saltaban el corte
+            # por completo y sus conexiones quedaban intactas.
+            whole = local.copy()
+            if CORE_EROSION_PX > 0:
+                whole = distance_transform_edt(whole) > CORE_EROSION_PX
+                if not whole.any():
+                    whole = local.copy()
+            whole = cut_necks(whole, spacing, typical)
+            whole = cut_oversized(whole, spacing, typical)
+            if not whole.any():
+                return local.copy()
+            return whole
+    elif cores.any():
+        # Una erosion pequena antes de cortar: adelgaza los cuellos y deja que el
+        # corte los encuentre. 'distancia > r' es la erosion por un disco de r.
+        if CORE_EROSION_PX > 0:
+            eroded = distance_transform_edt(cores) > CORE_EROSION_PX
+            if eroded.any():
+                cores = eroded
+            del eroded
+        # Cortar las uniones, y una segunda pasada sobre lo que siga dando para
+        # dos copas. Nada mas.
+        #
+        # Hubo un paso de relleno de huecos del nucleo y salio peor, en los dos
+        # ordenes posibles. Rellenando ANTES de cortar, el relleno tapa el propio
+        # cuello que separa dos copas -queda rodeado por las dos- y las suelda:
+        # 45 aciertos y 4 fusiones. Rellenando DESPUES, 47 y 2, pero aparecia una
+        # copa partida porque el hueco tapado creaba un maximo de distancia falso.
+        # Sin rellenar nada: 48 aciertos, 2 fusiones y ninguna copa partida.
+        cores = cut_necks(cores, spacing, typical)
+        cores = cut_oversized(cores, spacing, typical)
+    if not cores.any():
+        return local.copy()
+    return cores
+
+
+def separate_in_strips(depth, ss_mask, pixel_size, report, out):
+    """watershed_cut in automatic mode, without the whole mosaic in memory.
+
+    depth and ss_mask are the mosaics of the instance model (they may be mapped
+    files) and out a raster of bytes, filled with zeros, that receives the crown code
+    of each marker pixel. Each patch of the mask is judged whole, as in watershed_cut:
+    the patches are found strip by strip and each one is cut inside its own bounding
+    box. The crowns are the same; only the memory changes.
+    """
+    height, width = ss_mask.shape
+    for semClass in CLASS_TO_CITYSCAPES.keys():
+        csCode = CLASS_TO_CITYSCAPES[semClass]
+        ssCode = CLASS_TO_SS[semClass]
+        threshold = THRESHOLD[semClass]
+        if not strips.any_in_strips(
+                lambda a, b: (depth[a:b] > threshold) & (ss_mask[a:b] == ssCode),
+                height, width):
+            continue
+        chosen = crown_spacing(semClass, None, pixel_size)
+        typical = np.pi * float(chosen) ** 2
+        if report is not None:
+            report.setdefault(semClass, []).append(chosen)
+        patches = strips.components(lambda a, b: ss_mask[a:b] == ssCode,
+                                    height, width, connectivity=2)
+        read = lambda y0, x0, y1, x1: ss_mask[y0:y1, x0:x1] == ssCode
+        if len(patches):
+            # The largest patch decides the memory of this stage: check it first.
+            sizes = [(box[2] - box[0]) * (box[3] - box[1])
+                     for box in (patches.box(i) for i in range(len(patches)))]
+            y0, x0, y1, x1 = patches.box(int(np.argmax(sizes)))
+            memory_budget.check_patch(y1 - y0, x1 - x0)
+        for _index, (y0, x0, y1, x1), local in strips.each_object(patches, read, 2):
+            marked = blob_markers(np.asarray(depth[y0:y1, x0:x1]), local, chosen, typical)
+            window = out[y0:y1, x0:x1]
+            window[marked] = csCode
+            del local, marked
+        # The gaps of leaves inside a crown, closed once every patch has its markers:
+        # a hole is closed only when one crown surrounds it (fill_own_holes), and that
+        # is decided with the markers of the neighbouring patches in place.
+        limit = CROWN_HOLE_MAX * np.pi * float(chosen) ** 2
+        for index in range(len(patches)):
+            y0, x0, y1, x1 = patches.box(index)
+            current = np.asarray(out[y0:y1, x0:x1]) == csCode
+            filled = fill_own_holes(current, limit)
+            if filled is not current:
+                window = out[y0:y1, x0:x1]
+                window[filled & ~current] = csCode
+            del current, filled
+
+
+def count_in_strips(out, pixel_size):
+    """process_instances_raster without crown adjustment, on a raster of bytes.
+
+    Removes the crowns below the minimum size and counts the rest, per species.
+    """
+    height, width = out.shape
+    ninstances = {"mauritia": 0, "euterpe": 0, "oenocarpus": 0}
+    for semClass, csCode in CLASS_TO_CITYSCAPES.items():
+        read_rows = lambda a, b: out[a:b] == csCode
+        read = lambda y0, x0, y1, x1: out[y0:y1, x0:x1] == csCode
+        # remove_small_objects joins pixels by their sides only.
+        pieces = strips.components(read_rows, height, width, connectivity=1)
+        small = pieces.area <= strips.largest_removed(
+            skimage.morphology.remove_small_objects, 'min_size',
+            min_crown_size(semClass, pixel_size))
+        for _index, (y0, x0, y1, x1), piece in strips.each_object(pieces, read, 1, small):
+            window = out[y0:y1, x0:x1]
+            window[piece] = 0
+        del pieces
+        ninstances[semClass] = len(strips.components(read_rows, height, width,
+                                                     connectivity=2))
+    return ninstances
+
+
+def fill_mask_holes_in_strips(band, scratch):
+    """The holes of each class of the cover, filled without reading it whole.
+
+    Returns (raster of bytes with the holes filled, pixels added).
+    """
+    height, width = band.YSize, band.XSize
+    filled = scratch.from_band(band)
+    added = 0
+    for valor in sorted(CLASS_TO_SEMANTIC.values()):
+        read_rows = lambda a, b: band.ReadAsArray(0, a, width, b - a) != valor
+        if not strips.any_in_strips(
+                lambda a, b: band.ReadAsArray(0, a, width, b - a) == valor, height, width):
+            continue
+        # A hole is a piece of "not this class" that does not reach the edge.
+        outside = strips.components(read_rows, height, width, connectivity=1)
+        read = lambda y0, x0, y1, x1: band.ReadAsArray(x0, y0, x1 - x0, y1 - y0) != valor
+        for index, (y0, x0, y1, x1), hole in strips.each_object(outside, read, 1,
+                                                                ~outside.edge):
+            window = filled[y0:y1, x0:x1]
+            window[hole] = valor
+            added += int(outside.area[index])
+        del outside
+    return filled, added
 
 
 def watershed_cut(depthImage, ssMask, crown_separation=0, report=None,
@@ -631,7 +734,9 @@ def watershed_cut(depthImage, ssMask, crown_separation=0, report=None,
     crown_separation = int(crown_separation or 0)
     auto = crown_separation < 0
     # depthImage llega en uint8: negarlo sin convertir daria la vuelta al rango.
-    relief = -depthImage.astype(np.int32) if crown_separation != 0 else None
+    # Only the manual mode reads it: in automatic mode it was 4 bytes per pixel of
+    # the whole mosaic that nobody used.
+    relief = -depthImage.astype(np.int32) if crown_separation > 0 else None
 
     for semClass in CLASS_TO_CITYSCAPES.keys():
         csCode = CLASS_TO_CITYSCAPES[semClass]
@@ -645,7 +750,6 @@ def watershed_cut(depthImage, ssMask, crown_separation=0, report=None,
             if auto:
                 chosen = crown_spacing(semClass, ssMaskClass, pixel_size)
                 markers = crown_markers(depthImage, ssMaskClass, chosen, pixel_size)
-                local_relief = relief
             else:
                 # Modo manual: erosion por un disco. 'distance > r' ES esa erosion,
                 # y sale de una sola transformada de distancia.
@@ -685,7 +789,7 @@ def watershed_cut(depthImage, ssMask, crown_separation=0, report=None,
             ccIDMask = binary_erosion(ccLabels == ccID, EROSION[semClass])
             resultImage[ccIDMask] = csCode
 
-    return resultImage.astype(np.float32)
+    return resultImage
 
 def process_instances_raster(raster, crown_dilation=0, semantic=None,
                              pixel_size=0.0):
@@ -720,14 +824,17 @@ def process_instances_raster(raster, crown_dilation=0, semantic=None,
         # de 1 px que watershed_cut abre entre dos copas vecinas, cuando queda rodeado
         # de copa, contaba como hueco pequeno y se rellenaba: volvia a pegar lo que se
         # acababa de separar. La salida del DWT se escribe ahora tal cual sale.
-        ccLabels = skimage.morphology.label(ccImage)
-        ccIDs = np.unique(ccLabels)[1:]
-        ninstances[semClass] = len(ccIDs)
+        ccLabels, found = skimage.morphology.label(ccImage, return_num=True)
+        ninstances[semClass] = int(found)
 
         if selem is None:
-            for ccID in ccIDs:
-                resultImage[ccLabels == ccID] = csCode
+            # The crowns are written as they are: the labels only count them. One
+            # assignment does it; going crown by crown read the whole raster once
+            # per crown.
+            resultImage[ccImage] = csCode
+            del ccLabels, ccImage
             continue
+        ccIDs = range(1, int(found) + 1)
 
         # Trabajar sobre el raster entero una vez por instancia seria carisimo: se
         # hace dentro de la caja de cada una, ampliada por el radio del ajuste.
@@ -766,7 +873,7 @@ def process_instances_raster(raster, crown_dilation=0, semantic=None,
                     ajustada = (ajustada & permitido[y0:y1, x0:x1]) | sub
             resultImage[y0:y1, x0:x1][ajustada] = csCode
 
-    return resultImage.astype(np.float32), ninstances
+    return resultImage, ninstances
 
 def save_tiff_mask_final(mask, output_path, reference_dataset):
     """
@@ -801,7 +908,9 @@ def save_tiff_mask_final(mask, output_path, reference_dataset):
     # -9999. Declarar -9999 dejaba el fondo opaco en QGIS; con 0 la capa sale
     # transparente donde no hay copa, como la de cobertura.
     band.SetNoDataValue(0)
-    band.WriteArray(mask)
+    # Strip by strip: the array may be a mapped file of bytes, and GDAL would
+    # otherwise copy it whole as float32.
+    strips.write_band(band, mask, np.float32)
     
     # Configuraciones críticas para visualización en QGIS
     band.SetMetadataItem('AREA_OR_POINT', 'Area')
@@ -825,7 +934,7 @@ def save_tiff_mask_final(mask, output_path, reference_dataset):
 def apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path2,
                         window_radius, internal_window_radius, make_tif=True,
                         make_png=False, crown_dilation=0, crown_separation=0,
-                        fill_holes=True, piecewise=False):
+                        fill_holes=True, piecewise=False, low_memory=False):
     """Etapa de instancias. piecewise activa PIECEWISE_CUTS mientras dura (ver cut_necks)."""
     global PIECEWISE_CUTS
     previous = PIECEWISE_CUTS
@@ -834,7 +943,7 @@ def apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path2
         return _apply_instance_onnx(feature_file_list, mask, roi, output_folder,
                                     model_path2, window_radius, internal_window_radius,
                                     make_tif, make_png, crown_dilation, crown_separation,
-                                    fill_holes)
+                                    fill_holes, low_memory)
     finally:
         PIECEWISE_CUTS = previous
 
@@ -842,8 +951,11 @@ def apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path2
 def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path2,
                          window_radius, internal_window_radius, make_tif=True,
                          make_png=False, crown_dilation=0, crown_separation=0,
-                         fill_holes=True):
+                         fill_holes=True, low_memory=False):
     separation_report = {}
+    # In low-memory mode the arrays of the size of the mosaic are files of the
+    # output folder, and the steps after the model work on one object at a time.
+    scratch = strips.Scratch(output_folder) if low_memory else None
     pixel_size = 0.0
     
     image_path = feature_file_list[0]
@@ -868,7 +980,28 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
     dataset = gdal.Open(image_path, gdal.GA_ReadOnly)
     datasetresponse = gdal.Open(mask_path, gdal.GA_ReadOnly)
 
-    if fill_holes:
+    if fill_holes and scratch is not None:
+        # Same filling as below, object by object (see strips.py).
+        rellena, anadidos = fill_mask_holes_in_strips(
+            datasetresponse.GetRasterBand(1), scratch)
+        if anadidos:
+            filled_path = os.path.join(output_folder, 'palms_filled_cover.tif')
+            copia = gdal.GetDriverByName('GTiff').Create(
+                filled_path, datasetresponse.RasterXSize, datasetresponse.RasterYSize,
+                1, datasetresponse.GetRasterBand(1).DataType,
+                options=['COMPRESS=LZW', 'BIGTIFF=IF_SAFER'])
+            copia.SetGeoTransform(datasetresponse.GetGeoTransform())
+            copia.SetProjection(datasetresponse.GetProjection())
+            strips.write_band(copia.GetRasterBand(1), rellena)
+            copia.FlushCache()
+            copia = None
+            datasetresponse = gdal.Open(filled_path, gdal.GA_ReadOnly)
+        else:
+            filled_path = None
+        print(_t("Huecos rellenados en la mascara antes del DWT: {} px",
+                 "Holes filled in the mask before the DWT: {} px").format(anadidos))
+        del rellena
+    elif fill_holes:
         # Los huecos internos de la mascara no son solo huecos en la salida: la
         # mascara entra al modelo como cuarto canal Y le pone la imagen a cero fuera
         # de ella, asi que un hueco le borra la imagen al DWT justo ahi. Rellenarlos
@@ -916,15 +1049,19 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
 
     bandas = min(dataset.RasterCount, 3)
 
-    output = np.zeros((dataset.RasterYSize, dataset.RasterXSize), dtype=np.float32) + nodata_value
+    full_height, full_width = dataset.RasterYSize, dataset.RasterXSize
     # Salida cruda: las dos entradas de watershed_cut, mosaicadas igual que el
     # resultado. Con ellas se puede probar cualquier metodo de separacion en segundos,
     # sin volver a pasar los modelos, que es lo que cuesta los minutos.
     # La profundidad y la mascara se mosaican SIEMPRE, porque la separacion se hace
     # despues sobre el mosaico entero. int8 le llega de sobra a la mascara -sus codigos
     # son -128, -96 y -64- y ahorra tres cuartas partes frente a float32.
-    raw_depth = np.zeros((dataset.RasterYSize, dataset.RasterXSize), dtype=np.uint8)
-    raw_ss = np.zeros((dataset.RasterYSize, dataset.RasterXSize), dtype=np.int8)
+    if scratch is not None:
+        raw_depth = scratch.array((full_height, full_width), np.uint8)
+        raw_ss = scratch.array((full_height, full_width), np.int8)
+    else:
+        raw_depth = np.zeros((full_height, full_width), dtype=np.uint8)
+        raw_ss = np.zeros((full_height, full_width), dtype=np.int8)
     print(_t("Mosaico del DWT: {:.0f} MB (profundidad + mascara)",
              "DWT mosaic: {:.0f} MB (depth + mask)").format(
         (raw_depth.nbytes + raw_ss.nbytes) / 1048576))
@@ -947,96 +1084,102 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
     print(_t(f"Tamaño de ventana: {win_size}x{win_size}",
              f"Window size: {win_size}x{win_size}"))
 
+    rows_at_once = 4 if scratch is not None else max(1, len(rowlist))
     for col_idx, col in enumerate(collist):
         print(f"PROGRESO fase=instancias hechas={col_idx + 1} de={len(collist)}")
-        imageBatch = []
-        responses = []
-        valid_rows = []
+        # The windows of a column go to the model one by one anyway. Reading the
+        # whole column first held every window of it in memory at once, which
+        # grows with the height of the raster; in low-memory mode a few at a time.
+        for first_row in range(0, len(rowlist), rows_at_once):
+            some_rows = rowlist[first_row:first_row + rows_at_once]
+            imageBatch = []
+            responses = []
+            valid_rows = []
         
-        for row_idx, n in enumerate(rowlist):
-            d = np.zeros((win_size, win_size, bandas))
-            for b in range(bandas):
-                band_data = dataset.GetRasterBand(b + 1).ReadAsArray(col - window_radius, n - window_radius, win_size, win_size)
-                if band_data is not None:
-                    d[:, :, b] = band_data
-                else:
-                    d[:, :, b] = nodata_value
+            for row_idx, n in enumerate(some_rows):
+                d = np.zeros((win_size, win_size, bandas))
+                for b in range(bandas):
+                    band_data = dataset.GetRasterBand(b + 1).ReadAsArray(col - window_radius, n - window_radius, win_size, win_size)
+                    if band_data is not None:
+                        d[:, :, b] = band_data
+                    else:
+                        d[:, :, b] = nodata_value
                 
-            d[np.isnan(d)] = nodata_value
-            d[np.isinf(d)] = nodata_value
-            d[d == -9999] = nodata_value
+                d[np.isnan(d)] = nodata_value
+                d[np.isinf(d)] = nodata_value
+                d[d == -9999] = nodata_value
             
-            r = datasetresponse.GetRasterBand(1).ReadAsArray(col - window_radius, n - window_radius, win_size, win_size)
-            if r is None:
-                r = np.zeros((win_size, win_size)) + nodata_value
-            else:
-                r = r.astype(float)
+                r = datasetresponse.GetRasterBand(1).ReadAsArray(col - window_radius, n - window_radius, win_size, win_size)
+                if r is None:
+                    r = np.zeros((win_size, win_size)) + nodata_value
+                else:
+                    r = r.astype(float)
 
-            if d.shape[0] == win_size and d.shape[1] == win_size:
-                d = scale_image(d)
-                imageBatch.append(d)
-                responses.append(r)
-                valid_rows.append(n)
+                if d.shape[0] == win_size and d.shape[1] == win_size:
+                    d = scale_image(d)
+                    imageBatch.append(d)
+                    responses.append(r)
+                    valid_rows.append(n)
 
-        if not imageBatch:
-            continue
+            if not imageBatch:
+                continue
 
-        imageBatch = np.stack(imageBatch)
-        responses = np.stack(responses)
+            imageBatch = np.stack(imageBatch)
+            responses = np.stack(responses)
 
-        ssBatch = (responses > 0).astype(np.float32)
-        ssMaskBatch = np.zeros_like(responses, dtype=np.float32)
-        for i in range(responses.shape[0]):
-            r_i = responses[i]
-            ssMaskBatch[i][r_i == 1] = CLASS_TO_SS["mauritia"]
-            ssMaskBatch[i][r_i == 2] = CLASS_TO_SS["euterpe"]
-            ssMaskBatch[i][r_i == 3] = CLASS_TO_SS["oenocarpus"]
+            ssBatch = (responses > 0).astype(np.float32)
+            ssMaskBatch = np.zeros_like(responses, dtype=np.float32)
+            for i in range(responses.shape[0]):
+                r_i = responses[i]
+                ssMaskBatch[i][r_i == 1] = CLASS_TO_SS["mauritia"]
+                ssMaskBatch[i][r_i == 2] = CLASS_TO_SS["euterpe"]
+                ssMaskBatch[i][r_i == 3] = CLASS_TO_SS["oenocarpus"]
 
-        imageBatch = imageBatch.reshape((imageBatch.shape[0], win_size, win_size, bandas))
-        outputBatch = np.zeros((len(valid_rows), win_size, win_size), dtype=np.uint8)
+            imageBatch = imageBatch.reshape((imageBatch.shape[0], win_size, win_size, bandas))
+            outputBatch = np.zeros((len(valid_rows), win_size, win_size), dtype=np.uint8)
 
-        # Un fallo en una ventana (casi siempre, falta de memoria) detiene la
-        # ejecucion. Antes se anotaba y se seguia: la ventana quedaba vacia y el
-        # resultado salia con menos palmeras de las que hay, sin ningun aviso.
-        for j in range(len(valid_rows)):
-            img_j = imageBatch[j] * ssBatch[j][..., np.newaxis]
-            input_j = np.concatenate([img_j, ssMaskBatch[j][..., np.newaxis]], axis=-1).astype(np.float32)
-            ss_batch_input = ssBatch[j].astype(np.float32)
+            # Un fallo en una ventana (casi siempre, falta de memoria) detiene la
+            # ejecucion. Antes se anotaba y se seguia: la ventana quedaba vacia y el
+            # resultado salia con menos palmeras de las que hay, sin ningun aviso.
+            for j in range(len(valid_rows)):
+                img_j = imageBatch[j] * ssBatch[j][..., np.newaxis]
+                input_j = np.concatenate([img_j, ssMaskBatch[j][..., np.newaxis]], axis=-1).astype(np.float32)
+                ss_batch_input = ssBatch[j].astype(np.float32)
 
-            if input_j.shape != (win_size, win_size, 4):
-                raise ValueError(
-                    _t("Ventana de instancias con forma inesperada: {}",
-                       "Instance window with an unexpected shape: {}").format(input_j.shape))
+                if input_j.shape != (win_size, win_size, 4):
+                    raise ValueError(
+                        _t("Ventana de instancias con forma inesperada: {}",
+                           "Instance window with an unexpected shape: {}").format(input_j.shape))
 
-            outputs = session.run(None, {
-                input_names[0]: input_j[np.newaxis, ...],
-                input_names[1]: ss_batch_input[np.newaxis, ...]
-            })
-            tmp_output = outputs[0][0]
-            outputBatch[j] = tmp_output.astype(np.uint8)
-            print(_t(f"Ventana {j} procesada exitosamente",
-                     f"Window {j} processed successfully"))
+                outputs = session.run(None, {
+                    input_names[0]: input_j[np.newaxis, ...],
+                    input_names[1]: ss_batch_input[np.newaxis, ...]
+                })
+                tmp_output = outputs[0][0]
+                outputBatch[j] = tmp_output.astype(np.uint8)
+                print(_t(f"Ventana {j} procesada exitosamente",
+                         f"Window {j} processed successfully"))
 
-        mm = 0
-        if internal_window_radius < window_radius:
-            mm = int(np.rint(window_radius - internal_window_radius))
+            mm = 0
+            if internal_window_radius < window_radius:
+                mm = int(np.rint(window_radius - internal_window_radius))
 
-        for j, n in enumerate(valid_rows):
-            start_row = n - internal_window_radius
-            end_row = n + internal_window_radius
-            start_col = col - internal_window_radius
-            end_col = col + internal_window_radius
+            for j, n in enumerate(valid_rows):
+                start_row = n - internal_window_radius
+                end_row = n + internal_window_radius
+                start_col = col - internal_window_radius
+                end_col = col + internal_window_radius
 
-            # Asegurar que no nos salimos de los limites
-            if (start_row >= 0 and end_row <= output.shape[0] and
-                    start_col >= 0 and end_col <= output.shape[1]):
-                d = outputBatch[j]
-                m = ssMaskBatch[j]
-                if mm:
-                    d = d[mm:-mm, mm:-mm]
-                    m = m[mm:-mm, mm:-mm]
-                raw_depth[start_row:end_row, start_col:end_col] = d
-                raw_ss[start_row:end_row, start_col:end_col] = m.astype(np.int8)
+                # Asegurar que no nos salimos de los limites
+                if (start_row >= 0 and end_row <= full_height and
+                        start_col >= 0 and end_col <= full_width):
+                    d = outputBatch[j]
+                    m = ssMaskBatch[j]
+                    if mm:
+                        d = d[mm:-mm, mm:-mm]
+                        m = m[mm:-mm, mm:-mm]
+                    raw_depth[start_row:end_row, start_col:end_col] = d
+                    raw_ss[start_row:end_row, start_col:end_col] = m.astype(np.int8)
 
 
     # Separar las copas AQUI y no dentro del bucle: cada mancha se juzga entera, y no
@@ -1059,12 +1202,20 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
         print(_t(f"Depuracion: rasteres del DWT junto a {base}",
                  f"Debugging: DWT rasters next to {base}"))
 
+    memory_budget.report_peak(
+        _t("la inferencia de instancias", "the instance inference"))
     print(_t("Separando copas sobre el mosaico completo...",
              "Separating crowns over the whole mosaic..."))
     # Sin try/except: si la separacion falla, la ejecucion falla. Antes el error se
     # anotaba y se seguia con el raster vacio, y el informe salia con 0 palmeras.
-    output = watershed_cut(raw_depth, raw_ss, crown_separation,
-                           separation_report, pixel_size)
+    in_strips = (scratch is not None and crown_separation < 0 and not DEBUG_RASTERS
+                 and pixel_size >= MIN_PIXEL_SIZE_M)
+    if in_strips:
+        output = scratch.array((full_height, full_width), np.uint8)
+        separate_in_strips(raw_depth, raw_ss, pixel_size, separation_report, output)
+    else:
+        output = watershed_cut(raw_depth, raw_ss, crown_separation,
+                               separation_report, pixel_size)
     if DEBUG_RASTERS:
         save_tiff_mask_final(output.copy(), base + '_dwt_copas.tif', dataset)
     del raw_depth, raw_ss
@@ -1100,8 +1251,11 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
     if dilation_px > 0:
         semantic_full = datasetresponse.GetRasterBand(1).ReadAsArray()
 
-    output, quantification = process_instances_raster(output, dilation_px,
-                                                     semantic_full, pixel_size)
+    if in_strips and dilation_px == 0:
+        quantification = count_in_strips(output, pixel_size)
+    else:
+        output, quantification = process_instances_raster(
+            np.asarray(output, dtype=np.float32), dilation_px, semantic_full, pixel_size)
     del semantic_full
 
     # Guardar TIFF CON LA NUEVA FUNCIÓN
@@ -1112,6 +1266,17 @@ def _apply_instance_onnx(feature_file_list, mask, roi, output_folder, model_path
         # USAR LA NUEVA FUNCIÓN DE GUARDADO
         save_tiff_mask_final(output, out_path, dataset)
         print(_t(f"Archivo TIFF guardado: {out_path}", f"TIFF file saved: {out_path}"))
+
+    if scratch is not None:
+        del output
+        dataset = None
+        datasetresponse = None
+        scratch.close()
+        if fill_holes and filled_path:
+            try:
+                os.remove(filled_path)
+            except OSError:
+                pass
 
     mau = quantification['mauritia']
     eut = quantification['euterpe']
