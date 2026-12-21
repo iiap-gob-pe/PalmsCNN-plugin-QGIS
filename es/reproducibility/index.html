@@ -709,6 +709,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reproduce-the-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reproducir los ejemplos con un solo comando
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tests" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -873,6 +884,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reproduce-the-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reproducir los ejemplos con un solo comando
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tests" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -988,6 +1010,22 @@
 </table>
 <h2 id="verify-an-installation">Verificar una instalación<a class="headerlink" href="#verify-an-installation" title="Permanent link">&para;</a></h2>
 <p>Ejecute el complemento sobre <code>example/loreto/orthomosaic.tif</code> con los parámetros predeterminados, como en el <a href="../quickstart/">inicio rápido</a>. Una instalación correcta reporta 22 <em>Mauritia flexuosa</em>, 2 <em>Euterpe precatoria</em> y 6 <em>Oenocarpus bataua</em>. Los valores esperados completos están en <code>test/regression/expected_example_loreto.json</code>.</p>
+<h2 id="reproduce-the-examples">Reproducir los ejemplos con un solo comando<a class="headerlink" href="#reproduce-the-examples" title="Permanent link">&para;</a></h2>
+<p><code>scripts/verify_examples.py</code> ejecuta el complemento sobre los tres ortomosaicos de ejemplo (Loreto, Madre de Dios y Ucayali) y compara lo que escribe con las salidas guardadas en <code>example/</code>: copas por especie, cobertura en hectáreas y los dos ráster píxel por píxel. Desde la carpeta del complemento:</p>
+<div class="highlight"><pre><span></span><code><span class="s2">"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat"</span> scripts\verify_examples.py
+</code></pre></div>
+<p>En Linux y macOS: <code>QT_QPA_PLATFORM=offscreen python3 scripts/verify_examples.py</code>. Imprime los valores guardados y los reproducidos lado a lado y termina con <code>REPRODUCED</code> (código de salida 0) cuando coinciden, o con <code>DIFFERENT</code> (código de salida 1):</p>
+<div class="highlight"><pre><span></span><code>example/loreto
+                                 stored       reproduced
+  Mauritia flexuosa       22  0.0908 ha    22  0.0908 ha  ok
+  Euterpe precatoria       2  0.0017 ha     2  0.0017 ha  ok
+  Oenocarpus bataua        6  0.0100 ha     6  0.0100 ha  ok
+  detected_coverage.tif      0.0000 % of the pixels differ  ok
+  detected_individuals.tif   0.0000 % of the pixels differ  ok
+...
+REPRODUCED
+</code></pre></div>
+<p>Las salidas nuevas quedan en una carpeta que el script indica (o en la carpeta que se le dé como argumento), para abrirlas en QGIS junto a las guardadas. La comparación admite una copa por especie, 2 % de la cobertura y 0.2 % de los píxeles, porque los recortes tienen compresión JPEG y otra compilación de GDAL puede decodificarlos con pequeñas diferencias.</p>
 <h2 id="tests">Pruebas<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
 <p>Las pruebas están en la carpeta <code>test/</code> del repositorio. No forman parte del complemento distribuido.</p>
 <table>
@@ -1027,7 +1065,7 @@
 </tbody>
 </table>
 <p>Las pruebas de inferencia y de generación de salidas construyen ortomosaicos sintéticos en tiempo de ejecución, con copas de posición, tamaño y especie conocidos, y reemplazan los dos modelos por sustitutos, de modo que los ráster y los conteos esperados se conocen con exactitud.</p>
-<p>La prueba de regresión se ejecuta sobre <code>example/loreto/orthomosaic.tif</code>, que está en el repositorio. También se ejecuta sobre el ortomosaico de referencia más grande <code>test3.tif</code> (2568 x 2493 px, 55 <em>Mauritia flexuosa</em>), distribuido con la versión archivada, cuando <code>PALMS_TEST_RASTER</code> apunta a él.</p>
+<p>La prueba de regresión se ejecuta sobre los tres ortomosaicos de ejemplo (<code>example/loreto</code>, <code>example/madre_de_dios</code> y <code>example/ucayali</code>), que están en el repositorio. También se ejecuta sobre el ortomosaico de referencia más grande <code>test3.tif</code> (2568 x 2493 px, 55 <em>Mauritia flexuosa</em>), distribuido con la versión archivada, cuando <code>PALMS_TEST_RASTER</code> apunta a él.</p>
 <p>Ejecútelas desde la carpeta del complemento con el Python de QGIS:</p>
 <div class="highlight"><pre><span></span><code><span class="k">cd</span> <span class="p">&lt;</span>plugin_dir&gt;
 <span class="s2">"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat"</span> -m unittest discover -s test -t . -v
@@ -1050,7 +1088,7 @@
 docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>palmscnn<span class="w"> </span>.
 docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>palmscnn
 </code></pre></div>
-<p>La construcción requiere acceso a Internet y descarga alrededor de 1.5 GB; la imagen ocupa alrededor de 3.4 GB. <code>docker run</code> ejecuta todas las pruebas, incluido el flujo de trabajo completo sobre <code>example/loreto</code>, y termina con <code>OK (skipped=1)</code>: el caso omitido es el ráster de referencia más grande, que no está en el repositorio.</p>
+<p>La construcción requiere acceso a Internet y descarga alrededor de 1.5 GB; la imagen ocupa alrededor de 3.4 GB. <code>docker run</code> ejecuta todas las pruebas, incluido el flujo de trabajo completo sobre los tres ejemplos, y termina con <code>OK (skipped=1)</code>: el caso omitido es el ráster de referencia más grande, que no está en el repositorio.</p>
 <p>Para procesar su propio ortomosaico, monte su carpeta:</p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span>/path/to/data:/data<span class="w"> </span>palmscnn<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>python3<span class="w"> </span>scripts/run_headless.py<span class="w"> </span>/data/orthomosaic.tif<span class="w"> </span>/data/out

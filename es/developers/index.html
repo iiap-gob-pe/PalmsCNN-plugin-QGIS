@@ -2356,7 +2356,7 @@ DeteccionDePalmerasAlgorithm.processAlgorithm()
 <tr>
 <td><code>test/regression/test_pipeline_regression.py</code></td>
 <td>El algoritmo de Procesos completo sobre ortomosaicos reales, comparado con las salidas esperadas almacenadas.</td>
-<td>El entorno aislado y los modelos. Usa <code>example/loreto</code>; también <code>test3.tif</code> cuando está disponible.</td>
+<td>El entorno aislado y los modelos. Usa los tres recortes de <code>example/</code>; también <code>test3.tif</code> cuando está disponible.</td>
 </tr>
 </tbody>
 </table>
@@ -2372,6 +2372,7 @@ DeteccionDePalmerasAlgorithm.processAlgorithm()
 <p><strong>Regresión con imágenes reales.</strong> <code>test/regression/test_pipeline_regression.py</code> ejecuta el algoritmo de Procesos de principio a fin y comprueba los conteos, las áreas, los totales de píxeles de los rásteres y que el reporte coincida con la tabla de atributos. Tiene dos casos, que se omiten ambos si faltan el entorno y los modelos:</p>
 <ul>
 <li><code>ExampleRegressionTest</code> usa <code>example/loreto/orthomosaic.tif</code>, que está en el repositorio, y lo compara con <code>expected_example_loreto.json</code> (22, 2 y 6 copas). El recorte es un GeoTIFF con compresión JPEG, por lo que las tolerancias admiten las pequeñas diferencias entre compilaciones de GDAL.</li>
+<li><code>MadreDeDiosRegressionTest</code> y <code>UcayaliRegressionTest</code> hacen lo mismo sobre <code>example/madre_de_dios</code> (12, 3 y 3 copas) y <code>example/ucayali</code> (4, 2 y 5 copas). <code>scripts/verify_examples.py</code> hace la misma comparación desde la línea de comandos, contra las salidas guardadas en <code>example/</code>.</li>
 <li><code>ReferenceRegressionTest</code> usa el ortomosaico de referencia <code>test3.tif</code> (2568 x 2493 px, 4.47 cm, EPSG:32718) y lo compara con <code>expected_test3.json</code> (55 <em>Mauritia flexuosa</em>). El ráster se distribuye con la versión archivada, y el caso se omite a menos que <code>PALMS_TEST_RASTER</code> apunte a él.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><span class="k">set</span> <span class="nv">PALMS_TEST_RASTER</span><span class="p">=</span>C:\data\test3.tif

@@ -709,6 +709,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reproduce-the-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reproduce the examples with one command
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tests" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -873,6 +884,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reproduce-the-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reproduce the examples with one command
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tests" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -988,6 +1010,22 @@
 </table>
 <h2 id="verify-an-installation">Verify an installation<a class="headerlink" href="#verify-an-installation" title="Permanent link">&para;</a></h2>
 <p>Run the plugin on <code>example/loreto/orthomosaic.tif</code> with the default parameters, as in the <a href="../quickstart/">quick start</a>. A correct installation reports 22 <em>Mauritia flexuosa</em>, 2 <em>Euterpe precatoria</em> and 6 <em>Oenocarpus bataua</em>. The full expected values are in <code>test/regression/expected_example_loreto.json</code>.</p>
+<h2 id="reproduce-the-examples">Reproduce the examples with one command<a class="headerlink" href="#reproduce-the-examples" title="Permanent link">&para;</a></h2>
+<p><code>scripts/verify_examples.py</code> runs the plugin on the three example orthomosaics (Loreto, Madre de Dios and Ucayali) and compares what it writes with the outputs stored in <code>example/</code>: crowns per species, cover in hectares, and the two rasters pixel by pixel. From the folder of the plugin:</p>
+<div class="highlight"><pre><span></span><code><span class="s2">"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat"</span> scripts\verify_examples.py
+</code></pre></div>
+<p>On Linux and macOS: <code>QT_QPA_PLATFORM=offscreen python3 scripts/verify_examples.py</code>. It prints the stored and the reproduced values side by side and ends with <code>REPRODUCED</code> (exit code 0) when they agree, or <code>DIFFERENT</code> (exit code 1):</p>
+<div class="highlight"><pre><span></span><code>example/loreto
+                                 stored       reproduced
+  Mauritia flexuosa       22  0.0908 ha    22  0.0908 ha  ok
+  Euterpe precatoria       2  0.0017 ha     2  0.0017 ha  ok
+  Oenocarpus bataua        6  0.0100 ha     6  0.0100 ha  ok
+  detected_coverage.tif      0.0000 % of the pixels differ  ok
+  detected_individuals.tif   0.0000 % of the pixels differ  ok
+...
+REPRODUCED
+</code></pre></div>
+<p>The new outputs stay in a folder the script names (or in the folder given as argument), to open them in QGIS beside the stored ones. The comparison allows one crown per species, 2 % of the cover and 0.2 % of the pixels, because the crops are JPEG-compressed and another GDAL build can decode them with small differences.</p>
 <h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
 <p>The tests are in the <code>test/</code> folder of the repository. They are not part of the distributed plugin.</p>
 <table>
@@ -1027,7 +1065,7 @@
 </tbody>
 </table>
 <p>The inference and output-generation tests build synthetic orthomosaics at run time, with crowns of known position, size and species, and replace the two models by stand-ins, so the expected rasters and counts are known exactly.</p>
-<p>The regression test runs on <code>example/loreto/orthomosaic.tif</code>, which is in the repository. It also runs on the larger reference orthomosaic <code>test3.tif</code> (2568 x 2493 px, 55 <em>Mauritia flexuosa</em>), distributed with the archived release, when <code>PALMS_TEST_RASTER</code> points to it.</p>
+<p>The regression test runs on the three example orthomosaics (<code>example/loreto</code>, <code>example/madre_de_dios</code> and <code>example/ucayali</code>), which are in the repository. It also runs on the larger reference orthomosaic <code>test3.tif</code> (2568 x 2493 px, 55 <em>Mauritia flexuosa</em>), distributed with the archived release, when <code>PALMS_TEST_RASTER</code> points to it.</p>
 <p>Run them from the plugin folder with the Python of QGIS:</p>
 <div class="highlight"><pre><span></span><code><span class="k">cd</span> <span class="p">&lt;</span>plugin_dir&gt;
 <span class="s2">"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat"</span> -m unittest discover -s test -t . -v
@@ -1050,7 +1088,7 @@
 docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>palmscnn<span class="w"> </span>.
 docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>palmscnn
 </code></pre></div>
-<p>The build needs Internet access and downloads about 1.5 GB; the image takes about 3.4 GB. <code>docker run</code> executes all the tests, including the whole workflow on <code>example/loreto</code>, and ends with <code>OK (skipped=1)</code>: the skipped case is the larger reference raster, which is not in the repository.</p>
+<p>The build needs Internet access and downloads about 1.5 GB; the image takes about 3.4 GB. <code>docker run</code> executes all the tests, including the whole workflow on the three examples, and ends with <code>OK (skipped=1)</code>: the skipped case is the larger reference raster, which is not in the repository.</p>
 <p>To process your own orthomosaic, mount its folder:</p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span>/path/to/data:/data<span class="w"> </span>palmscnn<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>python3<span class="w"> </span>scripts/run_headless.py<span class="w"> </span>/data/orthomosaic.tif<span class="w"> </span>/data/out
