@@ -1065,7 +1065,7 @@ REPRODUCED
 </tbody>
 </table>
 <p>Las pruebas de inferencia y de generación de salidas construyen ortomosaicos sintéticos en tiempo de ejecución, con copas de posición, tamaño y especie conocidos, y reemplazan los dos modelos por sustitutos, de modo que los ráster y los conteos esperados se conocen con exactitud.</p>
-<p>La prueba de regresión se ejecuta sobre los tres ortomosaicos de ejemplo (<code>example/loreto</code>, <code>example/madre_de_dios</code> y <code>example/ucayali</code>), que están en el repositorio. También se ejecuta sobre el ortomosaico de referencia más grande <code>test3.tif</code> (2568 x 2493 px, 55 <em>Mauritia flexuosa</em>), distribuido con la versión archivada, cuando <code>PALMS_TEST_RASTER</code> apunta a él.</p>
+<p>La prueba de regresión se ejecuta sobre los tres ortomosaicos de ejemplo (<code>example/loreto</code>, <code>example/madre_de_dios</code> y <code>example/ucayali</code>), que están en el repositorio.</p>
 <p>Ejecútelas desde la carpeta del complemento con el Python de QGIS:</p>
 <div class="highlight"><pre><span></span><code><span class="k">cd</span> <span class="p">&lt;</span>plugin_dir&gt;
 <span class="s2">"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat"</span> -m unittest discover -s test -t . -v
@@ -1088,7 +1088,7 @@ REPRODUCED
 docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>palmscnn<span class="w"> </span>.
 docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>palmscnn
 </code></pre></div>
-<p>La construcción requiere acceso a Internet y descarga alrededor de 1.5 GB; la imagen ocupa alrededor de 3.4 GB. <code>docker run</code> ejecuta todas las pruebas, incluido el flujo de trabajo completo sobre los tres ejemplos, y termina con <code>OK (skipped=1)</code>: el caso omitido es el ráster de referencia más grande, que no está en el repositorio.</p>
+<p>La construcción requiere acceso a Internet y descarga alrededor de 1.5 GB; la imagen ocupa alrededor de 3.4 GB. <code>docker run</code> ejecuta todas las pruebas, incluido el flujo de trabajo completo sobre los tres ejemplos, y termina con <code>OK</code>.</p>
 <p>Para procesar su propio ortomosaico, monte su carpeta:</p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span>/path/to/data:/data<span class="w"> </span>palmscnn<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>python3<span class="w"> </span>scripts/run_headless.py<span class="w"> </span>/data/orthomosaic.tif<span class="w"> </span>/data/out
