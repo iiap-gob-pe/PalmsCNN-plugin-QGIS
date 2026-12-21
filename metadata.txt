@@ -30,6 +30,9 @@ changelog=1.2.0
   - A failure while separating the crowns (usually lack of memory on a large raster)
     now stops the run with an error. Before, it was only logged: the result came out
     with fewer palms than there are, or with none, and the run ended as successful.
+  - Reproducibility: scripts/verify_examples.py runs the three example orthomosaics
+    and compares the result with the stored outputs in one command, and the
+    regression tests now cover the three examples, not only Loreto.
   - Memory check before the run: the plugin estimates the memory the run needs and
     compares it with what the machine has free. If the whole raster does not fit it
     switches to "Optimise memory use" by itself; if not even a strip fits, or the

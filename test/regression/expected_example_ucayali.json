@@ -1,0 +1,41 @@
+{
+  "input": {
+    "file": "example/ucayali/orthomosaic.tif",
+    "sha256": "d5f3a05d0f0a04694c67704e3832a3e2cfa585e10f184180a089ae5669b3bae3",
+    "width": 1536,
+    "height": 1536,
+    "crs": "EPSG:32718",
+    "pixel_size_m": 0.0322
+  },
+  "parameters": {
+    "WINDOW_RADIUS": 256,
+    "INTERNAL_WINDOW_RADIUS": 192,
+    "LOW_MEMORY": false
+  },
+  "expected": {
+    "NMAURITIA": 4,
+    "NEUTERPE": 2,
+    "NOENOCARPUS": 5,
+    "AMAURITIA_ha": 0.0182,
+    "AEUTERPE_ha": 0.0009,
+    "AOENOCARPUS_ha": 0.0081,
+    "coverage_pixels": {
+      "0": 2098017,
+      "1": 174904,
+      "2": 8449,
+      "3": 77926
+    },
+    "individual_pixels": {
+      "0": 2183324,
+      "15": 138210,
+      "25": 4122,
+      "35": 33640
+    }
+  },
+  "tolerance": {
+    "count": 1,
+    "area_relative": 0.02,
+    "pixels_relative": 0.002
+  },
+  "reference_run": "plugin 1.2.0, QGIS 3.44.14 LTR, Python 3.12.14, Windows 10 Pro, CPU. The crop is a JPEG-compressed GeoTIFF: another GDAL build can decode it with small differences, hence the tolerances."
+}

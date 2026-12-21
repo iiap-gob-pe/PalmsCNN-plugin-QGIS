@@ -68,7 +68,7 @@ Detection of *Mauritia flexuosa* is suitable for operational counts (precision 0
 
 ## 🧪 Tests
 
-The tests cover the core inference, the output generation and the whole workflow on real imagery (the `example/loreto` crop):
+The tests cover the core inference, the output generation and the whole workflow on real imagery (the three crops of `example/`, which `scripts/verify_examples.py` also reproduces and compares in one command):
 
 ```bat
 "C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat" -m unittest discover -s test -t . -v

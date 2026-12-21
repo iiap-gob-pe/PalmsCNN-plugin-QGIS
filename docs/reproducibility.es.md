@@ -19,6 +19,30 @@
 
 Ejecute el complemento sobre `example/loreto/orthomosaic.tif` con los parámetros predeterminados, como en el [inicio rápido](quickstart.md). Una instalación correcta reporta 22 *Mauritia flexuosa*, 2 *Euterpe precatoria* y 6 *Oenocarpus bataua*. Los valores esperados completos están en `test/regression/expected_example_loreto.json`.
 
+## Reproducir los ejemplos con un solo comando { #reproduce-the-examples }
+
+`scripts/verify_examples.py` ejecuta el complemento sobre los tres ortomosaicos de ejemplo (Loreto, Madre de Dios y Ucayali) y compara lo que escribe con las salidas guardadas en `example/`: copas por especie, cobertura en hectáreas y los dos ráster píxel por píxel. Desde la carpeta del complemento:
+
+```bat
+"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat" scripts\verify_examples.py
+```
+
+En Linux y macOS: `QT_QPA_PLATFORM=offscreen python3 scripts/verify_examples.py`. Imprime los valores guardados y los reproducidos lado a lado y termina con `REPRODUCED` (código de salida 0) cuando coinciden, o con `DIFFERENT` (código de salida 1):
+
+```text
+example/loreto
+                                 stored       reproduced
+  Mauritia flexuosa       22  0.0908 ha    22  0.0908 ha  ok
+  Euterpe precatoria       2  0.0017 ha     2  0.0017 ha  ok
+  Oenocarpus bataua        6  0.0100 ha     6  0.0100 ha  ok
+  detected_coverage.tif      0.0000 % of the pixels differ  ok
+  detected_individuals.tif   0.0000 % of the pixels differ  ok
+...
+REPRODUCED
+```
+
+Las salidas nuevas quedan en una carpeta que el script indica (o en la carpeta que se le dé como argumento), para abrirlas en QGIS junto a las guardadas. La comparación admite una copa por especie, 2 % de la cobertura y 0.2 % de los píxeles, porque los recortes tienen compresión JPEG y otra compilación de GDAL puede decodificarlos con pequeñas diferencias.
+
 ## Pruebas { #tests }
 
 Las pruebas están en la carpeta `test/` del repositorio. No forman parte del complemento distribuido.
@@ -33,7 +57,7 @@ Las pruebas están en la carpeta `test/` del repositorio. No forman parte del co
 
 Las pruebas de inferencia y de generación de salidas construyen ortomosaicos sintéticos en tiempo de ejecución, con copas de posición, tamaño y especie conocidos, y reemplazan los dos modelos por sustitutos, de modo que los ráster y los conteos esperados se conocen con exactitud.
 
-La prueba de regresión se ejecuta sobre `example/loreto/orthomosaic.tif`, que está en el repositorio. También se ejecuta sobre el ortomosaico de referencia más grande `test3.tif` (2568 x 2493 px, 55 *Mauritia flexuosa*), distribuido con la versión archivada, cuando `PALMS_TEST_RASTER` apunta a él.
+La prueba de regresión se ejecuta sobre los tres ortomosaicos de ejemplo (`example/loreto`, `example/madre_de_dios` y `example/ucayali`), que están en el repositorio. También se ejecuta sobre el ortomosaico de referencia más grande `test3.tif` (2568 x 2493 px, 55 *Mauritia flexuosa*), distribuido con la versión archivada, cuando `PALMS_TEST_RASTER` apunta a él.
 
 Ejecútelas desde la carpeta del complemento con el Python de QGIS:
 
@@ -74,7 +98,7 @@ docker build -t palmscnn .
 docker run --rm palmscnn
 ```
 
-La construcción requiere acceso a Internet y descarga alrededor de 1.5 GB; la imagen ocupa alrededor de 3.4 GB. `docker run` ejecuta todas las pruebas, incluido el flujo de trabajo completo sobre `example/loreto`, y termina con `OK (skipped=1)`: el caso omitido es el ráster de referencia más grande, que no está en el repositorio.
+La construcción requiere acceso a Internet y descarga alrededor de 1.5 GB; la imagen ocupa alrededor de 3.4 GB. `docker run` ejecuta todas las pruebas, incluido el flujo de trabajo completo sobre los tres ejemplos, y termina con `OK (skipped=1)`: el caso omitido es el ráster de referencia más grande, que no está en el repositorio.
 
 Para procesar su propio ortomosaico, monte su carpeta:
 

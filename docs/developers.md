@@ -496,7 +496,7 @@ The tests cover the two halves of the workflow and the whole of it:
 | `test/test_output_generation.py` | Output generation (`palmerasqgis_algo`): polygons, centroids, attribute table, summary report, areas and coordinates; and the checks on the CRS, bands and pixel size of the input raster. | QGIS only. |
 | `test/test_memory_plan.py` | The memory check before the run (`memory_budget`): switching to low-memory mode when the whole raster does not fit, stopping with the reason when not even a strip or the largest patch of palms fits, or when the output folder has no room. | Nothing: the free memory is simulated. |
 | `test/test_init.py` | The mandatory fields of `metadata.txt` and the `LICENSE` file. | QGIS only. |
-| `test/regression/test_pipeline_regression.py` | The whole Processing algorithm on real orthomosaics, against stored expected outputs. | The isolated environment and the models. Uses `example/loreto`; also `test3.tif` when available. |
+| `test/regression/test_pipeline_regression.py` | The whole Processing algorithm on real orthomosaics, against stored expected outputs. | The isolated environment and the models. Uses the three crops of `example/`; also `test3.tif` when available. |
 
 Run them all from the plugin folder with the Python of QGIS:
 
@@ -518,6 +518,7 @@ set PALMS_ENV_DIR=<installed_plugin_dir>\trained_models
 **Regression on real imagery.** `test/regression/test_pipeline_regression.py` runs the Processing algorithm end to end and checks counts, areas, raster pixel totals and that the report matches the attribute table. It has two cases, both skipped without the environment and the models:
 
 - `ExampleRegressionTest` uses `example/loreto/orthomosaic.tif`, which is in the repository, against `expected_example_loreto.json` (22, 2 and 6 crowns). The crop is a JPEG-compressed GeoTIFF, so the tolerances allow for the small differences between GDAL builds.
+- `MadreDeDiosRegressionTest` and `UcayaliRegressionTest` do the same on `example/madre_de_dios` (12, 3 and 3 crowns) and `example/ucayali` (4, 2 and 5 crowns). `scripts/verify_examples.py` makes the same comparison from the command line, against the outputs stored in `example/`.
 - `ReferenceRegressionTest` uses the reference orthomosaic `test3.tif` (2568 x 2493 px, 4.47 cm, EPSG:32718), against `expected_test3.json` (55 *Mauritia flexuosa*). The raster is distributed with the archived release, and the case is skipped unless `PALMS_TEST_RASTER` points to it.
 
 ```bat

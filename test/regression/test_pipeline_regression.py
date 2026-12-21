@@ -6,7 +6,8 @@ models, and compares counts, areas and pixel totals with stored expected values.
 
 * ExampleRegressionTest uses example/loreto/orthomosaic.tif, which is in the
   repository, and expected_example_loreto.json. It is the same check the manual
-  describes under "Verify your installation".
+  describes under "Verify your installation". MadreDeDiosRegressionTest and
+  UcayaliRegressionTest do the same on the other two example crops.
 * ReferenceRegressionTest uses the larger reference orthomosaic test3.tif and
   expected_test3.json. The raster is distributed with the archived release, so
   the case is skipped unless PALMS_TEST_RASTER points to it:
@@ -121,6 +122,16 @@ class _PipelineRegression(object):
 class ExampleRegressionTest(_PipelineRegression, unittest.TestCase):
     raster = EXAMPLE_RASTER
     expected_file = 'expected_example_loreto.json'
+
+
+class MadreDeDiosRegressionTest(_PipelineRegression, unittest.TestCase):
+    raster = os.path.join(PLUGIN_DIR, 'example', 'madre_de_dios', 'orthomosaic.tif')
+    expected_file = 'expected_example_madre_de_dios.json'
+
+
+class UcayaliRegressionTest(_PipelineRegression, unittest.TestCase):
+    raster = os.path.join(PLUGIN_DIR, 'example', 'ucayali', 'orthomosaic.tif')
+    expected_file = 'expected_example_ucayali.json'
 
 
 class ReferenceRegressionTest(_PipelineRegression, unittest.TestCase):

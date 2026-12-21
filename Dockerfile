@@ -3,7 +3,7 @@
 #
 #   docker build -t palmscnn .
 #   docker run --rm palmscnn                       runs the tests, including the
-#                                                  whole workflow on example/loreto
+#                                                  whole workflow on the three examples
 #   docker run --rm -v /data:/data palmscnn \
 #       python3 scripts/run_headless.py /data/orthomosaic.tif /data/out
 #
