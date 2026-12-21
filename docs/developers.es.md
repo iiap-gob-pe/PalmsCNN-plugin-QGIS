@@ -496,7 +496,7 @@ Las pruebas cubren las dos mitades del flujo de trabajo y su totalidad:
 | `test/test_output_generation.py` | Generación de salidas (`palmerasqgis_algo`): polígonos, centroides, tabla de atributos, reporte resumen, áreas y coordenadas; y las comprobaciones del SRC, las bandas y el tamaño de píxel del ráster de entrada. | Solo QGIS. |
 | `test/test_memory_plan.py` | La comprobación de memoria previa a la ejecución (`memory_budget`): el paso al modo de poca memoria cuando el ráster entero no cabe, y la parada con el motivo cuando no cabe ni una franja o el parche de palmeras más grande, o cuando la carpeta de salida no tiene espacio. | Nada: la memoria libre se simula. |
 | `test/test_init.py` | Los campos obligatorios de `metadata.txt` y el archivo `LICENSE`. | Solo QGIS. |
-| `test/regression/test_pipeline_regression.py` | El algoritmo de Procesos completo sobre ortomosaicos reales, comparado con las salidas esperadas almacenadas. | El entorno aislado y los modelos. Usa los tres recortes de `example/`; también `test3.tif` cuando está disponible. |
+| `test/regression/test_pipeline_regression.py` | El algoritmo de Procesos completo sobre ortomosaicos reales, comparado con las salidas esperadas almacenadas. | El entorno aislado y los modelos. Usa los tres recortes de `example/`. |
 
 Ejecútelas todas desde la carpeta del complemento con el Python de QGIS:
 
@@ -515,14 +515,12 @@ set PALMS_ENV_DIR=<installed_plugin_dir>\trained_models
 
 **Generación de salidas.** `test_output_generation.py` construye los dos rásteres que escribirían los modelos, con copas conocidas, y ejecuta las mismas funciones que llama el algoritmo. Incluye una copa cuyas dos mitades se tocan solo en una esquina, que debe ser un polígono, una fila y un centroide.
 
-**Regresión con imágenes reales.** `test/regression/test_pipeline_regression.py` ejecuta el algoritmo de Procesos de principio a fin y comprueba los conteos, las áreas, los totales de píxeles de los rásteres y que el reporte coincida con la tabla de atributos. Tiene dos casos, que se omiten ambos si faltan el entorno y los modelos:
+**Regresión con imágenes reales.** `test/regression/test_pipeline_regression.py` ejecuta el algoritmo de Procesos de principio a fin y comprueba los conteos, las áreas, los totales de píxeles de los rásteres y que el reporte coincida con la tabla de atributos. Tiene un caso por ejemplo, que se omiten si faltan el entorno y los modelos:
 
 - `ExampleRegressionTest` usa `example/loreto/orthomosaic.tif`, que está en el repositorio, y lo compara con `expected_example_loreto.json` (22, 2 y 6 copas). El recorte es un GeoTIFF con compresión JPEG, por lo que las tolerancias admiten las pequeñas diferencias entre compilaciones de GDAL.
 - `MadreDeDiosRegressionTest` y `UcayaliRegressionTest` hacen lo mismo sobre `example/madre_de_dios` (12, 3 y 3 copas) y `example/ucayali` (4, 2 y 5 copas). `scripts/verify_examples.py` hace la misma comparación desde la línea de comandos, contra las salidas guardadas en `example/`.
-- `ReferenceRegressionTest` usa el ortomosaico de referencia `test3.tif` (2568 x 2493 px, 4.47 cm, EPSG:32718) y lo compara con `expected_test3.json` (55 *Mauritia flexuosa*). El ráster se distribuye con la versión archivada, y el caso se omite a menos que `PALMS_TEST_RASTER` apunte a él.
 
 ```bat
-set PALMS_TEST_RASTER=C:\data\test3.tif
 cd <plugin_dir>
 "C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat" -m unittest -v test.regression.test_pipeline_regression
 ```

@@ -57,7 +57,7 @@ Las pruebas están en la carpeta `test/` del repositorio. No forman parte del co
 
 Las pruebas de inferencia y de generación de salidas construyen ortomosaicos sintéticos en tiempo de ejecución, con copas de posición, tamaño y especie conocidos, y reemplazan los dos modelos por sustitutos, de modo que los ráster y los conteos esperados se conocen con exactitud.
 
-La prueba de regresión se ejecuta sobre los tres ortomosaicos de ejemplo (`example/loreto`, `example/madre_de_dios` y `example/ucayali`), que están en el repositorio. También se ejecuta sobre el ortomosaico de referencia más grande `test3.tif` (2568 x 2493 px, 55 *Mauritia flexuosa*), distribuido con la versión archivada, cuando `PALMS_TEST_RASTER` apunta a él.
+La prueba de regresión se ejecuta sobre los tres ortomosaicos de ejemplo (`example/loreto`, `example/madre_de_dios` y `example/ucayali`), que están en el repositorio.
 
 Ejecútelas desde la carpeta del complemento con el Python de QGIS:
 
@@ -98,7 +98,7 @@ docker build -t palmscnn .
 docker run --rm palmscnn
 ```
 
-La construcción requiere acceso a Internet y descarga alrededor de 1.5 GB; la imagen ocupa alrededor de 3.4 GB. `docker run` ejecuta todas las pruebas, incluido el flujo de trabajo completo sobre los tres ejemplos, y termina con `OK (skipped=1)`: el caso omitido es el ráster de referencia más grande, que no está en el repositorio.
+La construcción requiere acceso a Internet y descarga alrededor de 1.5 GB; la imagen ocupa alrededor de 3.4 GB. `docker run` ejecuta todas las pruebas, incluido el flujo de trabajo completo sobre los tres ejemplos, y termina con `OK`.
 
 Para procesar su propio ortomosaico, monte su carpeta:
 

@@ -57,7 +57,7 @@ The tests are in the `test/` folder of the repository. They are not part of the 
 
 The inference and output-generation tests build synthetic orthomosaics at run time, with crowns of known position, size and species, and replace the two models by stand-ins, so the expected rasters and counts are known exactly.
 
-The regression test runs on the three example orthomosaics (`example/loreto`, `example/madre_de_dios` and `example/ucayali`), which are in the repository. It also runs on the larger reference orthomosaic `test3.tif` (2568 x 2493 px, 55 *Mauritia flexuosa*), distributed with the archived release, when `PALMS_TEST_RASTER` points to it.
+The regression test runs on the three example orthomosaics (`example/loreto`, `example/madre_de_dios` and `example/ucayali`), which are in the repository.
 
 Run them from the plugin folder with the Python of QGIS:
 
@@ -98,7 +98,7 @@ docker build -t palmscnn .
 docker run --rm palmscnn
 ```
 
-The build needs Internet access and downloads about 1.5 GB; the image takes about 3.4 GB. `docker run` executes all the tests, including the whole workflow on the three examples, and ends with `OK (skipped=1)`: the skipped case is the larger reference raster, which is not in the repository.
+The build needs Internet access and downloads about 1.5 GB; the image takes about 3.4 GB. `docker run` executes all the tests, including the whole workflow on the three examples, and ends with `OK`.
 
 To process your own orthomosaic, mount its folder:
 

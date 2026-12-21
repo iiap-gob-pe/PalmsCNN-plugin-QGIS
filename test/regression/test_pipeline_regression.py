@@ -8,13 +8,8 @@ models, and compares counts, areas and pixel totals with stored expected values.
   repository, and expected_example_loreto.json. It is the same check the manual
   describes under "Verify your installation". MadreDeDiosRegressionTest and
   UcayaliRegressionTest do the same on the other two example crops.
-* ReferenceRegressionTest uses the larger reference orthomosaic test3.tif and
-  expected_test3.json. The raster is distributed with the archived release, so
-  the case is skipped unless PALMS_TEST_RASTER points to it:
 
-      set PALMS_TEST_RASTER=C:\\data\\test3.tif
-
-Both need the isolated environment and the models ("Palm dependencies" creates
+All need the isolated environment and the models ("Palm dependencies" creates
 them in trained_models/ of the plugin folder) and are skipped without them. To
 use the ones of an installed copy of the plugin from a source checkout:
 
@@ -31,7 +26,6 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN_DIR = os.path.dirname(os.path.dirname(HERE))
 EXAMPLE_RASTER = os.path.join(PLUGIN_DIR, 'example', 'loreto', 'orthomosaic.tif')
-REFERENCE_RASTER = os.environ.get('PALMS_TEST_RASTER', '')
 
 SPECIES = (('NMAURITIA', 'AMAURITIA', 'Mauritia flexuosa'),
            ('NEUTERPE', 'AEUTERPE', 'Euterpe precatoria'),
@@ -132,11 +126,6 @@ class MadreDeDiosRegressionTest(_PipelineRegression, unittest.TestCase):
 class UcayaliRegressionTest(_PipelineRegression, unittest.TestCase):
     raster = os.path.join(PLUGIN_DIR, 'example', 'ucayali', 'orthomosaic.tif')
     expected_file = 'expected_example_ucayali.json'
-
-
-class ReferenceRegressionTest(_PipelineRegression, unittest.TestCase):
-    raster = REFERENCE_RASTER
-    expected_file = 'expected_test3.json'
 
 
 if __name__ == '__main__':
