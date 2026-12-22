@@ -66,7 +66,7 @@ Una advertencia no detiene la ejecución.
 
 | Advertencia | Significado | Qué hacer |
 |---|---|---|
-| *El tamaño de píxel es de X cm, fuera del rango admitido de 1-5 cm* | Los modelos se entrenaron a unos 4 cm | Remuestree el ortomosaico a unos 4 cm para obtener resultados confiables |
+| *El tamaño de píxel es de X cm, fuera del rango admitido de 1-5 cm* | Los modelos se entrenaron con mosaicos de unos 1 a 5 cm | Remuestree el ortomosaico a unos 4 cm para obtener resultados confiables |
 | *El SRC (...) está proyectado en metros pero no es UTM* | Las áreas son válidas; los campos `UTM(ESTE)` y `UTM(NORTE)` contienen coordenadas en ese SRC | Nada, si ese es el SRC que desea |
 | *Ese acumulador necesita X GB...* o *Cada inferencia moverá un lote de X MB...* | La ejecución puede necesitar más memoria de la que tiene la computadora | Nada: si no cabe, el complemento pasa por su cuenta al modo de poca memoria. También puede marcar **Optimizar el uso de memoria** |
 | *N ventanas: X veces las que producirían los valores por defecto* | Los parámetros de ventana hacen más lenta la ejecución | Vuelva a los valores predeterminados (256 y 192) |

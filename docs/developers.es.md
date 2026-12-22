@@ -478,7 +478,7 @@ Para agregar una nueva versión de un modelo:
 
 - **Soporte de GPU** — ONNX Runtime está configurado solo con `CPUExecutionProvider`. La aceleración por GPU **requeriría instalar** `onnxruntime-gpu` y CUDA.
 - **Uso de memoria** — Por defecto, la segmentación semántica mantiene en memoria el ráster normalizado (alrededor de 1.3 GB para 6500 x 6500 px). "Optimizar el uso de memoria" lo procesa, en cambio, por franjas.
-- **Resolución** — La resolución de entrada admitida es de 1-5 cm/píxel; los modelos se entrenaron con mosaicos dentro de ese rango. Fuera de ese rango, la ejecución emite una advertencia.
+- **Resolución** — La resolución de entrada admitida es de 1-5 cm/píxel; los modelos se entrenaron con mosaicos volados a 60-150 m, de unos 1 a 5 cm/píxel. Fuera de ese rango, la ejecución emite una advertencia.
 - **SRC** — Las áreas y las coordenadas de los centroides se calculan en las unidades del SRC del ráster, sin reproyección. El algoritmo rechaza los rásteres sin SRC, con un SRC geográfico o con un SRC que no esté en metros.
 - **Posprocesamiento basado en píxeles** — El tamaño mínimo de copa y la separación entre copas se definen en metros y se convierten con el tamaño de píxel. Los núcleos de erosión por especie (`EROSION`) y `CORE_EROSION_PX` siguen en píxeles y se ajustaron a unos 4.5 cm/píxel.
 - **Especies** — La validación por puntos refleja un compromiso conservador y de alta precisión entre las especies (la exhaustividad (recall) es de 0.65–0.89 para Mauritia flexuosa, de 0.48–0.63 para Oenocarpus bataua y de 0.11–0.21 para Euterpe precatoria; los conteos de las dos últimas son valores mínimos). Vea [Exactitud y limitaciones](limitations.md)

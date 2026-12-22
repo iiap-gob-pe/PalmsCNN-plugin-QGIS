@@ -11,7 +11,7 @@ Un ortomosaico RGB (`.tif`) adquirido con una RPA.
 |---|---|---|
 | Bandas | 3 o más; las tres primeras se leen como rojo, verde y azul | La ejecución se detiene |
 | Sistema de referencia de coordenadas | Proyectado, en metros: la zona UTM del vuelo | La ejecución se detiene |
-| Tamaño de píxel | 1 a 5 cm. Los modelos se entrenaron a unos 4 cm | La ejecución continúa con una advertencia |
+| Tamaño de píxel | 1 a 5 cm. Los modelos se entrenaron con mosaicos de unos 1 a 5 cm | La ejecución continúa con una advertencia |
 | Valores | 8 bits (0 a 255). Un ráster con valores mayores se divide entre su propio máximo | |
 
 - **El complemento no reproyecta.** Las áreas de las copas y las coordenadas se calculan en las unidades del ráster, por lo que un ráster sin SRC o en grados se rechaza en lugar de producir números que parecen metros y no lo son. Reproyéctelo primero con **Raster > Projections > Warp (Reproject)**.

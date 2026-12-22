@@ -478,7 +478,7 @@ To add a new model version:
 
 - **GPU support** — ONNX Runtime is configured with `CPUExecutionProvider` only. GPU acceleration would **require installing** `onnxruntime-gpu` and CUDA.
 - **Memory usage** — By default the semantic segmentation holds the normalised raster in memory (about 1.3 GB for 6500 x 6500 px). "Optimise memory use" processes it in strips instead.
-- **Resolution** — Supported input resolution is 1-5 cm/pixel; the models were trained at using mosaics within that range. Outside that range the run warns.
+- **Resolution** — Supported input resolution is 1-5 cm/pixel; the models were trained on mosaics flown at 60-150 m, about 1 to 5 cm/pixel. Outside that range the run warns.
 - **CRS** — Areas and centroid coordinates are computed in the units of the raster CRS, without reprojection. The algorithm rejects rasters with no CRS, a geographic CRS or a CRS not in metres.
 - **Pixel-based post-processing** — Minimum crown size and crown spacing are defined in meters and converted with the pixel size. The species erosion kernels (`EROSION`) and `CORE_EROSION_PX` are still in pixels and were tuned at about 4.5 cm/pixel.
 - **Species** — Point-based validation reflects a conservative, high-precision trade-off across species (recall is 0.65–0.89 for Mauritia flexuosa, 0.48–0.63 for Oenocarpus bataua, and 0.11–0.21 for Euterpe precatoria; counts for the latter two are minimum values). See [Accuracy and limitations](limitations.md)

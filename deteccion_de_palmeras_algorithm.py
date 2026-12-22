@@ -98,7 +98,7 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
     AOENOCARPUS = 'AOENOCARPUS'
 
     # Rango de resolucion admitido, en metros por pixel. Los modelos se entrenaron
-    # con ortomosaicos de unos 4 cm/pixel.
+    # con mosaicos volados a 60-150 m, de unos 1 a 5 cm/pixel.
     MIN_PIXEL_SIZE_M = 0.01
     MAX_PIXEL_SIZE_M = 0.05
 
@@ -117,14 +117,16 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             'metros (la zona UTM del vuelo). Un SRC geográfico (en grados) o la falta de '
             'SRC detiene la ejecución: reproyecte primero con Ráster > Proyecciones > '
             'Combar (reproyectar).\n\n'
-            'Resolución admitida: de 1 a 5 cm/píxel. Los modelos se entrenaron con unos '
-            '4 cm/píxel; las imágenes más gruesas pierden las copas pequeñas, y las '
+            'Resolución admitida: de 1 a 5 cm/píxel. Los modelos se entrenaron con mosaicos '
+            'volados a 60-150 m, de unos 1 a 5 cm/píxel; las imágenes más gruesas '
+            'pierden las copas pequeñas, y las '
             'resoluciones fuera del rango producen una advertencia.',
                'RGB orthomosaic acquired with an RPA, in a projected CRS with metre units '
             '(the UTM zone of the flight). A geographic (degrees) or missing CRS stops '
             'the run: reproject with Raster > Projections > Warp first.\n\n'
-            'Supported resolution: 1 to 5 cm/pixel. The models were trained at about '
-            '4 cm/pixel; coarser imagery loses the small crowns, and resolutions outside '
+            'Supported resolution: 1 to 5 cm/pixel. The models were trained on mosaics '
+            'flown at 60-150 m, about 1 to 5 cm/pixel; coarser imagery loses the small '
+            'crowns, and resolutions outside '
             'the range produce a warning.')))
         self.addParameter(raster)
 
@@ -869,11 +871,13 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         if not self.MIN_PIXEL_SIZE_M <= pixel <= self.MAX_PIXEL_SIZE_M:
             feedback.pushWarning(self.tr(
                 _t('El tamaño de píxel es de {:.1f} cm, fuera del rango admitido de 1-5 cm. '
-                'Los modelos se entrenaron con unos 4 cm/píxel: es de esperar que haya '
+                'Los modelos se entrenaron con mosaicos de unos 1 a 5 cm/píxel: es de '
+                'esperar que haya '
                 'copas omitidas o fusionadas. Remuestree el ortomosaico a unos 4 cm para '
                 'obtener resultados confiables.',
                    'Pixel size is {:.1f} cm, outside the supported 1-5 cm range. The models '
-                'were trained at about 4 cm/pixel: expect missed or merged crowns. '
+                'were trained on mosaics of about 1 to 5 cm/pixel: expect missed or merged '
+                'crowns. '
                 'Resample the orthomosaic to about 4 cm for reliable results.')
             ).format(pixel * 100))
 

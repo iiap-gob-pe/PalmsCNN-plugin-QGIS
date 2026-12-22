@@ -66,7 +66,7 @@ A warning does not stop the run.
 
 | Warning | Meaning | What to do |
 |---|---|---|
-| *Pixel size is X cm, outside the supported 1-5 cm range* | The models were trained at about 4 cm | Resample the orthomosaic to about 4 cm for reliable results |
+| *Pixel size is X cm, outside the supported 1-5 cm range* | The models were trained on mosaics of about 1 to 5 cm | Resample the orthomosaic to about 4 cm for reliable results |
 | *The CRS is projected in metres but is not UTM* | Areas are valid; the `UTM(ESTE)` and `UTM(NORTE)` fields hold coordinates in that CRS | Nothing, if that is the CRS you want |
 | *That accumulator needs X GB...* or *Each inference will move a X MB batch...* | The run may need more memory than the computer has | Nothing: if it does not fit, the plugin switches to low-memory mode by itself. You can also tick **Optimise memory use** |
 | *N windows: X times as many as the defaults would produce* | The window parameters make the run slower | Go back to the defaults (256 and 192) |

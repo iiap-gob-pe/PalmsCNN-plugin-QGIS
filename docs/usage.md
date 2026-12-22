@@ -11,7 +11,7 @@ An RGB orthomosaic (`.tif`) acquired with an RPA.
 |---|---|---|
 | Bands | 3 or more; the first three are read as red, green and blue | The run stops |
 | Coordinate reference system | Projected, in metres: the UTM zone of the flight | The run stops |
-| Pixel size | 1 to 5 cm. The models were trained at about 4 cm | The run continues with a warning |
+| Pixel size | 1 to 5 cm. The models were trained on mosaics of about 1 to 5 cm | The run continues with a warning |
 | Values | 8-bit (0 to 255). A raster with higher values is divided by its own maximum | |
 
 - **The plugin does not reproject.** Crown areas and coordinates are computed in the units of the raster, so a raster with no CRS or in degrees is rejected instead of producing numbers that look like metres and are not. Reproject it first with **Raster > Projections > Warp (Reproject)**.

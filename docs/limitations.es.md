@@ -40,7 +40,7 @@ Considere los conteos de *O. bataua* y *E. precatoria* como **valores mínimos**
 
 ## Otras limitaciones { #other-limits }
 
-- **Resolución.** Los modelos se entrenaron a unos 4 cm/píxel y el posprocesamiento se ajustó a unos 4.5 cm. Los resultados a otras resoluciones dentro del rango admitido de 1 a 5 cm están menos probados. Fuera de ese rango la ejecución emite una advertencia: cabe esperar copas omitidas o fusionadas; remuestree el ortomosaico a unos 4 cm.
+- **Resolución.** Los modelos se entrenaron con mosaicos volados a 60-150 m, de unos 1 a 5 cm/píxel, con aumento de datos por zoom (0,8 a 1,2) para simular otras alturas de vuelo (Tagle Casapia et al., 2025), y el posprocesamiento se ajustó a unos 4.5 cm. Los resultados a otras resoluciones dentro del rango admitido de 1 a 5 cm están menos probados. Fuera de ese rango la ejecución emite una advertencia: cabe esperar copas omitidas o fusionadas; remuestree el ortomosaico a unos 4 cm.
 - **Área de la copa.** Una copa se escribe con el tamaño que le asigna el modelo, que es menor que la huella completa de su dosel. Para la cobertura, use las hectáreas del reporte, que provienen de la capa de cobertura. Consulte [Lectura de las áreas](usage.md#reading-the-areas).
 - **Bordes.** Los 64 px exteriores del ráster quedan vacíos, y una copa cortada por el borde se conserva solo con su parte visible. Deje un margen alrededor del área que necesita.
 - **Imágenes.** El complemento se validó con ortomosaicos de la Amazonía peruana. Otras regiones, y especies de palmeras distintas de estas tres, no han sido probadas.

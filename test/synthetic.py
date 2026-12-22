@@ -3,7 +3,7 @@
 
 They are built at run time with numpy and GDAL, so the repository needs no
 imagery to exercise the inference and the output-generation code. Each raster
-is a UTM orthomosaic at 4 cm/pixel, the resolution the models were trained at.
+is a UTM orthomosaic at 4 cm/pixel, within the range of the training mosaics.
 """
 
 import numpy as np
