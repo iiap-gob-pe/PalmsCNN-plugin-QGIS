@@ -717,6 +717,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Reproduce the examples with one command">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#results-on-each-platform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results on each platform
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -903,6 +920,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Reproduce the examples with one command">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#results-on-each-platform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results on each platform
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1036,7 +1070,16 @@
 <p><code>scripts/verify_examples.py</code> runs the plugin on the three example orthomosaics (Loreto, Madre de Dios and Ucayali) and compares what it writes with the outputs stored in <code>example/</code>: crowns per species, cover in hectares, and the two rasters pixel by pixel. From the folder of the plugin:</p>
 <div class="highlight"><pre><span></span><code><span class="s2">"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat"</span> scripts\verify_examples.py
 </code></pre></div>
-<p>On Linux and macOS: <code>QT_QPA_PLATFORM=offscreen python3 scripts/verify_examples.py</code>. It prints the stored and the reproduced values side by side and ends with <code>REPRODUCED</code> (exit code 0) when they agree, or <code>DIFFERENT</code> (exit code 1):</p>
+<p>On Linux, with the Python of the system that has the <code>qgis</code> module:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">QT_QPA_PLATFORM</span><span class="o">=</span>offscreen<span class="w"> </span>python3<span class="w"> </span>scripts/verify_examples.py
+</code></pre></div>
+<p>On macOS, with the Python inside the QGIS application, which also needs the PROJ and GDAL data of the application:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">PROJ_DATA</span><span class="o">=</span>/Applications/QGIS.app/Contents/Resources/qgis/proj
+<span class="nb">export</span><span class="w"> </span><span class="nv">GDAL_DATA</span><span class="o">=</span>/Applications/QGIS.app/Contents/Resources/qgis/gdal
+<span class="nv">QT_QPA_PLATFORM</span><span class="o">=</span>offscreen<span class="w"> </span>/Applications/QGIS.app/Contents/MacOS/python<span class="w"> </span>scripts/verify_examples.py
+</code></pre></div>
+<p>The script imports the plugin by the name of its folder, so the folder must be called <code>deteccion_de_palmeras</code>, as when QGIS installs it. A copy of the repository downloaded from GitHub is called <code>PalmsCNN-plugin-QGIS-&lt;version&gt;</code>: rename it or make a link with that name. If the plugin was installed in QGIS, set <code>PALMS_ENV_DIR</code> to its <code>trained_models</code> folder, so that the script uses the environment and models already prepared (see <a href="#running-without-the-qgis-window">Running without the QGIS window</a>).</p>
+<p>It prints the stored and the reproduced values side by side and ends with <code>REPRODUCED</code> (exit code 0) when they agree, or <code>DIFFERENT</code> (exit code 1):</p>
 <div class="highlight"><pre><span></span><code>example/loreto
                                  stored       reproduced
   Mauritia flexuosa       22  0.0908 ha    22  0.0908 ha  ok
@@ -1048,6 +1091,38 @@
 REPRODUCED
 </code></pre></div>
 <p>The new outputs stay in a folder the script names (or in the folder given as argument), to open them in QGIS beside the stored ones. The comparison allows one crown per species, 2 % of the cover and 0.2 % of the pixels, because the crops are JPEG-compressed and another GDAL build can decode them with small differences.</p>
+<h3 id="results-on-each-platform">Results on each platform<a class="headerlink" href="#results-on-each-platform" title="Permanent link">&para;</a></h3>
+<p>Version 1.2.0 reproduces the stored outputs of the three examples on the three systems, with the same counts, the same areas and no pixel of difference in either raster:</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>QGIS</th>
+<th>Result</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows 10 Pro 22H2, x86_64</td>
+<td>3.44.14 LTR</td>
+<td><code>REPRODUCED</code></td>
+<td><a href="../verification/verify_windows.txt">verify_windows.txt</a></td>
+</tr>
+<tr>
+<td>Ubuntu 24.04.4 LTS, x86_64 (Docker image <code>qgis/qgis:3.44.14-noble</code>)</td>
+<td>3.44.14</td>
+<td><code>REPRODUCED</code>; the 28 tests pass</td>
+<td><a href="../verification/verify_ubuntu.txt">verify_ubuntu.txt</a></td>
+</tr>
+<tr>
+<td>macOS 26.6, arm64 (Apple M5)</td>
+<td>3.44.16</td>
+<td><code>REPRODUCED</code>; the plugin also ran from the interface on the Loreto example: 22, 2 and 6 crowns</td>
+<td><a href="../verification/verify_macos.txt">verify_macos.txt</a></td>
+</tr>
+</tbody>
+</table>
 <h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
 <p>The tests are in the <code>test/</code> folder of the repository. They are not part of the distributed plugin.</p>
 <table>
