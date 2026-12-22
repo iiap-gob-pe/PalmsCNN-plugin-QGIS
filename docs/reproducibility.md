@@ -27,7 +27,23 @@ Run the plugin on `example/loreto/orthomosaic.tif` with the default parameters, 
 "C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat" scripts\verify_examples.py
 ```
 
-On Linux and macOS: `QT_QPA_PLATFORM=offscreen python3 scripts/verify_examples.py`. It prints the stored and the reproduced values side by side and ends with `REPRODUCED` (exit code 0) when they agree, or `DIFFERENT` (exit code 1):
+On Linux, with the Python of the system that has the `qgis` module:
+
+```bash
+QT_QPA_PLATFORM=offscreen python3 scripts/verify_examples.py
+```
+
+On macOS, with the Python inside the QGIS application, which also needs the PROJ and GDAL data of the application:
+
+```bash
+export PROJ_DATA=/Applications/QGIS.app/Contents/Resources/qgis/proj
+export GDAL_DATA=/Applications/QGIS.app/Contents/Resources/qgis/gdal
+QT_QPA_PLATFORM=offscreen /Applications/QGIS.app/Contents/MacOS/python scripts/verify_examples.py
+```
+
+The script imports the plugin by the name of its folder, so the folder must be called `deteccion_de_palmeras`, as when QGIS installs it. A copy of the repository downloaded from GitHub is called `PalmsCNN-plugin-QGIS-<version>`: rename it or make a link with that name. If the plugin was installed in QGIS, set `PALMS_ENV_DIR` to its `trained_models` folder, so that the script uses the environment and models already prepared (see [Running without the QGIS window](#running-without-the-qgis-window)).
+
+It prints the stored and the reproduced values side by side and ends with `REPRODUCED` (exit code 0) when they agree, or `DIFFERENT` (exit code 1):
 
 ```text
 example/loreto
@@ -42,6 +58,16 @@ REPRODUCED
 ```
 
 The new outputs stay in a folder the script names (or in the folder given as argument), to open them in QGIS beside the stored ones. The comparison allows one crown per species, 2 % of the cover and 0.2 % of the pixels, because the crops are JPEG-compressed and another GDAL build can decode them with small differences.
+
+### Results on each platform { #results-on-each-platform }
+
+Version 1.2.0 reproduces the stored outputs of the three examples on the three systems, with the same counts, the same areas and no pixel of difference in either raster:
+
+| System | QGIS | Result | Output |
+|---|---|---|---|
+| Windows 10 Pro 22H2, x86_64 | 3.44.14 LTR | `REPRODUCED` | [verify_windows.txt](verification/verify_windows.txt) |
+| Ubuntu 24.04.4 LTS, x86_64 (Docker image `qgis/qgis:3.44.14-noble`) | 3.44.14 | `REPRODUCED`; the 28 tests pass | [verify_ubuntu.txt](verification/verify_ubuntu.txt) |
+| macOS 26.6, arm64 (Apple M5) | 3.44.16 | `REPRODUCED`; the plugin also ran from the interface on the Loreto example: 22, 2 and 6 crowns | [verify_macos.txt](verification/verify_macos.txt) |
 
 ## Tests
 

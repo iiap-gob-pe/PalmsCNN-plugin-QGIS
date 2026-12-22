@@ -1,0 +1,28 @@
+# scripts/verify_examples.py
+# Ubuntu 24.04.4 LTS, x86_64, Docker image qgis/qgis:3.44.14-noble (Dockerfile of the repository); QGIS 3.44.14; commit e735f72
+
+example/loreto
+                                 stored       reproduced
+  Mauritia flexuosa       22  0.0908 ha    22  0.0908 ha  ok
+  Euterpe precatoria       2  0.0017 ha     2  0.0017 ha  ok
+  Oenocarpus bataua        6  0.0100 ha     6  0.0100 ha  ok
+  detected_coverage.tif    0.0000 % of the pixels differ  ok
+  detected_individuals.tif 0.0000 % of the pixels differ  ok
+
+example/madre_de_dios
+                                 stored       reproduced
+  Mauritia flexuosa       12  0.0385 ha    12  0.0385 ha  ok
+  Euterpe precatoria       3  0.0016 ha     3  0.0016 ha  ok
+  Oenocarpus bataua        3  0.0049 ha     3  0.0049 ha  ok
+  detected_coverage.tif    0.0000 % of the pixels differ  ok
+  detected_individuals.tif 0.0000 % of the pixels differ  ok
+
+example/ucayali
+                                 stored       reproduced
+  Mauritia flexuosa        4  0.0182 ha     4  0.0182 ha  ok
+  Euterpe precatoria       2  0.0009 ha     2  0.0009 ha  ok
+  Oenocarpus bataua        5  0.0081 ha     5  0.0081 ha  ok
+  detected_coverage.tif    0.0000 % of the pixels differ  ok
+  detected_individuals.tif 0.0000 % of the pixels differ  ok
+
+REPRODUCED

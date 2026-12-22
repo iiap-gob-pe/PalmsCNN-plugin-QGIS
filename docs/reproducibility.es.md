@@ -27,7 +27,23 @@ Ejecute el complemento sobre `example/loreto/orthomosaic.tif` con los parámetro
 "C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat" scripts\verify_examples.py
 ```
 
-En Linux y macOS: `QT_QPA_PLATFORM=offscreen python3 scripts/verify_examples.py`. Imprime los valores guardados y los reproducidos lado a lado y termina con `REPRODUCED` (código de salida 0) cuando coinciden, o con `DIFFERENT` (código de salida 1):
+En Linux, con el Python del sistema que tiene el módulo `qgis`:
+
+```bash
+QT_QPA_PLATFORM=offscreen python3 scripts/verify_examples.py
+```
+
+En macOS, con el Python que está dentro de la aplicación QGIS, que además necesita los datos de PROJ y GDAL de la aplicación:
+
+```bash
+export PROJ_DATA=/Applications/QGIS.app/Contents/Resources/qgis/proj
+export GDAL_DATA=/Applications/QGIS.app/Contents/Resources/qgis/gdal
+QT_QPA_PLATFORM=offscreen /Applications/QGIS.app/Contents/MacOS/python scripts/verify_examples.py
+```
+
+El script importa el complemento por el nombre de su carpeta, así que la carpeta debe llamarse `deteccion_de_palmeras`, como cuando QGIS lo instala. Una copia del repositorio descargada de GitHub se llama `PalmsCNN-plugin-QGIS-<versión>`: cámbiele el nombre o cree un enlace con ese nombre. Si el complemento está instalado en QGIS, asigne a `PALMS_ENV_DIR` su carpeta `trained_models`, para que el script use el entorno y los modelos ya preparados (vea [Ejecución sin la ventana de QGIS](#running-without-the-qgis-window)).
+
+Imprime los valores guardados y los reproducidos lado a lado y termina con `REPRODUCED` (código de salida 0) cuando coinciden, o con `DIFFERENT` (código de salida 1):
 
 ```text
 example/loreto
@@ -42,6 +58,16 @@ REPRODUCED
 ```
 
 Las salidas nuevas quedan en una carpeta que el script indica (o en la carpeta que se le dé como argumento), para abrirlas en QGIS junto a las guardadas. La comparación admite una copa por especie, 2 % de la cobertura y 0.2 % de los píxeles, porque los recortes tienen compresión JPEG y otra compilación de GDAL puede decodificarlos con pequeñas diferencias.
+
+### Resultados en cada plataforma { #results-on-each-platform }
+
+La versión 1.2.0 reproduce las salidas guardadas de los tres ejemplos en los tres sistemas, con los mismos conteos, las mismas áreas y ningún píxel de diferencia en ninguno de los dos ráster:
+
+| Sistema | QGIS | Resultado | Salida |
+|---|---|---|---|
+| Windows 10 Pro 22H2, x86_64 | 3.44.14 LTR | `REPRODUCED` | [verify_windows.txt](verification/verify_windows.txt) |
+| Ubuntu 24.04.4 LTS, x86_64 (imagen Docker `qgis/qgis:3.44.14-noble`) | 3.44.14 | `REPRODUCED`; pasan las 28 pruebas | [verify_ubuntu.txt](verification/verify_ubuntu.txt) |
+| macOS 26.6, arm64 (Apple M5) | 3.44.16 | `REPRODUCED`; el complemento también se ejecutó desde la interfaz sobre el ejemplo de Loreto: 22, 2 y 6 copas | [verify_macos.txt](verification/verify_macos.txt) |
 
 ## Pruebas { #tests }
 
