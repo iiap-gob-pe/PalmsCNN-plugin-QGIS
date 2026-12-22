@@ -6,9 +6,9 @@ Version 1.2.0 was validated with points on three orthomosaics, in Madre de Dios,
 
 | Species | Precision | Recall |
 |---|---|---|
-| *Mauritia flexuosa* | 0.98–1.00 | 0.82–0.89 |
-| *Oenocarpus bataua* | 0.95–0.97 | 0.43–0.63 |
-| *Euterpe precatoria* | 0.75–1.00 | 0.07–0.29 |
+| *Mauritia flexuosa* | 0.95–1.00 | 0.65–0.89 |
+| *Oenocarpus bataua* | 0.82–1.00 | 0.48–0.63 |
+| *Euterpe precatoria* | 0.83–1.00 | 0.11–0.21 |
 
 Precision is the share of what the plugin marks as a species that really is that species. Recall is the share of that species the plugin finds.
 
