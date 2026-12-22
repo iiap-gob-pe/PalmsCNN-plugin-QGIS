@@ -2,7 +2,11 @@
 
 ## Validation
 
-Version 1.2.0 was validated with points on three orthomosaics, in Madre de Dios, Loreto and Ucayali, with about 1 900 points per site:
+The plugin was evaluated on three orthomosaics of about 1.8 ha, in Madre de Dios and Loreto (palm swamp) and Ucayali (*terra firme*), none of them used to train the models, against palm crowns delineated by hand. These are the results of the article (Tables 3 and 4).
+
+### Detection and species: cover layer, by points
+
+Points on each orthomosaic (975, 909 and 790), compared with the cover layer `detected_coverage.tif`:
 
 | Species | Precision | Recall |
 |---|---|---|
@@ -11,6 +15,20 @@ Version 1.2.0 was validated with points on three orthomosaics, in Madre de Dios,
 | *Euterpe precatoria* | 0.83–1.00 | 0.11–0.21 |
 
 Precision is the share of what the plugin marks as a species that really is that species. Recall is the share of that species the plugin finds.
+
+### Counting and crown outlines: crown layer, crown by crown
+
+Each predicted crown (`detected_individuals_polygons.shp`) was paired with at most one crown drawn by hand. A pair counts when the centroid of the prediction falls inside the reference crown and at least half of the prediction overlaps it.
+
+| Species | F1 | Recall |
+|---|---|---|
+| *Mauritia flexuosa* | 0.87–0.95 | 0.90–0.95 |
+| *Oenocarpus bataua* | 0.42–0.81 | 0.57–0.80 |
+| *Euterpe precatoria* | 0.30–0.67 | 0.17–0.50 |
+
+- **Crown outlines are deliberately small.** The mean IoU of matched crowns was 0.52–0.60. A predicted crown lies 93–97 % inside its reference crown but covers only 53–64 % of it. Before touching crowns are cut apart, the post-processing thins them so that neighbours separate and are counted, and they are not grown back afterwards.
+- **Crown area is therefore underestimated.** The `ÁREA(m2)` of a crown was 6.6–9.1 m² smaller than the reference crown on average (29–39 %), with an RMSE of 8.2–10.5 m².
+- **Total cover is read from the cover layer.** Over the whole of each orthomosaic, the cover layer was within −20 % to +5 % of the total area of the reference crowns (−6 % to +9 % for *M. flexuosa*). The sum of the crown polygons fell 22–46 % short. Use the hectares of the report, which come from the cover layer, for the area a species covers, and read individual crown areas as underestimates, or correct them with field data.
 
 ## What this means for your results
 
