@@ -2314,7 +2314,7 @@ DeteccionDePalmerasAlgorithm.processAlgorithm()
 <ul>
 <li><strong>GPU support</strong> — ONNX Runtime is configured with <code>CPUExecutionProvider</code> only. GPU acceleration would <strong>require installing</strong> <code>onnxruntime-gpu</code> and CUDA.</li>
 <li><strong>Memory usage</strong> — By default the semantic segmentation holds the normalised raster in memory (about 1.3 GB for 6500 x 6500 px). "Optimise memory use" processes it in strips instead.</li>
-<li><strong>Resolution</strong> — Supported input resolution is 1-5 cm/pixel; the models were trained at using mosaics within that range. Outside that range the run warns.</li>
+<li><strong>Resolution</strong> — Supported input resolution is 1-5 cm/pixel; the models were trained on mosaics flown at 60-150 m, about 1 to 5 cm/pixel. Outside that range the run warns.</li>
 <li><strong>CRS</strong> — Areas and centroid coordinates are computed in the units of the raster CRS, without reprojection. The algorithm rejects rasters with no CRS, a geographic CRS or a CRS not in metres.</li>
 <li><strong>Pixel-based post-processing</strong> — Minimum crown size and crown spacing are defined in meters and converted with the pixel size. The species erosion kernels (<code>EROSION</code>) and <code>CORE_EROSION_PX</code> are still in pixels and were tuned at about 4.5 cm/pixel.</li>
 <li><strong>Species</strong> — Point-based validation reflects a conservative, high-precision trade-off across species (recall is 0.65–0.89 for Mauritia flexuosa, 0.48–0.63 for Oenocarpus bataua, and 0.11–0.21 for Euterpe precatoria; counts for the latter two are minimum values). See <a href="../limitations/">Accuracy and limitations</a></li>

@@ -1000,7 +1000,7 @@
 <p>Treat the counts of <em>O. bataua</em> and <em>E. precatoria</em> as <strong>minimum values</strong>, and calibrate them with field data before using them in an inventory.</p>
 <h2 id="other-limits">Other limits<a class="headerlink" href="#other-limits" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Resolution.</strong> The models were trained at about 4 cm/pixel and the post-processing was tuned at about 4.5 cm. Results at other resolutions within the supported 1 to 5 cm are less tested. Outside that range the run warns: expect missed or merged crowns, and resample the orthomosaic to about 4 cm.</li>
+<li><strong>Resolution.</strong> The models were trained on mosaics flown at 60 to 150 m, about 1 to 5 cm/pixel, with zoom augmentation (0.8 to 1.2) to simulate other flying heights (Tagle Casapia et al., 2025), and the post-processing was tuned at about 4.5 cm. Results at other resolutions within the supported 1 to 5 cm are less tested. Outside that range the run warns: expect missed or merged crowns, and resample the orthomosaic to about 4 cm.</li>
 <li><strong>Crown area.</strong> A crown is written at the size the model gives it, which is smaller than its full canopy footprint. For cover, use the hectares of the report, which come from the cover layer. See <a href="../usage/#reading-the-areas">Reading the areas</a>.</li>
 <li><strong>Edges.</strong> The outer 64 px of the raster stay empty, and a crown cut by the edge is kept with its visible part only. Leave a margin around the area you need.</li>
 <li><strong>Imagery.</strong> The plugin was validated on orthomosaics of the Peruvian Amazon. Other regions, and palm species other than these three, are untested.</li>
