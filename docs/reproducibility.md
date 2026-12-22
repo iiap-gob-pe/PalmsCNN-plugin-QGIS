@@ -74,6 +74,39 @@ set PALMS_ENV_DIR=<installed_plugin_dir>\trained_models
 
 Tests whose requirements are missing are skipped, not failed. More detail is in [Developers](developers.md#tests).
 
+## Benchmark { #benchmark }
+
+Run time and peak memory of v1.2.0, measured with `scripts/benchmark.py` on 21 December 2026.
+
+| | |
+|---|---|
+| Machine | Laptop, Intel Core i9-13980HX (24 cores, 32 threads), 16 GB RAM |
+| Software | Windows 11 (build 26300), QGIS 3.44.5, plugin v1.2.0, default parameters |
+| Processor used | CPU only: inference runs on ONNX Runtime's `CPUExecutionProvider`, so the GPU of the machine was not used |
+| Input | 27 crops of one orthomosaic at 4.47 cm/pixel, 3 bands, 8 bits: nine sizes, three different crops of each size |
+| Repetitions | One run per crop. The variability reported is between the three crops of each size |
+
+| Megapixels | File (GB) | Completed | Time, mean ± SD (min) | Peak RAM (GB) |
+|---|---|---|---|---|
+| 6–10 | 0.02–0.03 | 3/3 | 1.1 ± 0.2 | 1.8–1.9 |
+| 17–22 | 0.05–0.06 | 3/3 | 2.6 ± 0.3 | 2.1–2.2 |
+| 27–48 | 0.08–0.14 | 3/3 | 4.9 ± 1.3 | 2.6–3.5 |
+| 58–109 | 0.17–0.31 | 3/3 | 10.8 ± 3.0 | 3.7–4.2 |
+| 184–237 | 0.53–0.68 | 3/3 | 26.7 ± 4.1 | 3.5–3.8 |
+| 271–434 | 0.77–1.24 | 3/3 | 47.6 ± 11.4 | 3.9 |
+| 519–683 | 1.48–1.95 | 3/3 | 83.4 ± 17.6 | 3.6–3.8 |
+| 908–1852 | 2.60–5.30 | 0/6 | — | — |
+
+- **Time** is proportional to the size of the raster, NoData margins included: 0.135 min per megapixel (R² = 0.994, 21 runs).
+- **Memory** stays below 4.2 GB whatever the size, because the plugin checks the memory before the run and processes the raster in parts when the whole of it does not fit.
+- **Largest raster** processed with 16 GB of RAM: 683 megapixels (a 1.95 GB file). The six larger rasters were stopped by the memory check within a minute, with a message, before any processing.
+
+Every run, with its dimensions, time, peak memory and crown counts, is in [`runs_v1.2.0_windows.csv`](benchmark/runs_v1.2.0_windows.csv), and the machine in [`machine_v1.2.0_windows.json`](benchmark/machine_v1.2.0_windows.json). To measure on another machine:
+
+```bat
+"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat" scripts\benchmark.py --output runs.csv DATA\*.tif
+```
+
 ## Running without the QGIS window
 
 `scripts/run_headless.py` runs the same Processing algorithm from the command line. It uses the QGIS libraries but opens no window, so it can be used for batch work, on a server or inside a container:

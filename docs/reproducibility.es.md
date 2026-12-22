@@ -74,6 +74,39 @@ set PALMS_ENV_DIR=<installed_plugin_dir>\trained_models
 
 Las pruebas cuyos requisitos faltan se omiten, no fallan. Hay más detalle en [Desarrolladores](developers.md#tests).
 
+## Rendimiento { #benchmark }
+
+Tiempo de ejecución y memoria máxima de la v1.2.0, medidos con `scripts/benchmark.py` el 21 de diciembre de 2026.
+
+| | |
+|---|---|
+| Equipo | Portátil, Intel Core i9-13980HX (24 núcleos, 32 hilos), 16 GB de RAM |
+| Software | Windows 11 (build 26300), QGIS 3.44.5, complemento v1.2.0, parámetros predeterminados |
+| Procesador usado | Solo CPU: la inferencia se ejecuta con `CPUExecutionProvider` de ONNX Runtime, por lo que la GPU del equipo no se usó |
+| Entrada | 27 recortes de un ortomosaico a 4,47 cm/píxel, 3 bandas, 8 bits: nueve tamaños, tres recortes distintos de cada tamaño |
+| Repeticiones | Una ejecución por recorte. La variabilidad informada es entre los tres recortes de cada tamaño |
+
+| Megapíxeles | Archivo (GB) | Completados | Tiempo, media ± DE (min) | RAM máxima (GB) |
+|---|---|---|---|---|
+| 6–10 | 0,02–0,03 | 3/3 | 1,1 ± 0,2 | 1,8–1,9 |
+| 17–22 | 0,05–0,06 | 3/3 | 2,6 ± 0,3 | 2,1–2,2 |
+| 27–48 | 0,08–0,14 | 3/3 | 4,9 ± 1,3 | 2,6–3,5 |
+| 58–109 | 0,17–0,31 | 3/3 | 10,8 ± 3,0 | 3,7–4,2 |
+| 184–237 | 0,53–0,68 | 3/3 | 26,7 ± 4,1 | 3,5–3,8 |
+| 271–434 | 0,77–1,24 | 3/3 | 47,6 ± 11,4 | 3,9 |
+| 519–683 | 1,48–1,95 | 3/3 | 83,4 ± 17,6 | 3,6–3,8 |
+| 908–1852 | 2,60–5,30 | 0/6 | — | — |
+
+- **El tiempo** es proporcional al tamaño del ráster, incluidos los márgenes sin datos: 0,135 min por megapíxel (R² = 0,994, 21 ejecuciones).
+- **La memoria** se mantiene por debajo de 4,2 GB sea cual sea el tamaño, porque el complemento comprueba la memoria antes de ejecutar y procesa el ráster por partes cuando no cabe entero.
+- **El ráster más grande** procesado con 16 GB de RAM tiene 683 megapíxeles (un archivo de 1,95 GB). Los seis rásteres mayores fueron detenidos por la comprobación de memoria en menos de un minuto, con un mensaje, antes de procesar nada.
+
+Cada ejecución, con sus dimensiones, tiempo, memoria máxima y conteo de copas, está en [`runs_v1.2.0_windows.csv`](benchmark/runs_v1.2.0_windows.csv), y el equipo en [`machine_v1.2.0_windows.json`](benchmark/machine_v1.2.0_windows.json). Para medir en otro equipo:
+
+```bat
+"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat" scripts\benchmark.py --output runs.csv DATA\*.tif
+```
+
 ## Ejecución sin la ventana de QGIS { #running-without-the-qgis-window }
 
 `scripts/run_headless.py` ejecuta el mismo algoritmo de Processing desde la línea de comandos. Usa las bibliotecas de QGIS, pero no abre ninguna ventana, por lo que puede emplearse para trabajo por lotes, en un servidor o dentro de un contenedor:
