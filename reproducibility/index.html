@@ -731,6 +731,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#benchmark" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Benchmark
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#running-without-the-qgis-window" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -906,6 +917,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#benchmark" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Benchmark
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#running-without-the-qgis-window" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1074,6 +1096,115 @@ REPRODUCED
 <div class="highlight"><pre><span></span><code><span class="k">set</span> <span class="nv">PALMS_ENV_DIR</span><span class="p">=&lt;</span>installed_plugin_dir<span class="p">&gt;</span>\trained_models
 </code></pre></div>
 <p>Tests whose requirements are missing are skipped, not failed. More detail is in <a href="../developers/#tests">Developers</a>.</p>
+<h2 id="benchmark">Benchmark<a class="headerlink" href="#benchmark" title="Permanent link">&para;</a></h2>
+<p>Run time and peak memory of v1.2.0, measured with <code>scripts/benchmark.py</code> on 21 December 2026.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Machine</td>
+<td>Laptop, Intel Core i9-13980HX (24 cores, 32 threads), 16 GB RAM</td>
+</tr>
+<tr>
+<td>Software</td>
+<td>Windows 11 (build 26300), QGIS 3.44.5, plugin v1.2.0, default parameters</td>
+</tr>
+<tr>
+<td>Processor used</td>
+<td>CPU only: inference runs on ONNX Runtime's <code>CPUExecutionProvider</code>, so the GPU of the machine was not used</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>27 crops of one orthomosaic at 4.47 cm/pixel, 3 bands, 8 bits: nine sizes, three different crops of each size</td>
+</tr>
+<tr>
+<td>Repetitions</td>
+<td>One run per crop. The variability reported is between the three crops of each size</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Megapixels</th>
+<th>File (GB)</th>
+<th>Completed</th>
+<th>Time, mean ± SD (min)</th>
+<th>Peak RAM (GB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6–10</td>
+<td>0.02–0.03</td>
+<td>3/3</td>
+<td>1.1 ± 0.2</td>
+<td>1.8–1.9</td>
+</tr>
+<tr>
+<td>17–22</td>
+<td>0.05–0.06</td>
+<td>3/3</td>
+<td>2.6 ± 0.3</td>
+<td>2.1–2.2</td>
+</tr>
+<tr>
+<td>27–48</td>
+<td>0.08–0.14</td>
+<td>3/3</td>
+<td>4.9 ± 1.3</td>
+<td>2.6–3.5</td>
+</tr>
+<tr>
+<td>58–109</td>
+<td>0.17–0.31</td>
+<td>3/3</td>
+<td>10.8 ± 3.0</td>
+<td>3.7–4.2</td>
+</tr>
+<tr>
+<td>184–237</td>
+<td>0.53–0.68</td>
+<td>3/3</td>
+<td>26.7 ± 4.1</td>
+<td>3.5–3.8</td>
+</tr>
+<tr>
+<td>271–434</td>
+<td>0.77–1.24</td>
+<td>3/3</td>
+<td>47.6 ± 11.4</td>
+<td>3.9</td>
+</tr>
+<tr>
+<td>519–683</td>
+<td>1.48–1.95</td>
+<td>3/3</td>
+<td>83.4 ± 17.6</td>
+<td>3.6–3.8</td>
+</tr>
+<tr>
+<td>908–1852</td>
+<td>2.60–5.30</td>
+<td>0/6</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Time</strong> is proportional to the size of the raster, NoData margins included: 0.135 min per megapixel (R² = 0.994, 21 runs).</li>
+<li><strong>Memory</strong> stays below 4.2 GB whatever the size, because the plugin checks the memory before the run and processes the raster in parts when the whole of it does not fit.</li>
+<li><strong>Largest raster</strong> processed with 16 GB of RAM: 683 megapixels (a 1.95 GB file). The six larger rasters were stopped by the memory check within a minute, with a message, before any processing.</li>
+</ul>
+<p>Every run, with its dimensions, time, peak memory and crown counts, is in <a href="../benchmark/runs_v1.2.0_windows.csv"><code>runs_v1.2.0_windows.csv</code></a>, and the machine in <a href="../benchmark/machine_v1.2.0_windows.json"><code>machine_v1.2.0_windows.json</code></a>. To measure on another machine:</p>
+<div class="highlight"><pre><span></span><code><span class="s2">"C:\Program Files\QGIS 3.44.14\bin\python-qgis-ltr.bat"</span> scripts\benchmark.py --output runs.csv DATA\*.tif
+</code></pre></div>
 <h2 id="running-without-the-qgis-window">Running without the QGIS window<a class="headerlink" href="#running-without-the-qgis-window" title="Permanent link">&para;</a></h2>
 <p><code>scripts/run_headless.py</code> runs the same Processing algorithm from the command line. It uses the QGIS libraries but opens no window, so it can be used for batch work, on a server or inside a container:</p>
 <div class="highlight"><pre><span></span><code><span class="k">set</span> <span class="nv">PALMS_ENV_DIR</span><span class="p">=&lt;</span>installed_plugin_dir<span class="p">&gt;</span>\trained_models

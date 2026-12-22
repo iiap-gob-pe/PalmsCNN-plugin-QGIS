@@ -1,0 +1,8 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "13th Gen Intel(R) Core(TM) i9-13980HX",
+  "cpu_logical": 32,
+  "ram_gb": 15.6,
+  "python": "3.12.12",
+  "qgis": "3.44.5-Solothurn"
+}

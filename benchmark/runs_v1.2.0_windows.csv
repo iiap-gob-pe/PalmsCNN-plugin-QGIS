@@ -1,0 +1,28 @@
+file,width_px,height_px,megapixels,pixel_cm,file_mb,mode,time_s,peak_ram_gb,n_mauritia,n_euterpe,n_oenocarpus,status
+recorte_1p00ha_rep3_clip.tif,2466,2466,6.1,4.47,17.4,normal,54.8,1.8,83,1,0,ok
+recorte_1p00ha_rep2_clip.tif,3051,3051,9.3,4.47,26.7,normal,73.0,1.88,66,2,0,ok
+recorte_1p00ha_rep1_clip.tif,3153,3154,9.9,4.47,28.5,normal,75.0,1.82,64,0,0,ok
+recorte_2p22ha_rep1_clip.tif,4086,4087,16.7,4.47,47.8,normal,135.0,2.08,222,12,1,ok
+recorte_2p22ha_rep3_clip.tif,4632,4632,21.5,4.47,61.4,normal,168.6,2.25,265,14,3,ok
+recorte_2p22ha_rep2_clip.tif,4693,4694,22.0,4.47,63.1,normal,162.4,2.2,159,3,0,ok
+recorte_4p91ha_rep1_clip.tif,5181,5181,26.8,4.47,76.8,normal,202.0,2.63,271,8,1,ok
+recorte_4p91ha_rep3_clip.tif,6489,6489,42.1,4.47,120.5,normal,334.0,3.35,361,18,0,ok
+recorte_4p91ha_rep2_clip.tif,6891,6892,47.5,4.47,135.9,normal,342.2,3.55,467,23,0,ok
+recorte_10p89ha_rep3_clip.tif,7599,7600,57.8,4.47,165.3,normal,443.7,4.2,815,18,2,ok
+recorte_10p89ha_rep2_clip.tif,10093,10093,101.9,4.47,291.5,normal,732.6,3.67,943,29,1,ok
+recorte_10p89ha_rep1_clip.tif,10429,10430,108.8,4.47,311.3,normal,770.4,3.98,825,27,1,ok
+recorte_24p13ha_rep1_clip.tif,13546,13546,183.5,4.47,525.1,normal,1319.4,3.52,2040,75,5,ok
+recorte_24p13ha_rep2_clip.tif,15392,15392,236.9,4.47,677.9,normal,1704.9,3.78,1719,47,2,ok
+recorte_24p13ha_rep3_clip.tif,15405,15405,237.3,4.47,679.0,normal,1781.2,3.78,2191,97,5,ok
+recorte_53p48ha_rep2_clip.tif,16453,16452,270.7,4.47,774.5,normal,2064.4,3.86,4050,108,11,ok
+recorte_53p48ha_rep1_clip.tif,20383,20383,415.5,4.47,1188.8,normal,3230.2,3.94,4472,234,20,ok
+recorte_53p48ha_rep3_clip.tif,20822,20822,433.6,4.47,1240.5,normal,3276.5,3.91,4239,176,9,ok
+rect_150p0ha_rep3_clip.tif,23980,21628,518.6,4.47,1484.0,normal,3787.7,3.63,3253,94,13,ok
+rect_150p0ha_rep2_clip.tif,32159,20133,647.5,4.47,1852.5,normal,5420.9,3.82,6840,253,24,ok
+recorte_118p53ha_rep3_clip.tif,26133,26133,682.9,4.47,1954.1,normal,5805.6,3.79,8348,282,76,ok
+rect_300p0ha_rep1_clip.tif,31749,28599,908.0,4.47,2598.0,normal,21.2,1.47,,,,out of memory
+rect_300p0ha_rep3_clip.tif,29723,33136,984.9,4.47,2818.1,normal,22.2,1.44,,,,out of memory
+recorte_118p53ha_rep1_clip.tif,32476,32477,1054.7,4.47,3017.8,normal,25.2,1.54,,,,out of memory
+recorte_118p53ha_rep2_clip.tif,34365,34364,1180.9,4.47,3378.9,normal,33.3,1.58,,,,out of memory
+rect_150p0ha_rep1_clip.tif,43158,36978,1595.9,4.47,4566.3,normal,42.3,1.51,,,,out of memory
+rect_300p0ha_rep2_clip.tif,43968,42118,1851.8,4.47,5298.7,normal,47.4,1.46,,,,out of memory
