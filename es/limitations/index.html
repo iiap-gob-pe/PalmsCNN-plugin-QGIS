@@ -580,6 +580,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Validación">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#detection-and-species-cover-layer-by-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detección y especie: capa de cobertura, por puntos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#counting-and-crown-outlines-crown-layer-crown-by-crown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conteo y contorno de copas: capa de copas, copa por copa
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -826,6 +854,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Validación">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#detection-and-species-cover-layer-by-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detección y especie: capa de cobertura, por puntos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#counting-and-crown-outlines-crown-layer-crown-by-crown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conteo y contorno de copas: capa de copas, copa por copa
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -872,7 +928,9 @@
 
 <h1 id="accuracy-and-limitations">Exactitud y limitaciones<a class="headerlink" href="#accuracy-and-limitations" title="Permanent link">&para;</a></h1>
 <h2 id="validation">Validación<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
-<p>La versión 1.2.0 se validó con puntos sobre tres ortomosaicos, en Madre de Dios, Loreto y Ucayali, con unos 1 900 puntos por sitio:</p>
+<p>El complemento se evaluó en tres ortomosaicos de unas 1,8 ha, en Madre de Dios y Loreto (aguajal) y Ucayali (tierra firme), ninguno usado para entrenar los modelos, frente a copas de palmeras delineadas a mano. Estos son los resultados del artículo (Tablas 3 y 4).</p>
+<h3 id="detection-and-species-cover-layer-by-points">Detección y especie: capa de cobertura, por puntos<a class="headerlink" href="#detection-and-species-cover-layer-by-points" title="Permanent link">&para;</a></h3>
+<p>Puntos sobre cada ortomosaico (975, 909 y 790), comparados con la capa de cobertura <code>detected_coverage.tif</code>:</p>
 <table>
 <thead>
 <tr>
@@ -900,6 +958,39 @@
 </tbody>
 </table>
 <p>La precisión es la proporción de lo que el complemento marca como una especie que realmente corresponde a esa especie. La exhaustividad (recall) es la proporción de esa especie que el complemento encuentra.</p>
+<h3 id="counting-and-crown-outlines-crown-layer-crown-by-crown">Conteo y contorno de copas: capa de copas, copa por copa<a class="headerlink" href="#counting-and-crown-outlines-crown-layer-crown-by-crown" title="Permanent link">&para;</a></h3>
+<p>Cada copa predicha (<code>detected_individuals_polygons.shp</code>) se emparejó con a lo sumo una copa dibujada a mano. Una pareja cuenta cuando el centroide de la predicción cae dentro de la copa de referencia y al menos la mitad de la predicción se superpone con ella.</p>
+<table>
+<thead>
+<tr>
+<th>Especie</th>
+<th>F1</th>
+<th>Exhaustividad (recall)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Mauritia flexuosa</em></td>
+<td>0.87–0.95</td>
+<td>0.90–0.95</td>
+</tr>
+<tr>
+<td><em>Oenocarpus bataua</em></td>
+<td>0.42–0.81</td>
+<td>0.57–0.80</td>
+</tr>
+<tr>
+<td><em>Euterpe precatoria</em></td>
+<td>0.30–0.67</td>
+<td>0.17–0.50</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Los contornos de copa son pequeños a propósito.</strong> El IoU medio de las copas emparejadas fue de 0.52–0.60. Una copa predicha queda en un 93–97 % dentro de su copa de referencia, pero solo cubre el 53–64 % de ella. Antes de separar las copas que se tocan, el posprocesamiento las adelgaza para que las vecinas se separen y se cuenten, y después no las vuelve a hacer crecer.</li>
+<li><strong>Por eso el área de copa se subestima.</strong> El <code>ÁREA(m2)</code> de una copa fue en promedio de 6.6 a 9.1 m² menor que la copa de referencia (29–39 %), con un RMSE de 8.2–10.5 m².</li>
+<li><strong>La cobertura total se lee de la capa de cobertura.</strong> Sobre todo el ortomosaico, la capa de cobertura quedó entre −20 % y +5 % del área total de las copas de referencia (−6 % a +9 % para <em>M. flexuosa</em>). La suma de los polígonos de copa quedó un 22–46 % por debajo. Para el área que cubre una especie, use las hectáreas del reporte, que provienen de la capa de cobertura, y lea el área de cada copa como una subestimación, o corríjala con datos de campo.</li>
+</ul>
 <h2 id="what-this-means-for-your-results">Qué significa esto para sus resultados<a class="headerlink" href="#what-this-means-for-your-results" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><em>Mauritia flexuosa</em>:</strong> apta para conteos operativos.</li>

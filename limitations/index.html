@@ -580,6 +580,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Validation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#detection-and-species-cover-layer-by-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detection and species: cover layer, by points
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#counting-and-crown-outlines-crown-layer-crown-by-crown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Counting and crown outlines: crown layer, crown by crown
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -826,6 +854,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Validation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#detection-and-species-cover-layer-by-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detection and species: cover layer, by points
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#counting-and-crown-outlines-crown-layer-crown-by-crown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Counting and crown outlines: crown layer, crown by crown
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -872,7 +928,9 @@
 
 <h1 id="accuracy-and-limitations">Accuracy and limitations<a class="headerlink" href="#accuracy-and-limitations" title="Permanent link">&para;</a></h1>
 <h2 id="validation">Validation<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
-<p>Version 1.2.0 was validated with points on three orthomosaics, in Madre de Dios, Loreto and Ucayali, with about 1 900 points per site:</p>
+<p>The plugin was evaluated on three orthomosaics of about 1.8 ha, in Madre de Dios and Loreto (palm swamp) and Ucayali (<em>terra firme</em>), none of them used to train the models, against palm crowns delineated by hand. These are the results of the article (Tables 3 and 4).</p>
+<h3 id="detection-and-species-cover-layer-by-points">Detection and species: cover layer, by points<a class="headerlink" href="#detection-and-species-cover-layer-by-points" title="Permanent link">&para;</a></h3>
+<p>Points on each orthomosaic (975, 909 and 790), compared with the cover layer <code>detected_coverage.tif</code>:</p>
 <table>
 <thead>
 <tr>
@@ -900,6 +958,39 @@
 </tbody>
 </table>
 <p>Precision is the share of what the plugin marks as a species that really is that species. Recall is the share of that species the plugin finds.</p>
+<h3 id="counting-and-crown-outlines-crown-layer-crown-by-crown">Counting and crown outlines: crown layer, crown by crown<a class="headerlink" href="#counting-and-crown-outlines-crown-layer-crown-by-crown" title="Permanent link">&para;</a></h3>
+<p>Each predicted crown (<code>detected_individuals_polygons.shp</code>) was paired with at most one crown drawn by hand. A pair counts when the centroid of the prediction falls inside the reference crown and at least half of the prediction overlaps it.</p>
+<table>
+<thead>
+<tr>
+<th>Species</th>
+<th>F1</th>
+<th>Recall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Mauritia flexuosa</em></td>
+<td>0.87–0.95</td>
+<td>0.90–0.95</td>
+</tr>
+<tr>
+<td><em>Oenocarpus bataua</em></td>
+<td>0.42–0.81</td>
+<td>0.57–0.80</td>
+</tr>
+<tr>
+<td><em>Euterpe precatoria</em></td>
+<td>0.30–0.67</td>
+<td>0.17–0.50</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Crown outlines are deliberately small.</strong> The mean IoU of matched crowns was 0.52–0.60. A predicted crown lies 93–97 % inside its reference crown but covers only 53–64 % of it. Before touching crowns are cut apart, the post-processing thins them so that neighbours separate and are counted, and they are not grown back afterwards.</li>
+<li><strong>Crown area is therefore underestimated.</strong> The <code>ÁREA(m2)</code> of a crown was 6.6–9.1 m² smaller than the reference crown on average (29–39 %), with an RMSE of 8.2–10.5 m².</li>
+<li><strong>Total cover is read from the cover layer.</strong> Over the whole of each orthomosaic, the cover layer was within −20 % to +5 % of the total area of the reference crowns (−6 % to +9 % for <em>M. flexuosa</em>). The sum of the crown polygons fell 22–46 % short. Use the hectares of the report, which come from the cover layer, for the area a species covers, and read individual crown areas as underestimates, or correct them with field data.</li>
+</ul>
 <h2 id="what-this-means-for-your-results">What this means for your results<a class="headerlink" href="#what-this-means-for-your-results" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><em>Mauritia flexuosa</em>:</strong> suitable for operational counts.</li>
