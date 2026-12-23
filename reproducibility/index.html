@@ -1092,7 +1092,7 @@ REPRODUCED
 </code></pre></div>
 <p>The new outputs stay in a folder the script names (or in the folder given as argument), to open them in QGIS beside the stored ones. The comparison allows one crown per species, 2 % of the cover and 0.2 % of the pixels, because the crops are JPEG-compressed and another GDAL build can decode them with small differences.</p>
 <h3 id="results-on-each-platform">Results on each platform<a class="headerlink" href="#results-on-each-platform" title="Permanent link">&para;</a></h3>
-<p>Version 1.2.0 reproduces the stored outputs of the three examples on the three systems, with the same counts, the same areas and no pixel of difference in either raster:</p>
+<p>Version 1.2.0 reproduces the stored outputs of the three examples on the three systems, with the same counts, the same areas and no pixel of difference in either raster. These results also hold for version 1.2.1, which changes only the texts of the help and the documentation and has the same detection code:</p>
 <table>
 <thead>
 <tr>
@@ -1172,7 +1172,7 @@ REPRODUCED
 </code></pre></div>
 <p>Tests whose requirements are missing are skipped, not failed. More detail is in <a href="../developers/#tests">Developers</a>.</p>
 <h2 id="benchmark">Benchmark<a class="headerlink" href="#benchmark" title="Permanent link">&para;</a></h2>
-<p>Run time and peak memory of v1.2.0, measured with <code>scripts/benchmark.py</code> on 21 December 2026.</p>
+<p>Run time and peak memory of v1.2.0, measured with <a href="https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/blob/main/scripts/benchmark.py"><code>scripts/benchmark.py</code></a> on 21 December 2026. They also hold for v1.2.1, which changes only texts and has the same detection code.</p>
 <table>
 <thead>
 <tr>
