@@ -378,7 +378,10 @@ Two ONNX models are downloaded on first run from GitHub Releases:
 
 **Integrity verification:** Each model is verified with SHA-256 checksums defined in `_env_core.py`. If verification fails, the model is re-downloaded.
 
-**Download source:** `https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/releases/download/v1.0/`
+**Download source:** the assets of [release v1.0](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/releases/tag/v1.0) of the repository. Each model can also be downloaded directly:
+
+- [`model_deeplabv3_segmentation_v1.onnx`](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/releases/download/v1.0/model_deeplabv3_segmentation_v1.onnx) (8.4 MB), SHA-256 `3d384dad78b36adeb4b4b5b4b191e7c2bda5d91c9153948780c7fa0ce31ec9bd`
+- [`model_dwt_instance_segmenetation_v1.onnx`](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/releases/download/v1.0/model_dwt_instance_segmenetation_v1.onnx) (152.7 MB), SHA-256 `e184b3ca942c2a0cc6117b8586342b715d161cf0beaac030122b5c5e6a676fe8`
 
 ---
 
