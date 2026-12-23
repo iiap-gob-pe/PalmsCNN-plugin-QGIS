@@ -94,7 +94,7 @@ Iquitos, Peru
 
 If you use the QGIS plugin **PalmsCNN - Palm Tree Detection RPAs**, please cite the software release (see [`CITATION.cff`](CITATION.cff)) and:
 
-> Palacios, S., Tagle, X, Falen, L., Di Liberto, S., Minhuey. A., Torres, S., Baker, T., Fernandez, E., Allcahuaman, E., Campos, L., Adami, N., Signoroni, A. Cárdenas, R. (in review). *Detección de Palmeras RPAs: Stakeholder-driven development of a Deep Learning-based QGIS plugin for identifying key palm trees in tropical forests*. SoftwareX.
+> Palacios, S., Tagle Casapia, X., Minhuey, A., Falen, L., Di Liberto, S., Torres, S., Fernandez, E., Allcahuaman, E., Salazar, J., Campos, L., Adami, N., Signoroni, A., Baker, T., Cardenas-Vigo, R. (in review). *PalmsCNN - Palm Tree Detection RPAs: Stakeholder-driven development of a Deep Learning-based QGIS plugin for identifying key palm trees in tropical forests*. SoftwareX.
 > Available at: [https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS)
 > Contact: [rcardenasv@iiap.gob.pe](mailto:rcardenasv@iiap.gob.pe)
 

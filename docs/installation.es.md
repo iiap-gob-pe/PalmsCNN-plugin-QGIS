@@ -6,9 +6,9 @@ La instalación tiene dos pasos: el complemento en sí y luego, una sola vez, la
 
 | | Mínimo compatible | Probado |
 |---|---|---|
-| QGIS | 3.40 | 3.40.0, 3.40.11 LTR, 3.44.14 LTR, 3.44.16 (macOS) |
-| Python | 3.12 (viene con QGIS) | 3.12.11, 3.12.14 |
-| Sistema operativo | Windows de 64 bits, Linux x86-64 o macOS en Apple Silicon | Windows 11 Home (build 26200), Windows 10 Pro (build 19045), Ubuntu 24.04 LTS, macOS 26.6 |
+| QGIS | 3.40 | 3.40.0, 3.40.11 LTR, 3.44.5 (Windows 11, [benchmark](reproducibility.md#benchmark)), 3.44.14 LTR, 3.44.16 (macOS) |
+| Python | 3.12 (viene con QGIS) | 3.12.11, 3.12.12, 3.12.14 |
+| Sistema operativo | Windows de 64 bits, Linux x86-64 o macOS en Apple Silicon | Windows 11 Home (builds 26200 y 26300), Windows 10 Pro (build 19045), Ubuntu 24.04 LTS, macOS 26.6 |
 | Hardware | Cualquier CPU x86-64 o Apple Silicon; no se necesita GPU | Intel Core i9-13980HX con 16 GB de RAM; Intel Xeon E5-1620 v4 con 128 GB de RAM |
 | Internet | Una sola vez, para instalar las bibliotecas y descargar los modelos | |
 

@@ -61,7 +61,7 @@ The new outputs stay in a folder the script names (or in the folder given as arg
 
 ### Results on each platform { #results-on-each-platform }
 
-Version 1.2.0 reproduces the stored outputs of the three examples on the three systems, with the same counts, the same areas and no pixel of difference in either raster:
+Version 1.2.0 reproduces the stored outputs of the three examples on the three systems, with the same counts, the same areas and no pixel of difference in either raster. These results also hold for version 1.2.1, which changes only the texts of the help and the documentation and has the same detection code:
 
 | System | QGIS | Result | Output |
 |---|---|---|---|
@@ -102,7 +102,7 @@ Tests whose requirements are missing are skipped, not failed. More detail is in 
 
 ## Benchmark { #benchmark }
 
-Run time and peak memory of v1.2.0, measured with `scripts/benchmark.py` on 21 December 2026.
+Run time and peak memory of v1.2.0, measured with [`scripts/benchmark.py`](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/blob/main/scripts/benchmark.py) on 21 December 2026. They also hold for v1.2.1, which changes only texts and has the same detection code.
 
 | | |
 |---|---|

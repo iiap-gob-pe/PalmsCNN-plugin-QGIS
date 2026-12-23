@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "PalmsCNN - Palm Tree Detection RPAs (Detección de Palmeras RPAs): QGIS plugin"
+title: "PalmsCNN - Palm Tree Detection RPAs: QGIS plugin"
 version: 1.2.1
 doi: 10.5281/zenodo.25456911
 date-released: 2026-12-22

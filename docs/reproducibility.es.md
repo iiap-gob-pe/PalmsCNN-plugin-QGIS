@@ -61,7 +61,7 @@ Las salidas nuevas quedan en una carpeta que el script indica (o en la carpeta q
 
 ### Resultados en cada plataforma { #results-on-each-platform }
 
-La versión 1.2.0 reproduce las salidas guardadas de los tres ejemplos en los tres sistemas, con los mismos conteos, las mismas áreas y ningún píxel de diferencia en ninguno de los dos ráster:
+La versión 1.2.0 reproduce las salidas guardadas de los tres ejemplos en los tres sistemas, con los mismos conteos, las mismas áreas y ningún píxel de diferencia en ninguno de los dos ráster. Estos resultados valen también para la versión 1.2.1, que solo cambia los textos de la ayuda y de la documentación y tiene el mismo código de detección:
 
 | Sistema | QGIS | Resultado | Salida |
 |---|---|---|---|
@@ -102,7 +102,7 @@ Las pruebas cuyos requisitos faltan se omiten, no fallan. Hay más detalle en [D
 
 ## Rendimiento { #benchmark }
 
-Tiempo de ejecución y memoria máxima de la v1.2.0, medidos con `scripts/benchmark.py` el 21 de diciembre de 2026.
+Tiempo de ejecución y memoria máxima de la v1.2.0, medidos con [`scripts/benchmark.py`](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/blob/main/scripts/benchmark.py) el 21 de diciembre de 2026. Valen también para la v1.2.1, que solo cambia textos y tiene el mismo código de detección.
 
 | | |
 |---|---|
