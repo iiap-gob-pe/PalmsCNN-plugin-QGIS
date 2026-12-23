@@ -6,13 +6,13 @@ The plugin was evaluated on three orthomosaics of about 1.8 ha, in Madre de Dios
 
 ### Detection and species: cover layer, by points
 
-Points of the validation grid on each orthomosaic (1,907, 1,961 and 1,872), with points moved by hand onto the crowns of the less common palms, compared with the cover layer `detected_coverage.tif`:
+Points of the enriched sample on each orthomosaic (975, 909 and 790), drawn by class from the 3 m validation grid after points were moved by hand onto the crowns of the less common palms, compared with the cover layer `detected_coverage.tif`:
 
 | Species | Precision | Recall |
 |---|---|---|
-| *Mauritia flexuosa* | 0.98–1.00 | 0.82–0.89 |
-| *Oenocarpus bataua* | 0.95–0.97 | 0.43–0.63 |
-| *Euterpe precatoria* | 0.75–1.00 | 0.07–0.29 |
+| *Mauritia flexuosa* | 0.98–1.00 | 0.78–0.89 |
+| *Oenocarpus bataua* | 0.91–0.96 | 0.42–0.61 |
+| *Euterpe precatoria* | 0.75–1.00 | 0.06–0.24 |
 
 Precision is the share of what the plugin marks as a species that really is that species. Recall is the share of that species the plugin finds.
 

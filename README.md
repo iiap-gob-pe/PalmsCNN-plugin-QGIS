@@ -62,7 +62,7 @@ To try it without your own imagery, use [`example/loreto/orthomosaic.tif`](examp
 
 ## ⚠️ Limitations
 
-Detection of *Mauritia flexuosa* is suitable for operational counts (segmentation: precision 0.98–1.00, recall 0.82–0.89; counting: crown-level F1 0.87–0.95, recall 0.90–0.95). *Oenocarpus bataua* (segmentation recall 0.43–0.63; crown F1 0.42–0.81) and especially *Euterpe precatoria* (segmentation recall 0.07–0.29; crown F1 0.30–0.67) are under-detected: treat their counts as **minimum values**. Crown outlines are deliberately small, so individual crown areas are underestimated; read total cover from `detected_coverage.tif`. Tested on Windows, on Linux (Ubuntu 24.04) and on macOS (26.6, Apple Silicon). Details in [Accuracy and limitations](docs/limitations.md).
+Detection of *Mauritia flexuosa* is suitable for operational counts (segmentation: precision 0.98–1.00, recall 0.78–0.89; counting: crown-level F1 0.87–0.95, recall 0.90–0.95). *Oenocarpus bataua* (segmentation recall 0.42–0.61; crown F1 0.42–0.81) and especially *Euterpe precatoria* (segmentation recall 0.06–0.24; crown F1 0.30–0.67) are under-detected: treat their counts as **minimum values**. Crown outlines are deliberately small, so individual crown areas are underestimated; read total cover from `detected_coverage.tif`. Tested on Windows, on Linux (Ubuntu 24.04) and on macOS (26.6, Apple Silicon). Details in [Accuracy and limitations](docs/limitations.md).
 
 ---
 

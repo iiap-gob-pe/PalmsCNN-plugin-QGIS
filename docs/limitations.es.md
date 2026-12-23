@@ -6,13 +6,13 @@ El complemento se evaluó en tres ortomosaicos de unas 1,8 ha, en Madre de Dios 
 
 ### Detección y especie: capa de cobertura, por puntos { #detection-and-species-cover-layer-by-points }
 
-Puntos de la malla de validación de cada ortomosaico (1907, 1961 y 1872), con puntos movidos a mano sobre las copas de las palmeras menos frecuentes, comparados con la capa de cobertura `detected_coverage.tif`:
+Puntos de la muestra enriquecida de cada ortomosaico (975, 909 y 790), sorteados por clase de la malla de validación de 3 m después de mover puntos a mano sobre las copas de las palmeras menos frecuentes, comparados con la capa de cobertura `detected_coverage.tif`:
 
 | Especie | Precisión | Exhaustividad (recall) |
 |---|---|---|
-| *Mauritia flexuosa* | 0.98–1.00 | 0.82–0.89 |
-| *Oenocarpus bataua* | 0.95–0.97 | 0.43–0.63 |
-| *Euterpe precatoria* | 0.75–1.00 | 0.07–0.29 |
+| *Mauritia flexuosa* | 0.98–1.00 | 0.78–0.89 |
+| *Oenocarpus bataua* | 0.91–0.96 | 0.42–0.61 |
+| *Euterpe precatoria* | 0.75–1.00 | 0.06–0.24 |
 
 La precisión es la proporción de lo que el complemento marca como una especie que realmente corresponde a esa especie. La exhaustividad (recall) es la proporción de esa especie que el complemento encuentra.
 
