@@ -1,6 +1,6 @@
 # PalmsCNN - Palm Tree Detection RPAs
 
-[![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/releases)
+[![Version 1.2.1](https://img.shields.io/badge/version-1.2.1-blue.svg)](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/releases)
 [![QGIS 3.40 or later](https://img.shields.io/badge/QGIS-3.40%2B-green.svg)](https://qgis.org)
 [![Licence: GPL v3 or later](https://img.shields.io/badge/license-GPL%20v3%2B-blue.svg)](https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS/blob/main/LICENSE)
 [![Download from the QGIS Plugin Repository](https://img.shields.io/badge/download-QGIS%20Plugin%20Repository-brightgreen.svg)](https://plugins.qgis.org/plugins/deteccion_de_palmeras/)

@@ -6,7 +6,7 @@
 name=PalmsCNN - Palm Tree Detection RPAs
 qgisMinimumVersion=3.40
 description=This plug-in automatically detects 3 palm species in RGB imagery acquired with RPAs: aguaje (Mauritia flexuosa), huasai (Euterpe precatoria) and ungurahui (Oenocarpus bataua). The orthomosaic must be in a projected CRS in metres (UTM) with a resolution of 1 to 5 cm/pixel; the models were trained on mosaics of about 1 to 5 cm/pixel. Runs on CPU.
-version=1.2.0
+version=1.2.1
 author=Susan Palacios, Rodolfo Cardenas, Stephano Torres, Ximena Tagle
 email=rcardenasv@iiap.gob.pe
 
@@ -20,7 +20,15 @@ repository=https://github.com/iiap-gob-pe/PalmsCNN-plugin-QGIS
 # Recommended items:
 
 hasProcessingProvider=yes
-changelog=1.2.0
+changelog=1.2.1
+  - Texts only; the detection code and the results are the same as in 1.2.0.
+  - The help states the resolution of the training mosaics correctly (flown at
+    60-150 m, about 1 to 5 cm/pixel) instead of "trained at about 4 cm".
+  - The help reports the validation of both outputs: the segmentation point by
+    point and the counting crown by crown, with precision, recall and F1 by species.
+  - The user manual reports the benchmark, the crown-level evaluation and the
+    verification of the examples on Windows, Ubuntu and macOS.
+  1.2.0
   - Crown separation in continuous stands: a crown larger than about 3.5 typical
     crowns of its species (100 m2 for Mauritia flexuosa) is now separated again in a
     second pass, on a copy at 4.5 cm when the pixel is finer than 4 cm, and each cut
