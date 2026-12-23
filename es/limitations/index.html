@@ -928,9 +928,9 @@
 
 <h1 id="accuracy-and-limitations">Exactitud y limitaciones<a class="headerlink" href="#accuracy-and-limitations" title="Permanent link">&para;</a></h1>
 <h2 id="validation">Validación<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
-<p>El complemento se evaluó en tres ortomosaicos de unas 1,8 ha, en Madre de Dios y Loreto (aguajal) y Ucayali (tierra firme), ninguno usado para entrenar los modelos, frente a copas de palmeras delineadas a mano. Estos son los resultados del artículo (Tablas 3 y 4).</p>
+<p>El complemento se evaluó en tres ortomosaicos de unas 1,8 ha, en Madre de Dios y Loreto (aguajal) y Ucayali (tierra firme), ninguno usado para entrenar los modelos, frente a copas de palmeras delineadas a mano. Estos son los resultados del artículo (Tablas 3 y 4), obtenidos con la versión 1.2.0. La versión 1.2.1 solo cambia textos y da las mismas salidas.</p>
 <h3 id="detection-and-species-cover-layer-by-points">Detección y especie: capa de cobertura, por puntos<a class="headerlink" href="#detection-and-species-cover-layer-by-points" title="Permanent link">&para;</a></h3>
-<p>Puntos sobre cada ortomosaico (975, 909 y 790), comparados con la capa de cobertura <code>detected_coverage.tif</code>:</p>
+<p>Puntos de la muestra enriquecida de cada ortomosaico (975, 909 y 790), sorteados por clase de la malla de validación de 3 m después de mover puntos a mano sobre las copas de las palmeras menos frecuentes, comparados con la capa de cobertura <code>detected_coverage.tif</code>:</p>
 <table>
 <thead>
 <tr>
@@ -942,18 +942,18 @@
 <tbody>
 <tr>
 <td><em>Mauritia flexuosa</em></td>
-<td>0.95–1.00</td>
-<td>0.65–0.89</td>
+<td>0.98–1.00</td>
+<td>0.78–0.89</td>
 </tr>
 <tr>
 <td><em>Oenocarpus bataua</em></td>
-<td>0.82–1.00</td>
-<td>0.48–0.63</td>
+<td>0.91–0.96</td>
+<td>0.42–0.61</td>
 </tr>
 <tr>
 <td><em>Euterpe precatoria</em></td>
-<td>0.83–1.00</td>
-<td>0.11–0.21</td>
+<td>0.75–1.00</td>
+<td>0.06–0.24</td>
 </tr>
 </tbody>
 </table>
@@ -964,25 +964,29 @@
 <thead>
 <tr>
 <th>Especie</th>
-<th>F1</th>
+<th>Precisión</th>
 <th>Exhaustividad (recall)</th>
+<th>F1</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><em>Mauritia flexuosa</em></td>
-<td>0.87–0.95</td>
+<td>0.80–0.95</td>
 <td>0.90–0.95</td>
+<td>0.87–0.95</td>
 </tr>
 <tr>
 <td><em>Oenocarpus bataua</em></td>
-<td>0.42–0.81</td>
+<td>0.29–0.92</td>
 <td>0.57–0.80</td>
+<td>0.42–0.81</td>
 </tr>
 <tr>
 <td><em>Euterpe precatoria</em></td>
-<td>0.30–0.67</td>
+<td>0.97–1.00</td>
 <td>0.17–0.50</td>
+<td>0.30–0.67</td>
 </tr>
 </tbody>
 </table>
