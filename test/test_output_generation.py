@@ -211,6 +211,37 @@ class OutputGenerationTest(unittest.TestCase):
             rows = {row['ESPECIE']: row for row in csv.DictReader(f)}
         self.assertEqual(int(rows['TOTAL']['CANTIDAD DE INDIVIDUOS']), 0)
 
+    def test_fields_in_english_hold_the_same_values(self):
+        folder = os.path.join(self.tmp, 'english')
+        os.makedirs(folder)
+        individuals = os.path.join(folder, 'detected_individuals.tif')
+        coverage = os.path.join(folder, 'detected_coverage.tif')
+        shutil.copy(self.individuals, individuals)
+        shutil.copy(self.coverage, coverage)
+        count = plugin_module('palmerasqgis_algo.palmeras_qgis_count')
+        clas = plugin_module('palmerasqgis_algo.palmeras_qgis_clas')
+        n1, n2, n3, polygons, _centroids, attributes = count.apply_toolsqgis(
+            individuals, coverage, 0, 0, 0, 'en')
+        ha1, ha2, ha3, report = clas.apply_toolsqgis(individuals, coverage, n1, n2, n3, 'en')
+        self.assertEqual((n1, n2, n3, ha1, ha2, ha3),
+                         (self.n1, self.n2, self.n3, self.ha1, self.ha2, self.ha3))
+
+        english = ['ID', 'CLASS', 'SPECIES', 'AREA(m2)', 'UTM(EAST)', 'UTM(NORTH)']
+        from qgis.core import QgsVectorLayer
+        layer = QgsVectorLayer(polygons, 'polygons', 'ogr')
+        self.assertEqual([f.name() for f in layer.fields()], english)
+        crowns = sorted(f.attributes() for f in layer.getFeatures())
+        del layer
+        self.assertEqual(crowns, sorted([c[name] for name in FIELDS] for c in self.crowns))
+        with open(attributes, encoding='utf-8-sig') as f:
+            self.assertEqual(list(next(csv.DictReader(f)).keys()), english)
+        with open(report, encoding='utf-8-sig') as f:
+            rows = {row['SPECIES']: row for row in csv.DictReader(f)}
+        self.assertEqual(int(rows['TOTAL']['NUMBER OF INDIVIDUALS']), len(self.crowns))
+        self.assertAlmostEqual(float(rows['TOTAL']['TOTAL AREA(ha)']),
+                               float({r['ESPECIE']: r for r in self.report_rows}
+                                     ['TOTAL']['AREA TOTAL(ha)']))
+
 
 class InputRasterCheckTest(unittest.TestCase):
     """The run must stop before the models when areas could not be in m2."""
@@ -263,9 +294,21 @@ class InputRasterCheckTest(unittest.TestCase):
             self._check('one_band.tif', bands=1)
 
     def test_pixel_size_outside_1_to_5_cm_gives_a_warning(self):
-        warnings = self._check('coarse.tif', pixel_size=0.10)
-        self.assertEqual(len(warnings), 1)
-        self.assertIn('10.0 cm', warnings[0])
+        palms_lang = plugin_module('palms_lang')
+        palms_lang.set_language('en')
+        try:
+            warnings = self._check('coarse.tif', pixel_size=0.10)
+            self.assertEqual(len(warnings), 1)
+            self.assertIn('10.0 cm', warnings[0])
+            # resampling a coarse orthomosaic to a finer pixel does not help
+            self.assertIn('lower flight', warnings[0])
+            self.assertNotIn('Resample', warnings[0])
+            warnings = self._check('fine.tif', pixel_size=0.005)
+            self.assertEqual(len(warnings), 1)
+            self.assertIn('0.5 cm', warnings[0])
+            self.assertIn('Resample the orthomosaic to about 4 cm', warnings[0])
+        finally:
+            palms_lang.set_language(None)
 
 
 if __name__ == '__main__':

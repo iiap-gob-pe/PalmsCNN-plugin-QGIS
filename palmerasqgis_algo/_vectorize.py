@@ -7,7 +7,24 @@ from qgis.PyQt.QtCore import QVariant
 
 SPECIES_NAMES = {1: 'Mauritia flexuosa', 2: 'Euterpe precatoria', 3: 'Oenocarpus bataua'}
 
-FIELD_NAMES = ['ID', 'CLASE', 'ESPECIE', 'ÁREA(m2)', 'UTM(ESTE)', 'UTM(NORTE)']
+# Names of the fields of the crowns, by language of the fields: 'es' (the default,
+# the names of the published validation) or 'en'. The shapefile keeps 10 characters.
+FIELDS = {
+    'es': ['ID', 'CLASE', 'ESPECIE', 'ÁREA(m2)', 'UTM(ESTE)', 'UTM(NORTE)'],
+    'en': ['ID', 'CLASS', 'SPECIES', 'AREA(m2)', 'UTM(EAST)', 'UTM(NORTH)'],
+}
+FIELD_NAMES = FIELDS['es']
+
+# Header of the summary report, by the same language.
+REPORT_HEADER = {
+    'es': ['ESPECIE', 'CANTIDAD DE INDIVIDUOS', 'AREA TOTAL(ha)'],
+    'en': ['SPECIES', 'NUMBER OF INDIVIDUALS', 'TOTAL AREA(ha)'],
+}
+
+
+def field_names(language='es'):
+    """The six field names of the crowns in that language; Spanish for any other."""
+    return FIELDS.get(language, FIELDS['es'])
 
 
 def base_path(raster_path):
@@ -16,8 +33,10 @@ def base_path(raster_path):
     return os.path.splitext(raster_path)[0]
 
 
-def polygonize(raster_path, output_vec, code_to_class):
+def polygonize(raster_path, output_vec, code_to_class, language='es'):
     """Pasa un raster de clases a poligonos con CLASE, ESPECIE, area y centroide.
+
+    language da los nombres de los campos (field_names): 'es' o 'en'.
 
     code_to_class traduce el valor del pixel a la clase 1/2/3: en el raster de
     individuos los valores son 15/25/35, en el de cobertura ya son 1/2/3.
@@ -47,15 +66,16 @@ def polygonize(raster_path, output_vec, code_to_class):
         if fondo:
             provider.deleteFeatures(fondo)
 
+    _id, f_class, f_species, f_area, f_east, f_north = field_names(language)
     if caps & QgsVectorDataProvider.Capability.AddAttributes:
-        provider.addAttributes([QgsField('CLASE', QVariant.Int),
-                                QgsField('ESPECIE', QVariant.String),
-                                QgsField('ÁREA(m2)', QVariant.Double),
-                                QgsField('UTM(ESTE)', QVariant.Double),
-                                QgsField('UTM(NORTE)', QVariant.Double)])
+        provider.addAttributes([QgsField(f_class, QVariant.Int),
+                                QgsField(f_species, QVariant.String),
+                                QgsField(f_area, QVariant.Double),
+                                QgsField(f_east, QVariant.Double),
+                                QgsField(f_north, QVariant.Double)])
         vlayer.updateFields()
 
-    idx = {name: vlayer.fields().indexOf(name) for name in FIELD_NAMES}
+    idx = {name: vlayer.fields().indexOf(name) for name in field_names(language)}
     counts = {1: 0, 2: 0, 3: 0}
     areas = {1: 0.0, 2: 0.0, 3: 0.0}
     cambios = {}
@@ -80,11 +100,11 @@ def polygonize(raster_path, output_vec, code_to_class):
         counts[clase] += 1
         areas[clase] += area
         cambios[feat.id()] = {idx['ID']: numero,
-                              idx['CLASE']: clase,
-                              idx['ESPECIE']: SPECIES_NAMES[clase],
-                              idx['ÁREA(m2)']: area,
-                              idx['UTM(ESTE)']: centro.x(),
-                              idx['UTM(NORTE)']: centro.y()}
+                              idx[f_class]: clase,
+                              idx[f_species]: SPECIES_NAMES[clase],
+                              idx[f_area]: area,
+                              idx[f_east]: centro.x(),
+                              idx[f_north]: centro.y()}
     if cambios and caps & QgsVectorDataProvider.Capability.ChangeAttributeValues:
         provider.changeAttributeValues(cambios)
     if reparadas and caps & QgsVectorDataProvider.Capability.ChangeGeometries:

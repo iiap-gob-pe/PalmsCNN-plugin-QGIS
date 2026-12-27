@@ -76,7 +76,7 @@ A warning does not stop the run.
 ## During or after a run
 
 **QGIS runs out of memory, or the run stops with "The models failed in the isolated environment" and a `MemoryError`.**
-Tick **Optimise memory use** in the advanced parameters. The result is the same. Close other programs, or process the orthomosaic in tiles. The plugin checks the memory before it starts and switches to that mode by itself, but it cannot foresee memory that other programs take during the run. The lines *Peak memory after ...* of the log tell at which stage the memory ran out.
+Tick **Optimise memory use** in the dialog of the algorithm. The result is the same. Close other programs, or process the orthomosaic in tiles. The plugin checks the memory before it starts and switches to that mode by itself, but it cannot foresee memory that other programs take during the run. The lines *Peak memory after ...* of the log tell at which stage the memory ran out.
 
 **The run stops with "Not enough memory for this orthomosaic" or "Not enough room in the output folder".**
 The check before the run found that not even one strip fits in the free memory, or that the output folder has no room for the rasters and the temporary files. Close other programs, free space or choose another output folder, or split the orthomosaic into parts.

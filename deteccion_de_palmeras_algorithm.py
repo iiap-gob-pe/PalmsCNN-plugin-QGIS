@@ -41,6 +41,7 @@ from qgis.core import (QgsProcessing,
                        QgsProcessingParameterFolderDestination,
                        QgsProcessingParameterNumber,
                        QgsProcessingParameterBoolean,
+                       QgsProcessingParameterEnum,
                        QgsProcessingParameterFileDestination,
                        QgsProcessingOutputVectorLayer,
                        QgsProcessingOutputRasterLayer,
@@ -81,6 +82,7 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
     WINDOW_RADIUS = 'WINDOW_RADIUS'
     INTERNAL_WINDOW_RADIUS = 'INTERNAL_WINDOW_RADIUS'
     LOW_MEMORY = 'LOW_MEMORY'
+    FIELD_LANGUAGE = 'FIELD_LANGUAGE'
     OUTPUT_FOLDER = 'OUTPUT_FOLDER'
     OUTPUT_INDIVIDUALS_DETECTED = 'OUTPUT_INDIVIDUALS_DETECTED'
     OUTPUT_COVERAGE_DETECTED = 'OUTPUT_COVERAGE_DETECTED'
@@ -239,6 +241,26 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             'the strips fit, or the output folder is short of room, it stops with the '
             'reason. The log reports the peak memory after each stage.')))
         self.addParameter(low_memory)
+
+        field_language = QgsProcessingParameterEnum(
+            self.FIELD_LANGUAGE,
+            self.tr(_t('Idioma de los campos de salida', 'Language of the output fields')),
+            options=[_t('Español (ID, CLASE, ESPECIE, ÁREA(m2), UTM(ESTE), UTM(NORTE))',
+                        'Spanish (ID, CLASE, ESPECIE, ÁREA(m2), UTM(ESTE), UTM(NORTE))'),
+                     _t('Inglés (ID, CLASS, SPECIES, AREA(m2), UTM(EAST), UTM(NORTH))',
+                        'English (ID, CLASS, SPECIES, AREA(m2), UTM(EAST), UTM(NORTH))')],
+            defaultValue=0
+        )
+        field_language.setHelp(self.tr(
+            _t('Nombres de los campos de las capas de copas y de la tabla de atributos, '
+            'y de las columnas del reporte resumen. Por defecto en español, los nombres '
+            'de la validación publicada y de los ejemplos; cambiarlo no cambia los '
+            'valores ni los nombres de los archivos.',
+               'Names of the fields of the crown layers and of the attribute table, and of '
+            'the columns of the summary report. Spanish by default, the names of the '
+            'published validation and of the examples; changing it changes neither the '
+            'values nor the file names.')))
+        self.addParameter(field_language)
 
 
 
@@ -442,6 +464,9 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
 
         LOW_MEMORY = self.parameterAsBool(
             parameters, self.LOW_MEMORY, context)
+
+        FIELD_LANGUAGE = ('en' if self.parameterAsEnum(
+            parameters, self.FIELD_LANGUAGE, context) == 1 else 'es')
 
 
         # --- Window grid: reported before spending minutes on the models ---
@@ -734,7 +759,7 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             )
             feedback.pushInfo(_t('Cobertura detectada: {}', 'Detected coverage: {}').format(OUTPUT_RASTER_CLAS))
 
-        c1, c2, c3, OUTPUT_VECTOR, OUTPUT_CENTROIDES,ATRIBUTOS_CSV = palmeras_qgis_count.apply_toolsqgis(OUTPUT_RASTER,OUTPUT_RASTER_CLAS,mau,eut,oeno)
+        c1, c2, c3, OUTPUT_VECTOR, OUTPUT_CENTROIDES,ATRIBUTOS_CSV = palmeras_qgis_count.apply_toolsqgis(OUTPUT_RASTER,OUTPUT_RASTER_CLAS,mau,eut,oeno,FIELD_LANGUAGE)
         if feedback.isCanceled():
             return {}
         
@@ -749,7 +774,7 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
                 'for Mauritia, Euterpe, Oenocarpus. The report uses the polygons.')
                 .format(c1, c2, c3, mau, eut, oeno))
 
-        ca1, ca2, ca3,REPORTE_CSV = palmeras_qgis_clas.apply_toolsqgis(OUTPUT_RASTER,OUTPUT_RASTER_CLAS,c1,c2,c3)
+        ca1, ca2, ca3,REPORTE_CSV = palmeras_qgis_clas.apply_toolsqgis(OUTPUT_RASTER,OUTPUT_RASTER_CLAS,c1,c2,c3,FIELD_LANGUAGE)
         if feedback.isCanceled():
             return {}
         
@@ -951,7 +976,9 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             'aleatorios.\n\n'
             'detected_individuals_polygons.shp - un polígono por copa, con los campos '
             'ID, CLASE (1, 2 o 3), ESPECIE (el nombre), ÁREA(m2) y UTM(ESTE) / '
-            'UTM(NORTE) para el centroide, en el SRC del ráster de entrada.\n\n'
+            'UTM(NORTE) para el centroide, en el SRC del ráster de entrada. Con el '
+            'parámetro "Idioma de los campos de salida" en inglés se llaman '
+            'ID, CLASS, SPECIES, AREA(m2), UTM(EAST) y UTM(NORTH).\n\n'
             'detected_individuals_centroids.shp - las mismas copas como puntos, uno por '
             'copa, con los mismos campos. Útil para contar, para unir con datos de '
             'campo o para un mapa de densidad.\n\n'
@@ -1026,7 +1053,9 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             'apart use the polygons, or a random colour ramp.\n\n'
             'detected_individuals_polygons.shp - one polygon per crown, with the fields '
             'ID, CLASE (1, 2 or 3), ESPECIE (the name), ÁREA(m2), and UTM(ESTE) / '
-            'UTM(NORTE) for the centroid, in the CRS of the input raster.\n\n'
+            'UTM(NORTE) for the centroid, in the CRS of the input raster. With the '
+            'parameter "Language of the output fields" set to English they '
+            'are ID, CLASS, SPECIES, AREA(m2), UTM(EAST) and UTM(NORTH).\n\n'
             'detected_individuals_centroids.shp - the same crowns as points, one per '
             'crown, with the same fields. Handy for counting, for joining to field '
             'data, or for a density map.\n\n'

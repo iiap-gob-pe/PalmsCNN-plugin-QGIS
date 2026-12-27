@@ -76,7 +76,7 @@ Una advertencia no detiene la ejecución.
 ## Durante o después de una ejecución { #during-or-after-a-run }
 
 **QGIS se queda sin memoria, o la ejecución se detiene con "Los modelos fallaron en el entorno aislado" y un `MemoryError`.**
-Marque **Optimizar el uso de memoria** en los parámetros avanzados. El resultado es el mismo. Cierre otros programas, o procese el ortomosaico por teselas. El complemento comprueba la memoria antes de empezar y pasa a ese modo por su cuenta, pero no puede prever la memoria que otros programas ocupen durante la ejecución. Las líneas *Pico de memoria tras ...* del registro indican en qué etapa se agotó la memoria.
+Marque **Optimizar el uso de memoria** en el diálogo del algoritmo. El resultado es el mismo. Cierre otros programas, o procese el ortomosaico por teselas. El complemento comprueba la memoria antes de empezar y pasa a ese modo por su cuenta, pero no puede prever la memoria que otros programas ocupen durante la ejecución. Las líneas *Pico de memoria tras ...* del registro indican en qué etapa se agotó la memoria.
 
 **La ejecución se detiene con "No hay memoria suficiente para este ortomosaico" o "No hay espacio suficiente en la carpeta de salida".**
 La comprobación previa encontró que ni una franja cabe en la memoria libre, o que la carpeta de salida no tiene espacio para los ráster y los archivos temporales. Cierre otros programas, libere espacio o elija otra carpeta de salida, o divida el ortomosaico en partes.

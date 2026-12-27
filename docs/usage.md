@@ -25,9 +25,10 @@ An RGB orthomosaic (`.tif`) acquired with an RPA.
 | Parameter | Default | What it does |
 |---|---|---|
 | **Input raster** | | The orthomosaic |
-| **Window radius** (advanced) | 256 | Half the side of the sliding window, in pixels: 512 px windows, the size the model was trained with |
-| **Internal window radius** (advanced) | 192 | Half the side of the part of each window that is kept: 384 px, so neighbouring windows overlap by 128 px. 0 means automatic, 75 % of the window radius |
-| **Optimise memory use** (advanced) | off | Processes the raster in strips, and the crowns one patch at a time, instead of holding it whole in memory. Slower. The plugin turns it on by itself when the whole raster does not fit in the free memory. The result is the same |
+| **Window radius** | 256 | Half the side of the sliding window, in pixels: 512 px windows, the size the model was trained with |
+| **Internal window radius** | 192 | Half the side of the part of each window that is kept: 384 px, so neighbouring windows overlap by 128 px. 0 means automatic, 75 % of the window radius |
+| **Optimise memory use** | off | Processes the raster in strips, and the crowns one patch at a time, instead of holding it whole in memory. Slower. The plugin turns it on by itself when the whole raster does not fit in the free memory. The result is the same |
+| **Language of the output fields** | Spanish | Names of the crown fields and of the report columns: Spanish (`CLASE`, `ESPECIE`...) or English (`CLASS`, `SPECIES`...). The values and the file names do not change |
 | **Output folder** | | Where every output is written, with fixed names |
 
 The raster never enters the models whole: it is read in overlapping windows, and the predictions of overlapping windows are combined by score, so no seams appear between them. Before any model runs, the log reports the number of windows and the memory each batch needs, and warns if that is likely to be too much.
@@ -68,6 +69,8 @@ In `detected_individuals_polygons.shp`, `detected_individuals_centroids.shp` and
 | `ESPECIE` | Species name |
 | `ÁREA(m2)` | Crown area in m² |
 | `UTM(ESTE)`, `UTM(NORTE)` | Coordinates of the centroid, in the CRS of the input raster |
+
+With **Language of the output fields** set to English, the fields are `ID`, `CLASS`, `SPECIES`, `AREA(m2)`, `UTM(EAST)` and `UTM(NORTH)`, and the report columns `SPECIES`, `NUMBER OF INDIVIDUALS` and `TOTAL AREA(ha)`.
 
 ```text
 ID,CLASE,ESPECIE,ÁREA(m2),UTM(ESTE),UTM(NORTE)

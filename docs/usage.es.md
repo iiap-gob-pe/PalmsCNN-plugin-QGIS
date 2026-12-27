@@ -25,9 +25,10 @@ Un ortomosaico RGB (`.tif`) adquirido con una RPA.
 | Parámetro | Valor predeterminado | Qué hace |
 |---|---|---|
 | **Ráster de entrada** | | El ortomosaico |
-| **Radio de ventana** (avanzado) | 256 | La mitad del lado de la ventana deslizante, en píxeles: ventanas de 512 px, el tamaño con el que se entrenó el modelo |
-| **Radio interno de ventana** (avanzado) | 192 | La mitad del lado de la parte de cada ventana que se conserva: 384 px, de modo que las ventanas vecinas se traslapan 128 px. 0 significa automático, 75 % del radio de la ventana |
-| **Optimizar el uso de memoria** (avanzado) | desactivado | Procesa el ráster por franjas, y las copas parche por parche, en lugar de mantenerlo completo en memoria. Es más lento. El complemento lo activa por su cuenta cuando el ráster entero no cabe en la memoria libre. El resultado es el mismo |
+| **Radio de ventana** | 256 | La mitad del lado de la ventana deslizante, en píxeles: ventanas de 512 px, el tamaño con el que se entrenó el modelo |
+| **Radio interno de ventana** | 192 | La mitad del lado de la parte de cada ventana que se conserva: 384 px, de modo que las ventanas vecinas se traslapan 128 px. 0 significa automático, 75 % del radio de la ventana |
+| **Optimizar el uso de memoria** | desactivado | Procesa el ráster por franjas, y las copas parche por parche, en lugar de mantenerlo completo en memoria. Es más lento. El complemento lo activa por su cuenta cuando el ráster entero no cabe en la memoria libre. El resultado es el mismo |
+| **Idioma de los campos de salida** | Español | Nombres de los campos de las copas y de las columnas del reporte: en español (`CLASE`, `ESPECIE`...) o en inglés (`CLASS`, `SPECIES`...). Los valores y los nombres de los archivos no cambian |
 | **Carpeta de salida** | | Donde se escriben todas las salidas, con nombres fijos |
 
 El ráster nunca entra completo a los modelos: se lee en ventanas traslapadas, y las predicciones de las ventanas traslapadas se combinan según su puntaje, de modo que no aparecen costuras entre ellas. Antes de que se ejecute cualquier modelo, el registro informa el número de ventanas y la memoria que necesita cada lote, y advierte si es probable que sea demasiada.
@@ -68,6 +69,8 @@ En `detected_individuals_polygons.shp`, `detected_individuals_centroids.shp` y `
 | `ESPECIE` | Nombre de la especie |
 | `ÁREA(m2)` | Área de la copa en m² |
 | `UTM(ESTE)`, `UTM(NORTE)` | Coordenadas del centroide, en el SRC del ráster de entrada |
+
+Con **Idioma de los campos de salida** en inglés, los campos son `ID`, `CLASS`, `SPECIES`, `AREA(m2)`, `UTM(EAST)` y `UTM(NORTH)`, y las columnas del reporte `SPECIES`, `NUMBER OF INDIVIDUALS` y `TOTAL AREA(ha)`.
 
 ```text
 ID,CLASE,ESPECIE,ÁREA(m2),UTM(ESTE),UTM(NORTE)
