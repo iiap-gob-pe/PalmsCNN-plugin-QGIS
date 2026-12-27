@@ -1030,19 +1030,24 @@
 <td>The orthomosaic</td>
 </tr>
 <tr>
-<td><strong>Window radius</strong> (advanced)</td>
+<td><strong>Window radius</strong></td>
 <td>256</td>
 <td>Half the side of the sliding window, in pixels: 512 px windows, the size the model was trained with</td>
 </tr>
 <tr>
-<td><strong>Internal window radius</strong> (advanced)</td>
+<td><strong>Internal window radius</strong></td>
 <td>192</td>
 <td>Half the side of the part of each window that is kept: 384 px, so neighbouring windows overlap by 128 px. 0 means automatic, 75 % of the window radius</td>
 </tr>
 <tr>
-<td><strong>Optimise memory use</strong> (advanced)</td>
+<td><strong>Optimise memory use</strong></td>
 <td>off</td>
 <td>Processes the raster in strips, and the crowns one patch at a time, instead of holding it whole in memory. Slower. The plugin turns it on by itself when the whole raster does not fit in the free memory. The result is the same</td>
+</tr>
+<tr>
+<td><strong>Language of the output fields</strong></td>
+<td>Spanish</td>
+<td>Names of the crown fields and of the report columns: Spanish (<code>CLASE</code>, <code>ESPECIE</code>...) or English (<code>CLASS</code>, <code>SPECIES</code>...). The values and the file names do not change</td>
 </tr>
 <tr>
 <td><strong>Output folder</strong></td>
@@ -1146,6 +1151,7 @@
 </tr>
 </tbody>
 </table>
+<p>With <strong>Language of the output fields</strong> set to English, the fields are <code>ID</code>, <code>CLASS</code>, <code>SPECIES</code>, <code>AREA(m2)</code>, <code>UTM(EAST)</code> and <code>UTM(NORTH)</code>, and the report columns <code>SPECIES</code>, <code>NUMBER OF INDIVIDUALS</code> and <code>TOTAL AREA(ha)</code>.</p>
 <div class="highlight"><pre><span></span><code>ID,CLASE,ESPECIE,ÁREA(m2),UTM(ESTE),UTM(NORTE)
 1,2,Euterpe precatoria,6.245712748746882,487019.89081326843,9121334.448998269
 2,3,Oenocarpus bataua,8.355266121201566,487061.41516609566,9121331.065904217

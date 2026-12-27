@@ -1030,19 +1030,24 @@
 <td>El ortomosaico</td>
 </tr>
 <tr>
-<td><strong>Radio de ventana</strong> (avanzado)</td>
+<td><strong>Radio de ventana</strong></td>
 <td>256</td>
 <td>La mitad del lado de la ventana deslizante, en píxeles: ventanas de 512 px, el tamaño con el que se entrenó el modelo</td>
 </tr>
 <tr>
-<td><strong>Radio interno de ventana</strong> (avanzado)</td>
+<td><strong>Radio interno de ventana</strong></td>
 <td>192</td>
 <td>La mitad del lado de la parte de cada ventana que se conserva: 384 px, de modo que las ventanas vecinas se traslapan 128 px. 0 significa automático, 75 % del radio de la ventana</td>
 </tr>
 <tr>
-<td><strong>Optimizar el uso de memoria</strong> (avanzado)</td>
+<td><strong>Optimizar el uso de memoria</strong></td>
 <td>desactivado</td>
 <td>Procesa el ráster por franjas, y las copas parche por parche, en lugar de mantenerlo completo en memoria. Es más lento. El complemento lo activa por su cuenta cuando el ráster entero no cabe en la memoria libre. El resultado es el mismo</td>
+</tr>
+<tr>
+<td><strong>Idioma de los campos de salida</strong></td>
+<td>Español</td>
+<td>Nombres de los campos de las copas y de las columnas del reporte: en español (<code>CLASE</code>, <code>ESPECIE</code>...) o en inglés (<code>CLASS</code>, <code>SPECIES</code>...). Los valores y los nombres de los archivos no cambian</td>
 </tr>
 <tr>
 <td><strong>Carpeta de salida</strong></td>
@@ -1146,6 +1151,7 @@
 </tr>
 </tbody>
 </table>
+<p>Con <strong>Idioma de los campos de salida</strong> en inglés, los campos son <code>ID</code>, <code>CLASS</code>, <code>SPECIES</code>, <code>AREA(m2)</code>, <code>UTM(EAST)</code> y <code>UTM(NORTH)</code>, y las columnas del reporte <code>SPECIES</code>, <code>NUMBER OF INDIVIDUALS</code> y <code>TOTAL AREA(ha)</code>.</p>
 <div class="highlight"><pre><span></span><code>ID,CLASE,ESPECIE,ÁREA(m2),UTM(ESTE),UTM(NORTE)
 1,2,Euterpe precatoria,6.245712748746882,487019.89081326843,9121334.448998269
 2,3,Oenocarpus bataua,8.355266121201566,487061.41516609566,9121331.065904217
