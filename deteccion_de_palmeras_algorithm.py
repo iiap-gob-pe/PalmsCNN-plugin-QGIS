@@ -618,7 +618,11 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
             _buf.append(chunk)
             for _raw in chunk.splitlines():
                 line = _raw.rstrip()
-                if line:
+                # Shown in the log of the algorithm, not only in the console; once,
+                # since the log also holds what goes to the console.
+                _to_log = line.startswith(('Pico de memoria', 'Peak memory', 'Memoria: ',
+                                           'Memory: ', 'No cabe: ', 'It does not fit: '))
+                if line and not _to_log:
                     feedback.pushConsoleInfo(line)
                 if line.startswith('PROGRESO '):
                     # PROGRESO fase=semantica hechas=7 de=68
@@ -636,9 +640,7 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
                             feedback.setProgress(55 + 33.0 * _frac)
                         else:
                             feedback.setProgress(5 + 50.0 * _frac)
-                elif line.startswith(('Pico de memoria', 'Peak memory', 'Memoria: ',
-                                      'Memory: ', 'No cabe: ', 'It does not fit: ')):
-                    # Shown in the log of the algorithm, not only in the console.
+                elif _to_log:
                     feedback.pushInfo(line)
                 elif 'PROCESANDO INSTANCIAS' in line or 'PROCESSING INSTANCES' in line:
                     _progress['stage'] = 1
@@ -869,17 +871,24 @@ class DeteccionDePalmerasAlgorithm(QgsProcessingAlgorithm):
         pixel = abs(layer.rasterUnitsPerPixelX())
         feedback.pushInfo(_t('Tamaño de píxel: {:.2f} cm', 'Pixel size: {:.2f} cm').format(pixel * 100))
         if not self.MIN_PIXEL_SIZE_M <= pixel <= self.MAX_PIXEL_SIZE_M:
+            if pixel < self.MIN_PIXEL_SIZE_M:
+                advice = _t(' Remuestree el ortomosaico a unos 4 cm (con el promedio) y '
+                            'ejecute de nuevo.',
+                            ' Resample the orthomosaic to about 4 cm (by averaging) and '
+                            'run again.')
+            else:
+                advice = _t(' Remuestrearlo a un píxel más fino no recupera el detalle: '
+                            'hace falta un vuelo más bajo, de 5 cm/píxel o menos.',
+                            ' Resampling it to a finer pixel does not bring the detail '
+                            'back: a lower flight, of 5 cm/pixel or less, is needed.')
             feedback.pushWarning(self.tr(
                 _t('El tamaño de píxel es de {:.1f} cm, fuera del rango admitido de 1-5 cm. '
                 'Los modelos se entrenaron con mosaicos de unos 1 a 5 cm/píxel: es de '
-                'esperar que haya '
-                'copas omitidas o fusionadas. Remuestree el ortomosaico a unos 4 cm para '
-                'obtener resultados confiables.',
+                'esperar que haya copas omitidas o fusionadas.',
                    'Pixel size is {:.1f} cm, outside the supported 1-5 cm range. The models '
                 'were trained on mosaics of about 1 to 5 cm/pixel: expect missed or merged '
-                'crowns. '
-                'Resample the orthomosaic to about 4 cm for reliable results.')
-            ).format(pixel * 100))
+                'crowns.')
+            ).format(pixel * 100) + advice)
 
     def name(self):
         """

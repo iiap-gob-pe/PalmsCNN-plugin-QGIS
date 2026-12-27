@@ -12,6 +12,7 @@ ser cada bloque para que quepa en el presupuesto que se le dé.
 
 import os
 import platform
+import re
 
 try:
     from .palms_lang import t as _t
@@ -111,6 +112,10 @@ def _system_available_mb():
             return status.ullAvailPhys / BYTES_PER_MB
         return 0.0
 
+    if system == "darwin":
+        # macOS no tiene /proc/meminfo y sysconf no da las páginas libres.
+        return _darwin_available_mb()
+
     # POSIX: MemAvailable es lo que el kernel cree que se puede pedir sin paginar.
     try:
         with open("/proc/meminfo", "r") as handle:
@@ -123,6 +128,38 @@ def _system_available_mb():
         return (os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")) / BYTES_PER_MB
     except (ValueError, OSError, AttributeError):
         return 0.0
+
+
+def parse_vm_stat(text):
+    """MB libres según la salida de vm_stat de macOS; 0 si no se entiende.
+
+    Cuenta las páginas libres, las inactivas y las especulativas: las que macOS da
+    a un programa sin paginar. Es lo que el Monitor de Actividad llama memoria
+    disponible, sin las páginas comprimidas ni las fijas.
+    """
+    match = re.search(r"page size of (\d+) bytes", text)
+    if not match:
+        return 0.0
+    pages = {}
+    for line in text.splitlines():
+        key, sep, value = line.partition(":")
+        value = value.strip().rstrip(".")
+        if sep and value.isdigit():
+            pages[key.strip()] = int(value)
+    if "Pages free" not in pages:
+        return 0.0
+    count = sum(pages.get(key, 0)
+                for key in ("Pages free", "Pages inactive", "Pages speculative"))
+    return count * int(match.group(1)) / BYTES_PER_MB
+
+
+def _darwin_available_mb():
+    import subprocess
+    try:
+        result = subprocess.run(["vm_stat"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return 0.0
+    return parse_vm_stat(result.stdout) if result.returncode == 0 else 0.0
 
 
 def _system_total_mb():

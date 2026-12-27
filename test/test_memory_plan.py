@@ -73,6 +73,26 @@ class MemoryPlanTest(unittest.TestCase):
         with mock.patch.object(memory_budget, 'available_mb', return_value=0.0):
             memory_budget.check_patch(7000, 7000)
 
+    def test_it_reads_the_free_memory_of_macos(self):
+        # vm_stat on an Apple silicon Mac: pages of 16 KB
+        text = ("Mach Virtual Memory Statistics: (page size of 16384 bytes)\n"
+                "Pages free:                               64000.\n"
+                "Pages active:                            500000.\n"
+                "Pages inactive:                          120000.\n"
+                "Pages speculative:                        16000.\n"
+                "Pages throttled:                              0.\n"
+                "Pages wired down:                        150000.\n"
+                "Pages purgeable:                          9000.\n"
+                "Pages stored in compressor:              300000.\n")
+        free = memory_budget.parse_vm_stat(text)
+        self.assertAlmostEqual(free, (64000 + 120000 + 16000) * 16384 / 1048576.0)
+        self.assertEqual(memory_budget.parse_vm_stat(""), 0.0)
+        self.assertEqual(memory_budget.parse_vm_stat("vm_stat: command not found"), 0.0)
+        result = mock.Mock(returncode=0, stdout=text)
+        with mock.patch('platform.system', return_value='Darwin'), \
+                mock.patch('subprocess.run', return_value=result):
+            self.assertAlmostEqual(memory_budget._system_available_mb(), free)
+
     def test_a_strip_with_its_margins_stays_in_the_budget(self):
         rows = memory_budget.plan_rows(WIDTH, HEIGHT, 256, 77, 4000.0)
         self.assertGreater(rows, 0)
