@@ -1020,7 +1020,7 @@ The raster is smaller than one window (512 px with the defaults). Use a larger r
 <tr>
 <td><em>Pixel size is X cm, outside the supported 1-5 cm range</em></td>
 <td>The models were trained on mosaics of about 1 to 5 cm</td>
-<td>Resample the orthomosaic to about 4 cm for reliable results</td>
+<td>Finer than 1 cm: resample the orthomosaic to about 4 cm, by averaging. Coarser than 5 cm: resampling does not help; fly lower, at 5 cm/pixel or less</td>
 </tr>
 <tr>
 <td><em>The CRS is projected in metres but is not UTM</em></td>
